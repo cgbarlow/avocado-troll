@@ -136,3 +136,16 @@ The Council recommended one piece, "Three Lights", with four criteria: five seco
 A first live prototype is at [`prototypes/three-lights.html`](../prototypes/three-lights.html). It is one file with the same network ban as the checking page. The device's graphics chip draws a sheet of glass turning in a dark room, covered in the lines, with three lights travelling along their strands and a haze that glows wherever the recipe sends a point near the place the lights share. The drawing code is generated when the page opens from the same recipe text as `data/jacobian.json`. A closed drawer, "Is this real?", shows the recipe and works out exactly where the three lights go.
 
 What it is not yet: checked by `./verify`, recorded in the ledger, tested on a phone, or searched for precedent. It makes no claim to be the first picture of this map. The criteria are unchanged until the owner has looked at it.
+
+## Dragon, round 2 (2026-12-12)
+
+The second review of the checking page came back after the direction had changed ([verbatim report](../proof/reviews/dragon-round-2.json), [dispositions](../proof/findings.json)). **B1 still fails.**
+
+- Of the 17 first-round findings, the Dragon confirmed 11 repaired by its own tests and found 6 only partly repaired (D2, D3, D4, D5, D9, D10).
+- It raised 20 new findings: 5 critical, 8 major, 7 minor.
+- One critical is a false sentence on the page: "Every sentence on this page is recorded in a list." The text the buttons print, 62 phrases, is in no ledger leaf.
+- The other four criticals are in `./verify`, not in the page. It reads markup and not what a visitor sees, so a hidden disclosure still passes. The network policy does not stop navigation or WebRTC. Four checks are never made to fail in test. Handlers set as properties are not seen.
+- It found two of my own amendments wrong: amendment 4 overstated what the policy stops, and amendment 7 was a relaxation. Both are corrected in the criteria.
+- What it found sound: all the mathematics, recomputed independently; both checkers and their independence; every quotation but three; the nine disclosures; and the printed verdict, which claims no more than is shown. The self-test's 59 of 59 held, and every new gap was a neighbour of a case it replays.
+
+None of this is repaired. The owner has redirected the work, and this page is frozen at the reviewed version. The findings carry over to whatever becomes the evidence under the new piece. The lesson is the same as round 1's, one level up: I wrote tests for the attacks I had been shown.

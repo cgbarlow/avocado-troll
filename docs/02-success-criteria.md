@@ -116,4 +116,11 @@ Made 2026-12-12, after the Dragon's first review ([findings](../proof/findings.j
 
 One thing was added that no criterion requires: a tenth disclosure, that the person who announced all three results works for the company that makes the AI system, and that the same system wrote the page. (Finding D8.)
 
+**Corrections after the Dragon's second review (2026-12-12).** Two of the amendments above were themselves wrong, and are corrected here in the same way as disclosure 9.
+
+- Amendment 4 said the policy "forbids all network use". It does not. It stops the page loading anything, and the reviewer showed in a browser that it does not stop navigation or WebRTC. The shipped page makes no request, but neither the policy nor `./verify` guarantees that of a changed page. (Finding E3.)
+- Amendment 7 is a relaxation, not a tightening: the frozen text says the habit is stated "at the end", and several sections follow the sentence. It is recorded here as a relaxation. (Finding E15.)
+
+The second review also found that `./verify` reads the page's markup and not what a visitor sees, so hidden or script-written text escapes A3 and A6 (findings E1 and E2), and that four checks are never made to fail in test (E4). These are open.
+
 **What `./verify` still cannot decide.** It shows that the page says exactly what the ledger records, that each number is computed or quoted, and that each quotation is in its source. It cannot judge whether a quotation supports the sentence that leans on it. That judgement is B1's.

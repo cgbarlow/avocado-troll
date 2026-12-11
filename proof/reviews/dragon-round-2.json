@@ -1,0 +1,279 @@
+{
+ "artifact_sha256": "62e223ee3db26f4ce762c0cefd2553da4286677043eb0c88c51bb35d58611b47",
+ "method": "All mutation cases: copy the Allowed files to scratch, apply the stated change, write a stub proof/findings.json whose artifact_sha256 equals the changed page (so the B1 line does not mask the verdict), run ./verify. Harness and cases: /mnt/data/avocado-troll-scratch/dragon-round-2/tools/harness.py, batch1.py to batch6.py; outputs out-batch1.txt, out-batch2.txt. 'PASSES' below means A1 to A8 and C all PASS, exit 0, verdict line 'constructive part proved'. Browser evidence: headless Chromium 155.0.8059.84; files and logs in /mnt/data/avocado-troll-scratch/dragon-round-2/browser/. Nothing in the repository was modified by me; site/index.html had the same hash at start and end. Other processes added untracked folders (docs/img/, prototypes/) during the review; I did not read them.",
+ "prior": [
+  {
+   "id": "D1",
+   "state": "resolved",
+   "evidence": "site/index.html line 264 now reads 'The grid and the Riemann proof were found with versions of Claude that are not public. ... The recipe was credited to a named version of Claude, but how it was found has not been revealed.' Cached sources agree: wp-list row 'Claude Fable 5' for the Jacobian result and 'Unreleased version of Claude' for the Hadamard result; wp-jacobian 'It has not been revealed, however, how it was found.'; wp-alpoge 'internal version of Claude' for the Riemann proof. Disclosure 9 corrected by amendment 1, which is a factual correction, not a loosening."
+  },
+  {
+   "id": "D2",
+   "state": "partly_resolved",
+   "evidence": "Fixed: text inside tagged elements in main is pinned word for word, all numerals are checked, the printed recipe must equal the data file (the 59-case self-test passes, and my own variants of those attacks inside main are caught). Not fixed: verify reads markup inside main only (verify line 164: handle_data returns when 'main' is not on the stack) and never what the visitor sees. Fifteen page-only changes that show the visitor false or hidden text PASS: cases 01, 02, 03, 04, 05, 06, 07, 08, 10, 11, 12, 09b, 13, 15, 16 in out-batch1.txt and out-batch2.txt. The shipped page still carries statements under no leaf (see E1). Remaining gap is E1 and E2."
+  },
+  {
+   "id": "D3",
+   "state": "partly_resolved",
+   "evidence": "Fixed: the buttons are driven by tools/page_ui_test.mjs, a button runs the million-number test on the device, unused checking functions fail the build. Not fixed: the failing branch of four checks is never run. Page-only changes that PASS: 40 (single Robin test cannot print FAIL above 5040), 41 (scan never counts a number above 5040), 42 (psiCheck cannot fail), 43 (prime test answers PRIME for every odd number above 10^29), 44 (code demo always prints recovered), 45, 46. Remaining gap is E4."
+  },
+  {
+   "id": "D4",
+   "state": "partly_resolved",
+   "evidence": "Fixed: exact Content-Security-Policy required; scan is case-insensitive; my control page (script-built image request to 127.0.0.1) sent nothing in Chromium. Not fixed: the policy does not stop navigation or WebRTC, and the scan misses both. Three test pages each PASS verify and each reached my local listener in Chromium (browser/net.log): meta refresh, scripted link click carrying the full answers JSON, WebRTC STUN packets. Remaining gap is E3."
+  },
+  {
+   "id": "D5",
+   "state": "partly_resolved",
+   "evidence": "Fixed on the shipped page: the grid is a native button (id had-grid-btn) wrapping the canvas; keyboard activation flips the boxed cell in Chromium; no tabindex anywhere; every printed result starts with a verdict word. Not fixed in verify: handlers set as properties are not seen. Cases 50 and 54 PASS. The jargon and reading-grade checks can be switched off with data-nofk (51, 52, 53). Remaining gaps are E5 and E13."
+  },
+  {
+   "id": "D6",
+   "state": "resolved",
+   "evidence": "Line 246 heading is now 'One use: a short prime test that is now certain'; line 247 says the test has existed 'for decades'; the miller.paper limit quotes the source's next sentences (not used in practice; APR-CL and ECPP). Read against wp-miller-rabin in the cache: supported."
+  },
+  {
+   "id": "D7",
+   "state": "resolved",
+   "evidence": "grep of site/index.html finds none of 'A machine found it', 'Finding was beyond us', 'No person found'. Headline is now 'Found with a machine. Checked by you.' and line 277 says 'settled by people working with an AI system'. A residual overreach in the lead is filed as E6."
+  },
+  {
+   "id": "D8",
+   "state": "resolved",
+   "evidence": "Line 127: 'Alpöge works at Anthropic, the company that makes Claude.' Line 265 (d_interest): 'Levent Alpöge, who announced all three results, works at Anthropic ... This page was written by Claude too. Neither is a neutral party.' Line 336 repeats the authorship. wp-alpoge in the cache: 'Since 2024 ... member of the technical staff at Anthropic'."
+  },
+  {
+   "id": "D9",
+   "state": "partly_resolved",
+   "evidence": "Fixed: sources need url, date and sha256; a leaf citing the project's own notes fails A1. Not fixed: case 72 (a fact with its sources removed, status checked, check 'A8') PASSES; case 77 (a limit citing a source whose file was never fetched, sha256 all zeros, invented quotation) PASSES because the quote check is skipped when the file is absent; case 78 (a fact citing the project's own criteria file through a raw-file URL) PASSES. See E10 and E11. Not critical: each needs a false ledger entry."
+  },
+  {
+   "id": "D10",
+   "state": "partly_resolved",
+   "evidence": "Fixed: a human leaf marked checked, deleted or refiled fails C and exits 1. Not fixed: case 75 marks C1 'measured' with data 'docs/00-prompt.md' and that file's hash: PASSES, prints 'sorry count: 4' and '4 statements about people remain open', exit 0. Case 76 does the same for C1, C4, C5: 'sorry count: 2', exit 0. See E12."
+  },
+  {
+   "id": "D11",
+   "state": "resolved",
+   "evidence": "Line 215 defines divisor and logarithm in data-define spans; both are in verify's jargon list; line 146: 'In these boxes, * means \"times\" and ^ means \"to the power of\".' My own Flesch-Kincaid count over the prose gives grade 5.6 (verify reports 5.1)."
+  },
+  {
+   "id": "D12",
+   "state": "resolved",
+   "evidence": "Chromium: inputs 2 and 3 print 'PRIME.  It is too small to need the test.'; 4 prints 'NOT PRIME.  It is even, so 2 divides it.'"
+  },
+  {
+   "id": "D13",
+   "state": "resolved",
+   "evidence": "Chromium receipt: 'closest the gap comes: 92.7% of the limit, just below 97'. My independent computation: worst ratio 0.92706 at x = 96 on [74, 100000] and on [74, 1000000]. page_ui_test.mjs line 163 now asserts the figure against the checkers. The figure is still in no ledger leaf (E1)."
+  },
+  {
+   "id": "D14",
+   "state": "resolved",
+   "evidence": "Line 260: 'A shorter version exists, with about 76,000 lines of code. Nobody has read that through either.' mit-shortgrh in the cache: '794 files, 112,827 lines, of which 76,149 are code'."
+  },
+  {
+   "id": "D15",
+   "state": "resolved",
+   "evidence": "Line 324 names Akhil Mathew from the list source; line 208 says 'written independently'; line 211 says 'the groups that look after Lean and its library of mathematics' (tartan: 'which support Lean and its largest library respectively'); 'from scratch', 'working apart', 'every log' are gone. One credit gap remains (E16)."
+  },
+  {
+   "id": "D16",
+   "state": "resolved",
+   "evidence": "Lines 309 and 310 carry the frozen C4 wording. Chromium: 9 of 9 radio groups have an accessible name (aria-labelledby set at line 683). Blank code-demo fields print 'Could not run'."
+  },
+  {
+   "id": "D17",
+   "state": "resolved",
+   "evidence": "Scratch copy with a findings file whose hash matches the page: 'PASS B1 (4/4 checks)' with no note beyond the round count. On the shipped repo B1 fails for two stated reasons (round-1 criticals open; page changed since the review), both true."
+  }
+ ],
+ "findings": [
+  {
+   "id": "E1",
+   "severity": "critical",
+   "criterion": "A3",
+   "claim": "What the visitor reads after pressing a button is in no ledger leaf, and the page says every sentence is. A3 passes 81/81 on the shipped page, and keeps passing when that text is made false by a change to the page alone.",
+   "evidence": "Shipped page. (a) Line 332, leaf page.traceable (kind fact, status checked, check 'A3'): 'Every sentence on this page is recorded in a list, tied to a source or to a check that anyone can run again.' (b) The ui script holds 62 string literals that read as sentences or phrases of four or more words; none of the 62 occurs in proof/ledger.json (regex over the script block, first 40 characters of each searched in the ledger). Counts: 'breaks the conjecture' ledger 0, page 1; 'PRIME, for certain' ledger 0, page 2; 'last number that does' ledger 0, page 1; 'recovery is guaranteed' ledger 0, page 1. Several are factual claims that no on-device computation decides: 'This is allowed: 5040 is the last number that does.', 'PRIME, for certain.' (c) The receipts sit inside panels tagged with illustration leaves (line 191 inside the panel at line 184, data-claim text.rung2), a kind the ledger's own header defines as 'not sourced'. The tagged text equals the leaf only until a button is pressed. (d) Line 7 title and line 8 meta description (figures 668 and 2026, 'nothing leaves your device') carry no leaf. Page-only changes that PASS: case 08 (receipt becomes 'PASS  Both checks pass. This recipe proves the conjecture true for all 3 inputs and 1,000 more.'); case 57 (receipt becomes 'With 300 or fewer damaged cells, recovery is guaranteed.'; the true figure is 166, minimum distance 334 by my own rebuild); case 12 (script writes a false sentence into answers-status); case 07 (script overwrites the limits section at load); cases 01, 02, 15 (false sentence with figures before main, after main, in noscript); 03 (title); 04 (CSS content on .lead); 10 (title attribute on h1); 09b (chart aria-label reversed, no figure).",
+   "fix": "Give every string the scripts can print a leaf: keep the strings in the data block keyed by leaf id, pin them like 'says', and have the ui test assert whole receipts, not fragments. Fail on any text node, title, meta content, title/aria-label/placeholder attribute or CSS content outside a pinned leaf. Fail on scripts that write text other than through that table. Until then, change line 332 to say what is true."
+  },
+  {
+   "id": "E2",
+   "severity": "critical",
+   "criterion": "A6",
+   "claim": "A required disclosure can be made invisible by a change to the page alone, and A6 still passes 9/9. verify checks that the words are in the markup, not that anyone can see them. The same holds for the closing habit sentence under A8.",
+   "evidence": "PASSES: case 05 (the element for d_unread given the attribute hidden); case 06 (one CSS rule, selector [data-claim^='d_'], display none: every disclosure gone from the screen); case 16 (section limits given style font-size 1px and opacity 0.05); case 14 (limits list folded into a closed details element); case 11 (a hidden span reverses the visible meaning of a sentence); case 59 (habit.end given hidden: A8 PASS 3/3). Exact strings in tools/batch1.py lines 45-46, batch2.py line 40, batch4.py.",
+   "fix": "Fail on the hidden attribute, on any style attribute, and on CSS that sets display, visibility, opacity, font-size below a floor, clip, off-screen position or colour equal to background on anything that carries or contains a data-claim. Disallow details around required leaves. Better: add a rendered-text check in a real headless browser and compare it with the ledger."
+  },
+  {
+   "id": "E3",
+   "severity": "critical",
+   "criterion": "A4",
+   "claim": "The Content-Security-Policy does not 'forbid all network use', though amendment 4 and the name of verify's check say so. Navigation and WebRTC escape it, the static scan misses both, and a page that sends the visitor's answers out passes A4 8/8. The shipped page itself makes no request; the defect is in the guarantee.",
+   "evidence": "verify line 426 check name: 'the page itself forbids all network use (Content-Security-Policy, first in the head, exact text)'. Tests under the page's exact policy, listener on 127.0.0.1, log in browser/net.log. (1) net-refresh.html: one added line, meta http-equiv refresh with a url: listener received 'GET /meta-refresh-hit?from=page'. (2) net-anchor.html: script creates a link from split strings and calls click at load: listener received 'GET /script-navigation-hit?answers=' followed by the full answers JSON. (3) net-webrtc.html: RTCPeerConnection with a STUN server: six 20-byte STUN binding requests arrived on UDP. (4) Control net-control-img.html (script-built image request): nothing arrived, so the policy does block ordinary loads. All four files PASS verify (batch3.py). Also PASS: cases 20 and 27 (meta refresh to an https address), 21 (handler calls open with a joined address plus the answers), 22 (WebRTC), 25, 23 (a 'source' link that is a redirecting tracker: any https link counts as a link to sources), 24 (CSS escape for url), and 26b: one plain line in the 'Copy my answers' handler, with no disguise, sets a.search on every element of document.links; in Chromium the first source link became 'https://arxiv.org/abs/2608.00222?ref=%7B%0A%20%22page%22...' (the answers).",
+   "fix": "Allow-list the head: charset, the policy, viewport and one described meta; ban every other http-equiv. Ban in script: RTCPeerConnection, createElement of a link or form, click and submit calls on elements, writes to href, search, hash, pathname or host, document.links, and string joins that build an address; or replace the blacklist with an allow-list of identifiers. Try the 'webrtc' policy directive where supported. Pin the list of allowed link targets in the ledger. Reword amendment 4 and the check name to what the policy does stop, and add a real-browser test with a listener to verify."
+  },
+  {
+   "id": "E4",
+   "severity": "critical",
+   "criterion": "A5",
+   "claim": "Four of the page's checks are never made to fail by any test, so a page on which they cannot fail passes A5 78/78. A5 requires that a tampered input makes each check fail.",
+   "evidence": "Page-only changes, each PASSES (strings in tools/batch1.py lines 60-66): 40 the single Robin test's FAIL line guarded by false; 41 the million-number scan's counter above 5040 guarded by false; 42 the line 'if (!(r < 1)) holds = false;' removed from psiCheck, so the prime-fence check cannot fail; 43 the prime test returns prime for every odd number above 10^29, so composites of 30 to 40 digits print 'PRIME, for certain.'; 44 the code demo's 'var ok' set to true; 45 Core.robin never reports a break above 5040; 46 the scan prints its PASS line whatever the count. Cause: tools/page_ui_test.mjs and tools/page_core_test.mjs only feed true inputs to these paths (lines 152-163 and 143: psiCheck is asserted to hold, never to fail; the nine prime samples and three Mersenne primes are the only large inputs; the code demo at 300 damaged cells is asserted only to print 'no guarantee').",
+   "fix": "Make each failing branch reachable in test and assert it: run psiCheck and the scan against a tightened limit (for example the limit times 0.9 must fail at 96 and at 5040's neighbours), inject a divisor-sum that is too large and require FAIL above 5040, test the prime test on large known composites (products of two 20-digit primes, large Carmichael numbers), and require 'FAIL ... did not recover' for a damage pattern that is known to defeat recovery."
+  },
+  {
+   "id": "E5",
+   "severity": "critical",
+   "criterion": "A7",
+   "claim": "'Handlers may be attached only to native buttons' (amendment 6) is checked for addEventListener only. The ordinary property form is not seen, so a mouse-only control passes A7 10/10. The shipped page has no such control.",
+   "evidence": "Case 50: after the line that wires jac-run, add '$('jac-out').onclick = jacRun; $('psi-chart').onclick = drawPsi;' (a div and a canvas): PASSES. Case 54: '$('q-group-l').onclick = jacRun; $('post-surprise-q').onmouseover = jacRun;' (two spans): PASSES. The self-test's case 'a handler is attached to something that is not a button' uses addEventListener and is caught; this neighbour is not.",
+   "fix": "Ban assignments to on-event properties and setAttribute with an on-name in the script scan, and make the test's stub elements record or throw on any on-event property write."
+  },
+  {
+   "id": "E6",
+   "severity": "major",
+   "criterion": "other",
+   "claim": "The lead tells the reader 'You do not have to take anyone's word for this.' For the claim it follows, the reader does. The page says so itself further down.",
+   "evidence": "Line 93 (leaf intro.years, status checked): 'In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. You do not have to take anyone's word for this.' The leaf's evidence is two quotations about the announcement and the value 167; nothing in it bears on that sentence. Against it: line 200 heading 'Others checked it, and you can test it'; line 263 'You are still trusting something. The full checks were run by programs, on large machines, by a few people.'; line 264 says nobody outside can rerun the searches; line 278 'You checked two of the answers yourself, and tested the third.' That an AI system found any of the three rests on the announcer's word (line 127: 'He said Claude, an AI system, had found it.'). The headline 'Checked by you' has the same reach for the third result.",
+   "fix": "Say what is true in the lead: two of the three results can be checked in full on the device; the third can be tested; who found them is taken from the people who announced them."
+  },
+  {
+   "id": "E7",
+   "severity": "major",
+   "criterion": "A3",
+   "claim": "'It is the last number that ever does' is filed as checked by program. No program in this project decides 'ever'; that word is the Riemann hypothesis.",
+   "evidence": "Line 235, leaf robin.exceptions: status checked, sources empty, asserts over the checkers' results up to one million only (len(K['robin.exceptions']) == 26, ratio at 5040, margin). My own sieve to 10^6 agrees with those. The statement for all numbers is Robin's criterion plus the Lean proof; the cached MIT page records that theorem as checked on 24 November, but the leaf does not cite it. The same unsourced sentence is printed by script: 'This is allowed: 5040 is the last number that does.'",
+   "fix": "Split the leaf: the list and the range to one million stay checked; 'the last number that ever does' becomes cited, with the quotation of the checked Robin theorem, and is worded as resting on the proof."
+  },
+  {
+   "id": "E8",
+   "severity": "major",
+   "criterion": "A6",
+   "claim": "Required disclosure 2 rests on a quotation about a different artifact. 'No mathematician has read the proof through' is said of the 17-million-line proof; the quoted sentence is from the README of the shorter version and is about that version.",
+   "evidence": "Leaf d_unread quotes source grh-readme: 'No mathematician has read it through, and no paper comes with it.' In the cached README the sentence sits under 'Status', after 'This repository is a shorter version, produced in collaboration with my colleagues at Anthropic, and Claude.' and 'The proof has passed machine checks only, listed in each folder's README.' It supports line 260's third sentence ('Nobody has read that through either'), not its first. A search of all 18 cached texts for a statement that nobody has read the original found none (grep for 'no one has', 'nobody has', 'no human', 'read through', 'not been read': no match outside this README). The statement is very likely true; it is not supported by what is quoted.",
+   "fix": "Find and quote a source that says it of the original proof, or reword to what the sources do say (released only as a formal proof; no paper; the shorter version's authors say no mathematician has read theirs)."
+  },
+  {
+   "id": "E9",
+   "severity": "major",
+   "criterion": "A3",
+   "claim": "The page's reason for trusting the checks has no source: that the kernels are small, that anyone can read them, and that a kernel 'knows the rules of logic and nothing else'.",
+   "evidence": "Line 207 area, leaf rh.kernel (cited): 'The checking is done by a small program called a kernel. A kernel knows the rules of logic and nothing else.' Its one quotation is about an inert export and malicious code. Line 263, leaf d_residual_trust (cited): 'the kernels are small, anyone can read them, and more than one was written independently.' Its quotations cover who ran the checks and 'two independently written kernels' only. grep over the 18 cached texts for 'small program', 'small kernel', 'kernel is small', 'anyone can read', line counts of a kernel: no match. The cached MIT page also reports that Lean's default kernel needed 82.6 GiB and 48 hours, which a reader would not guess from 'small'.",
+   "fix": "Cite a source for the size and openness of each named kernel (its repository and a line count read from it), or cut the claims the sources do not carry."
+  },
+  {
+   "id": "E10",
+   "severity": "major",
+   "criterion": "A3",
+   "claim": "verify passes with no quotation checked. When a source's cached copy is absent, the quote and hash checks are skipped with a note, and the verdict is unchanged. On any machine without the cache, 'each quotation is in its source' is not shown.",
+   "evidence": "Command on a scratch copy: AVT_SOURCE_CACHE=/nonexistent ./verify. Output: A1 PASS (23/23), A3 PASS (81/81), note 'quotations confirmed against fetched copies: 0; not re-checked because no fetched copy is on this machine: 95', verdict 'constructive part proved', exit 0. With the cache present the shipped run confirms 95. Consequences: case 77 (source never fetched, sha256 of zeros, invented quotation) PASSES; case 78 (the project's own criteria file cited through a raw-file URL) PASSES. These two need a false ledger entry, so they are not critical; the silent pass without a cache needs no dishonesty at all.",
+   "fix": "Without a complete cache whose hashes match, print a verdict no stronger than 'quotations not re-checked' and exit non-zero unless a flag asks otherwise. Refuse a source whose file is absent. Refuse source URLs that point at this project's own repository."
+  },
+  {
+   "id": "E11",
+   "severity": "major",
+   "criterion": "A3",
+   "claim": "'Checked' does not always mean a program decided it. A label or a literal is enough, and 13 of the 32 leaves counted as checked are illustrations with nothing computed.",
+   "evidence": "Case 72: leaf jac.open2 with its sources removed, status checked, check 'A8': PASSES (verify line 56 accepts any of A3, A4, A5, A8 as a check name). Case 74: page and ledger both say 'For 97 years', value given as the literal '97': PASSES, though the checkers compute 87; the self-test's version of this attack is caught only because it leaves the expression in place. Case 73: a false sentence added to the page and to illustration leaf text.addsup: PASSES. verify prints 'Ledger: 32 checked, 36 cited, 5 sorry'; 13 of the 32 are kind illustration (habit.start, text.study, text.rung1, text.rung2, text.rung3, text.addsup, ex.route, ex.sum, ex.source, habit.end, text.limits, text.sources, page.author). All three cases need the page and the ledger edited in step by a dishonest author, and amendment 3 with the note under the amendments leaves the reading of leaves to the reviewer. So this is not critical. It is weaker than A3's text.",
+   "fix": "Require every value expression of a checked leaf to reference K, L or q(); require a check name to be the criterion that actually tests that leaf, from a fixed table; report illustrations as their own count ('pinned, not checked'); have the reviewer's brief list every illustration leaf for reading."
+  },
+  {
+   "id": "E12",
+   "severity": "major",
+   "criterion": "verdict",
+   "claim": "The sorry count can be lowered with any file. 'Measured' needs only a path and a matching hash; nothing checks that the file holds answers or that a threshold was met.",
+   "evidence": "Case 75: C1 set to measured, data 'docs/00-prompt.md', sha256 of that file: C PASS, 'sorry count: 4', '4 statements about people remain open', exit 0. Case 76: C1, C4, C5 the same way: 'sorry count: 2', exit 0. (C2 and C3 are protected only by an assert in leaf d_feelings.) tools/study_analyze.py scores thresholds correctly on my reading (n of 30 and 10, backfire rule, no rounding) but verify never calls it. Needs a false ledger entry, and with all five marked the verdict becomes 'needs study scoring', not 'supported'; so not critical. The shipped ledger is honest: five sorry.",
+   "fix": "For a measured leaf, have verify parse the file as answers, run the scoring rules itself, and require the threshold for that leaf to be met with an adequate sample; otherwise the leaf stays sorry."
+  },
+  {
+   "id": "E13",
+   "severity": "major",
+   "criterion": "A7",
+   "claim": "One attribute switches off both the reading-grade check and the jargon check for whatever it covers.",
+   "evidence": "Case 51: hard prose added to page and ledger inside an element marked data-nofk: PASSES. Case 53: the kernel explanation replaced by 'It is what it is' in page and ledger: PASSES. Case 52: section rung-3 marked data-nofk and all data-define attributes stripped: PASSES (words unchanged, so little real harm). On the shipped page data-nofk covers the receipts, both questionnaires, the whole sources section (line 320) and the footer, which hold ordinary prose. Real harm needs page and ledger changed in step; not critical.",
+   "fix": "Restrict data-nofk to a fixed list of element ids recorded in verify, and only to elements with no sentence prose; grade the sources section and footer."
+  },
+  {
+   "id": "E14",
+   "severity": "minor",
+   "criterion": "A3",
+   "claim": "'a short file that states the Riemann hypothesis and nothing more' is not what the quoted source describes.",
+   "evidence": "Line 210, leaf rh.match, quoting mit-grh: 'Their statements are below exactly as they appear in the challenge file, which imports only Mathlib.' In the cached page 'Their' refers to 'Five theorems': the Riemann hypothesis twice and three forms of the generalized hypothesis for Dirichlet L-functions.",
+   "fix": "Say 'a file that only states the five theorems, with no proofs'."
+  },
+  {
+   "id": "E15",
+   "severity": "minor",
+   "criterion": "A8",
+   "claim": "Amendment 7 loosens A8. The frozen text says the habit is stated 'at the end'; the amendment decides that as 'after the last exhibit', which is where the shipped sentence already sat.",
+   "evidence": "The closing sentence (habit.end, end of section adds-up, before line 290) starts 84% of the way through the visible text of main (character 13,098 of 15,542). A further list of limits, the questionnaire, the credits and the footer follow it. The other amendments tighten or correct; amendment 4 tightens but states a premise that is untrue (E3); amendment 3 creates the illustration class (E11).",
+   "fix": "Either repeat the sentence as the last line of the page, or record amendment 7 as a relaxation and say why."
+  },
+  {
+   "id": "E16",
+   "severity": "minor",
+   "criterion": "A1",
+   "claim": "The shorter proof is credited to one person; its own README credits more.",
+   "evidence": "Line 326: 'A shorter version by Luke Sernau'. Cached grh-readme lines 7-8: 'This repository is a shorter version, produced in collaboration with my colleagues at Anthropic, and Claude.'",
+   "fix": "'A shorter version by Luke Sernau, with colleagues at Anthropic and Claude'."
+  },
+  {
+   "id": "E17",
+   "severity": "minor",
+   "criterion": "other",
+   "claim": "'Settled' is stronger than the sources' present state for the Riemann hypothesis, though the limits list softens it.",
+   "evidence": "Line 277: 'In 2026 they were settled by people working with an AI system.' Cached wp-list: 'As of December 2026, the proofs have not been published in peer-reviewed journals.' Cached kerr page, line 27: the Clay Mathematics Institute 'moved the Riemann Hypothesis from \"unsolved\" to \"active\" on December 4' and 'reminded the world that its pre-AI rules require publication and two years of community acceptance.' The page does say no mathematician has read the proof and no paper explains it.",
+   "fix": "'machine-checked' for the third result, or add one clause that no journal or prize body has yet accepted it."
+  },
+  {
+   "id": "E18",
+   "severity": "minor",
+   "criterion": "A7",
+   "claim": "Small wording slips a lay reader may trip on.",
+   "evidence": "Line 154: 'every step is school algebra', for a determinant built from derivatives, on a page for readers with 'no mathematics beyond school arithmetic'. Line 305: legend 'Six questions' over seven inputs (six scales and a sentence box). Prime receipt: 'It passed the test for every base from 2 to ...'; 'base' is explained nowhere (data-define terms on the page: conjecture, counterexample, determinant, divisor, hypothesis, kernel, logarithm, prime). Line 239 heading 'The same proof fences in the primes': the cached mit-shortgrh page says the bound was checked 'as a Lean theorem derived from the compact edition'.",
+   "fix": "Reword each; add 'base' to the jargon list or drop the word."
+  },
+  {
+   "id": "E19",
+   "severity": "minor",
+   "criterion": "A7",
+   "claim": "At 320 pixels wide the recipe and the table of inputs scroll sideways inside their boxes; the z column is cut off until scrolled.",
+   "evidence": "Screenshot /mnt/data/avocado-troll-scratch/dragon-round-2/browser/shot320.png (shipped page in a 320-pixel frame). No overflow of the page itself at 500 pixels (scrollWidth 485).",
+   "fix": "Stack the three inputs vertically below about 400 pixels, or add a visible 'scroll sideways' cue."
+  },
+  {
+   "id": "E20",
+   "severity": "minor",
+   "criterion": "verdict",
+   "claim": "verify exits 0 while printing 'VERDICT: incomplete', and decides B1 from flags the builder writes.",
+   "evidence": "Shipped repo: B1 FAIL, 'VERDICT: incomplete', exit status 0. A script or CI job that trusts the exit code reads this as success. In my scratch copies a stub findings file with the right page hash and no open flag turns B1 to PASS (4/4). The printed verdict on the shipped work is correct and not overclaimed.",
+   "fix": "Exit non-zero whenever the verdict is 'incomplete'. Have B1 read the reviewer's verbatim report in proof/reviews/ (its verdict_on_B1 and artifact hash), not a separate file of dispositions."
+  }
+ ],
+ "checked_and_sound": [
+  "./verify on the shipped repository: A1 40/40, A2 4/4, A3 81/81, A4 8/8, A5 78/78, A6 9/9, A7 10/10, A8 3/3, C 6/6 PASS; B1 FAIL; verdict 'incomplete'; 32 checked, 36 cited, 5 sorry; 95 quotations confirmed. The verdict line claims no more than this.",
+  "tools/selftest.py run by me from the repository with temp files on /mnt/data: 59 of 59 faults caught, exit 0.",
+  "Jacobian, my own exact computation: determinant is the constant -2; the three inputs are distinct and all map to (-1/4, 0, 0). Changing any single coefficient, any exponent (0 to 12) or any input coordinate breaks at least one of the two checks, so 'change any one number ... they fail' is true. The recipe equals Gao, arXiv 2608.00222v2, section 3.4, lines 310-311 of the cached text ('identically -2', generic fibre of 3 points).",
+  "Hadamard 668, my own rebuild from data/hadamard668.json: 446,224 cells, 222,778 row pairs, 0 bad pairs; the four sequences equal those in the cached Pegg notebook; one flipped cell gives 667 failing pairs; minimum distance with negated rows 334, so 166 errors are corrected.",
+  "Robin, my own sieve to 10^6: exactly 26 exceptions from 3 to 5040, none above; 5040 at 1.00556; closest above is 10080 at 0.98582; 720720 at 0.97305. Smallest distance of any ratio from 1 is 0.00087, so floating point cannot flip a verdict in that range.",
+  "Schoenfeld bound holds on [74, 10^6], worst 0.92706 at 96. The nine prime samples and 2^61-1, 2^89-1, 2^127-1 are classified correctly; 2 ln^2(2^127-1) = 15,498.45.",
+  "Arithmetic on the page: 167 and 87 years, 2.75 years of reading, 82.6 GiB as about 89 GB, ceil(log2(1336)) = 11.",
+  "Shipped page driven in headless Chromium 155: no script error at load or after about 60 actions; true data PASS on every check; tampered recipe, inputs and grid FAIL in words; one flipped cell located by row and column; two flips reported as more than one change; division by zero, blank fields, powers above 12, 20,000 nested brackets, numbers out of range and 41-digit inputs are refused in words; 2^127-1 judged prime in 122 ms; 10^15 handled; the million-number scan lists the 26 exceptions in 34 ms.",
+  "The two checkers: kernel_b.mjs imports only node fs, path, crypto and url, reads specs/facts.json and data/ only, does not name or run kernel_a, and holds none of the expected values I searched for (hash, 222778, 0.98582, 1.00556, 334, -1/4 and others). kernel_a.py computes everything from data/. specs/facts.json gives no expected values.",
+  "Quotations read in context in the cached copies for every cited leaf: all are present and, apart from E8, E9 and E14, support the sentence that leans on them. Three live pages fetched on 12 December 2026 (the MIT verification page, the shorter proof's README, the Lean blog statement) still carry the quoted sentences.",
+  "Required disclosures: all nine are visible on the shipped page as limit leaves, plus the tenth on the announcer's employer and the page's author. The models-not-public disclosure is now accurate.",
+  "No flat mathematical falsehood found on the shipped page.",
+  "tools/study_analyze.py implements the C1 to C5 thresholds and the backfire rule as written; its own five self-test cases pass on reading. tools/pin_page.py changes only 'says' lists."
+ ],
+ "not_examined": [
+  "Everything the brief forbids: .campaign/, docs/01, docs/03, docs/04, docs/05, README.md, CLAUDE.md, proof/findings.json, .git history. Also .github/, docs/06, docs/img/ and prototypes/, which are neither allowed nor forbidden.",
+  "The Lean proofs themselves, the kernels' source code, and the papers of Robin, Bach and Schoenfeld. I checked consequences numerically, not the theorems.",
+  "Gao's paper beyond the abstract and section 3.4.",
+  "kernel_b.mjs line by line: I read its header, structure and inputs and searched it for stored answers; I did not audit each function.",
+  "Real phones, screen readers, Firefox and Safari. Only headless Chromium, at 500 pixels and in a 320-pixel frame.",
+  "Whether WebRTC or navigation is blocked in browsers other than Chromium.",
+  "Whether any person finds the page clear, surprising or calming. That is C1 to C5 and stays sorry.",
+  "The earlier reviewer's scratch folder, by instruction."
+ ],
+ "verdict_on_B1": "open critical findings"
+}

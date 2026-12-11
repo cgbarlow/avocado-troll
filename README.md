@@ -39,7 +39,7 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 - Every sentence on the page is recorded word for word in the ledger: 68 entries, each either checked by program or cited to an outside source with the exact supporting sentence (95 quotations, each found in the fetched copy of its source).
 - The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (81 checks).
 - The verifier itself can fail: 59 deliberate faults were introduced one at a time, most of them first used against it by an independent reviewer, and it catches all 59.
-- The page forbids itself any network use (a Content-Security-Policy that the browser enforces).
+- The page carries a Content-Security-Policy that stops it loading anything. A reviewer showed this does not stop navigation or WebRTC, so it is a partial guarantee.
 
 **Not established (5 sorries):**
 
@@ -72,7 +72,7 @@ The prompt asked for the working methods described by the Claude Code team in la
 | Loops with a machine-checked exit | Build, verify, attack, log; stop only when the verifier passes and no critical finding is open |
 | Keep agent-ready knowledge in the repository | [`CLAUDE.md`](CLAUDE.md) |
 
-Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work, found five critical faults in its first round, and reviewed the repairs ([findings](proof/findings.json), [iteration log](docs/04-iterations.md)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
+Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work, found five critical faults in its first round, and in its second confirmed eleven repairs, found six incomplete and raised five new critical faults in the verifier ([findings](proof/findings.json), [iteration log](docs/04-iterations.md)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
 
 Whether this has been done before: three searches found no earlier page that lets non-specialists check these results, and no earlier ledger-and-verifier treatment of a claim like this one. That is "no precedent found", not proof that there is none.
 
