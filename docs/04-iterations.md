@@ -102,3 +102,18 @@ Eight amendments, listed in [02-success-criteria.md](02-success-criteria.md). On
 **What the verifier still cannot do**, and says so in its own header: judge whether a quotation supports the sentence that leans on it. A person or a reviewer has to read. The pinning makes sure that what they read is what the page says.
 
 **Checked in a browser again:** all controls, including the new ones, with the Content-Security-Policy active. No console errors.
+
+## The owner's reaction, and a second Council (2026-12-12)
+
+The owner looked at the iteration-2 page and said: "I don't see how this helps humanity significantly, calms fears or gives hope to regular people. There is zero delight or wonder in what has been produced."
+
+That is the first reaction from a real reader, and it is negative. The prompt says to iterate again if the result is not satisfactory, so it is not satisfactory, whatever `./verify` prints.
+
+The owner asked the Council to review the criteria against the hypothesis. Its assessment is in [06-council-criteria-review.md](06-council-criteria-review.md). In short:
+
+- The criteria do not meet the brief. They meet a narrower one, an honest and checkable page, and meet it well.
+- Six of the eight machine-decided criteria serve honesty, which the hypothesis does not mention. Three of the hypothesis's six clauses (blows minds, unifies, gives hope) have no criterion aiming the work at them, only studies that nothing in the project will run.
+- Narrowing "helps humanity significantly" to "teaches a checking habit" read the evidence correctly and then drew the smallest conclusion from it.
+- The criteria dropped the prompt's own stop rule: the owner's satisfaction.
+
+It recommends renaming the verdicts, adding the owner's reaction and a small first-readers round as gates, adding six design requirements that a reviewer can fail but never pass on a reader's behalf, and a second research pass. Nothing in A, B or C would be loosened. The criteria are unchanged until the owner decides.

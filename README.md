@@ -14,7 +14,7 @@ The idea the page teaches is one sentence: **ask a machine for an answer you can
 
 ## Status
 
-**Iteration 2.** All eight machine-decided criteria pass. The Dragon's first review found five critical faults; all are repaired and its second review is under way. Until that review is in, the verdict is "incomplete".
+**Iteration 2, and not satisfactory.** All eight machine-decided criteria pass and the Dragon's second review is under way. But the owner, the first real reader, found no delight, wonder or hope in the page, and a second Council found that the criteria aim at honesty and leave most of the hypothesis untouched ([its assessment](docs/06-council-criteria-review.md)). The criteria are being reconsidered before anything more is built.
 
 Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
 
