@@ -1,0 +1,148 @@
+{
+ "about": "Each fact has an id, a statement, and the exact form of the value a checker must output. A checker computes every value from the files in data/ and from the definitions here, and writes one JSON object {id: value}. Expected values are deliberately not given.",
+ "definitions": {
+  "F": "The map (x,y,z) -> (f1,f2,f3) with f1,f2,f3 the three polynomials in data/jacobian.json, over the rational numbers. All arithmetic exact.",
+  "fraction_format": "A rational is written in lowest terms as 'p/q' with q>1, or as 'p' when it is an integer; negative sign in front.",
+  "H": "The 668-by-668 matrix built by the construction in data/hadamard668.json.",
+  "sigma": "sigma(n) is the sum of all positive divisors of n.",
+  "gamma": "0.5772156649015329 (Euler's constant as a double).",
+  "robin_ratio": "ratio(n) = sigma(n) / (exp(gamma) * n * ln(ln(n))), in double-precision arithmetic, for n >= 3.",
+  "psi": "psi(x) is the sum of ln(p) over all prime powers p^k <= x with k >= 1, in double precision, summed in increasing order of p^k.",
+  "schoenfeld_B": "B(x) = sqrt(x) * (ln x)^2 / (8*pi).",
+  "psi_r": "For an integer x, r(x) = max(|psi(x) - x|, |psi(x) - (x+1)|) / B(x). If r(x) < 1 then |psi(t) - t| < B(t) for every real t in [x, x+1).",
+  "miller": "For odd n >= 3 write n-1 = 2^s * d with d odd. A base a passes if a^d = 1 (mod n) or a^(2^r * d) = n-1 (mod n) for some 0 <= r < s. miller(n) is 'prime' if every integer a with 2 <= a <= min(n-2, floor(2*(ln n)^2)) passes, otherwise 'composite'.",
+  "round": "Rounded values are decimal strings with exactly the stated number of digits after the point, rounding half away from zero."
+ },
+ "facts": [
+  {
+   "id": "jac.det",
+   "statement": "The determinant of the 3-by-3 matrix of partial derivatives of F, as a polynomial.",
+   "value": "String. If the polynomial is a constant, that constant in fraction_format. Otherwise the string 'not constant'."
+  },
+  {
+   "id": "jac.images",
+   "statement": "F evaluated at each of the three points in data/jacobian.json.",
+   "value": "List of three lists of three strings in fraction_format."
+  },
+  {
+   "id": "jac.distinct",
+   "statement": "The three points are pairwise different.",
+   "value": "Boolean."
+  },
+  {
+   "id": "jac.degrees",
+   "statement": "Total degrees of f1, f2, f3 after expansion.",
+   "value": "List of three integers."
+  },
+  {
+   "id": "had.order",
+   "statement": "Number of rows of H.",
+   "value": "Integer."
+  },
+  {
+   "id": "had.entries_ok",
+   "statement": "H is square and every entry is 1 or -1.",
+   "value": "Boolean."
+  },
+  {
+   "id": "had.pairs",
+   "statement": "Number of unordered pairs of distinct rows of H.",
+   "value": "Integer."
+  },
+  {
+   "id": "had.bad_pairs",
+   "statement": "Number of unordered pairs of distinct rows whose dot product is not zero.",
+   "value": "Integer."
+  },
+  {
+   "id": "had.sha256",
+   "statement": "SHA-256 of H written as 668 lines, each 668 characters '+' or '-', each line ended by a single newline character.",
+   "value": "Lower-case hex string."
+  },
+  {
+   "id": "had.code_min_distance",
+   "statement": "Take the 1336 vectors consisting of the rows of H and their negations. The smallest number of positions in which two different vectors differ.",
+   "value": "Integer."
+  },
+  {
+   "id": "had.flip_tests",
+   "statement": "For each (r,c) in [[0,0],[1,5],[333,444],[667,667]]: flip the sign of H[r][c] alone, then report [number of unordered row pairs with non-zero dot product, the row index that occurs in every such pair, the unique column index c2 such that flipping entry (that row, c2) of the changed matrix leaves no pair with non-zero dot product].",
+   "value": "List of four lists of three integers."
+  },
+  {
+   "id": "robin.exceptions",
+   "statement": "All n with 3 <= n <= 5040 and ratio(n) >= 1.",
+   "value": "Sorted list of integers."
+  },
+  {
+   "id": "robin.ratio_5040",
+   "statement": "ratio(5040).",
+   "value": "String, rounded to 5 digits."
+  },
+  {
+   "id": "robin.count_above",
+   "statement": "Number of n with 5040 < n <= 1000000 and ratio(n) >= 1.",
+   "value": "Integer."
+  },
+  {
+   "id": "robin.max_above",
+   "statement": "The n with 5040 < n <= 1000000 that maximises ratio(n), and that ratio.",
+   "value": "List [integer, string rounded to 5 digits]."
+  },
+  {
+   "id": "robin.margin_ok",
+   "statement": "For every n with 3 <= n <= 1000000, |ratio(n) - 1| > 0.000001, so double-precision rounding cannot change any verdict above.",
+   "value": "Boolean."
+  },
+  {
+   "id": "psi.holds",
+   "statement": "r(x) < 1 for every integer x with 74 <= x <= 1000000.",
+   "value": "Boolean."
+  },
+  {
+   "id": "psi.max",
+   "statement": "The integer x with 74 <= x <= 1000000 that maximises r(x), and that r(x).",
+   "value": "List [integer, string rounded to 4 digits]."
+  },
+  {
+   "id": "miller.mismatches",
+   "statement": "Number of odd n with 3 <= n <= 200001 for which miller(n) disagrees with primality decided by a sieve or trial division.",
+   "value": "Integer."
+  },
+  {
+   "id": "miller.prime_count",
+   "statement": "Number of odd primes n with 3 <= n <= 200001.",
+   "value": "Integer."
+  },
+  {
+   "id": "miller.samples",
+   "statement": "miller(n) for each n in this list, in order: 561, 3215031751, 2305843009213693951, 4951760154835678088235319297, 3825123056546413051, 318665857834031151167461, 3317044064679887385961981, 618970019642690137449562111, 170141183460469231731687303715884105727.",
+   "value": "List of nine strings, each 'prime' or 'composite'."
+  },
+  {
+   "id": "scale.read_seconds",
+   "statement": "17374215 lines read at 5 seconds per line, in seconds.",
+   "value": "Integer."
+  },
+  {
+   "id": "scale.read_years",
+   "statement": "scale.read_seconds divided by 31557600 (a year of 365.25 days).",
+   "value": "String, rounded to 2 digits."
+  },
+  {
+   "id": "scale.speedup",
+   "statement": "floor(scale.read_seconds / 1662), where 1662 seconds is 27 minutes 42 seconds.",
+   "value": "Integer."
+  },
+  {
+   "id": "age.jacobian",
+   "statement": "2026 - 1939.",
+   "value": "Integer."
+  },
+  {
+   "id": "age.riemann",
+   "statement": "2026 - 1859.",
+   "value": "Integer."
+  }
+ ]
+}

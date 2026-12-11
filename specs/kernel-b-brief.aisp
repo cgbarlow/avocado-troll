@@ -1,0 +1,71 @@
+𝔸1.0.avocado-troll.kernel-b-brief@2026-12-11
+γ≔avocado-troll.kernel.independent-checker
+ρ≔⟨brief,checker,independence,exact-arithmetic⟩
+⊢independent∧exact∧complete
+
+⟦Ω:Meta⟧{
+  ∀D∈AISP:Ambig(D)<0.02
+  Target≜AI-Agents
+  ;; invariants the executor must preserve
+  ¬read(executor,kernel/kernel_a.py)
+  ¬read(executor,site/)
+  ¬read(executor,proof/)
+  ¬read(executor,docs/)
+  ∀v∈Output:computed(v)∧¬assumed(v)∧¬copied(v)
+  ∀q∈ℚ:arithmetic(q)≡exact
+  network_calls(kernel_b)≡∅
+  dependencies(kernel_b)≡∅
+}
+
+⟦Σ:Types⟧{
+  Inputs≜{specs/facts.json,data/jacobian.json,data/hadamard668.json}
+  Deliverable≜{kernel/kernel_b.mjs}
+  Runtime≜node≥20
+  FactId≜𝕊
+  Output≜FactId→JSON
+  Invocation≜⟨cmd:"node kernel/kernel_b.mjs",stdout:Output,exit:ℕ⟩
+  Allowed≜{node:fs,node:crypto,node:path,node:url}
+}
+
+⟦Γ:Rules⟧{
+  Pre:∀f∈Inputs:exists(f)
+  Post:exists(kernel/kernel_b.mjs)∧runs(Invocation)∧exit≡0
+  ∀id∈ids(specs/facts.json):id∈dom(stdout)
+  dom(stdout)≡ids(specs/facts.json)
+  ∀id:form(stdout(id))≡specs/facts.json.facts[id].value
+  ∀id:meaning(stdout(id))≡specs/facts.json.facts[id].statement
+  imports(kernel_b)⊆Allowed
+  writes(kernel_b)≡∅
+  runtime(Invocation)≤120s
+  ;; rationals: BigInt numerator and denominator, lowest terms
+  ;; polynomials: parse the three formula strings by the grammar in data/jacobian.json; do not hard-code expansions
+  ;; matrix: build H only from the construction text and constants in data/hadamard668.json
+  ambiguity_in_spec⇒report(ambiguity)∧choose(literal_reading)∧¬guess_silently
+  result_surprising⇒report(result)∧¬adjust(result)
+}
+
+⟦Λ:Funcs⟧{
+  main≜λ().print(JSON.stringify(compute_all(Inputs),null,1))
+  compute_all≜λin.{id↦compute(id,in):id∈ids(specs/facts.json)}
+  self_test≜λ().run(Invocation)∧parse(stdout)∧|dom(stdout)|≡26
+  handback≜λ().⟨values:stdout,ambiguities:List⟨𝕊⟩,runtime_s:ℝ,files_read:List⟨𝕊⟩⟩
+}
+
+⟦Χ:Errors⟧{
+  ε_peek≜⟨read(executor,kernel/kernel_a.py),stop∧report⟩
+  ε_float≜⟨float_used(jac.det∨jac.images),reject⟩
+  ε_hardcode≜⟨∃id:literal_answer(id),reject⟩
+  ε_missing≜⟨∃id∈ids(specs/facts.json):id∉dom(stdout),reject⟩
+}
+
+⟦Ε⟧⟨
+δ≜0.80
+φ≜100
+τ≜◊⁺⁺
+⊢Deliverable:kernel/kernel_b.mjs
+⊢Facts:26:computed
+⊢Independence:no_access_to_kernel_a
+⊢Verification:self_test
+⊢Ambig<0.02
+∎
+⟩

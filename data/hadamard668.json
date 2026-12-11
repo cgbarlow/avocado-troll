@@ -1,0 +1,98 @@
+{
+ "order": 668,
+ "n": 166,
+ "a": "+++-+-+-+-+--+--+++-++----++--+----+-----+++---++-+---+++++++-+--+-+-+--++-+--+--+----+-+-+-+-++-++---+--++++--++-++++-+++++--+---++-+---+++++++++--+-+-+--++-+--+--+-",
+ "b": "+++-----+++++---++--+-+-+-+--+---+-+-++-++-+-++++++-++-++-+--+-+--+-+--+---+---+++++++-----+++++---++--+-+-+-+--+---+-+-++-+--++------+--+--+-++-++++-+-++-+++-+++----",
+ "c": "---+++---++----+++-++----+---+--+-++++++++-+++-+++-++-----+++-++++--+-+++--+-+-++++---+++---++----+++-++----+---+--+-+++++++-++--+---+--+++++---+----++-+---++-+-+----",
+ "d": "-+-+--++---+---++--+--+++-+--++--+-++++++++---++++++--++-+---+-++-++++--++-+-+++----+-+--++---+---++--+---++-+--++--+-++++++--+++------++--+-+++-+--+----++--+-+---+++",
+ "k": [
+  [
+   -1,
+   1,
+   1,
+   -1
+  ],
+  [
+   1,
+   -1,
+   1,
+   -1
+  ],
+  [
+   1,
+   1,
+   -1,
+   -1
+  ],
+  [
+   -1,
+   -1,
+   -1,
+   -1
+  ]
+ ],
+ "tb": [
+  [
+   -1,
+   -1,
+   -1,
+   1
+  ],
+  [
+   -1,
+   -1,
+   1,
+   -1
+  ],
+  [
+   -1,
+   1,
+   -1,
+   -1
+  ],
+  [
+   1,
+   -1,
+   -1,
+   -1
+  ]
+ ],
+ "lb": [
+  [
+   1,
+   1,
+   1,
+   -1
+  ],
+  [
+   -1,
+   -1,
+   1,
+   -1
+  ],
+  [
+   -1,
+   1,
+   -1,
+   -1
+  ],
+  [
+   1,
+   -1,
+   -1,
+   -1
+  ]
+ ],
+ "construction": [
+  "All indices are 0-based. '+' is 1 and '-' is -1. n = 166. a, b, c, d are vectors of length n.",
+  "rotl(x,i)[j] = x[(j+i) mod n].  rotr(x,i)[j] = x[(j-i) mod n].",
+  "L(x) is the n-by-n matrix whose row i is rotl(x,i).  R(x) is the n-by-n matrix whose row i is rotr(x,i).",
+  "T(x)[j] = x[(n-2-j) mod n].  neg(x)[j] = -x[j].",
+  "core is the 4n-by-4n matrix made of these 4-by-4 blocks, row by row: [R(a), L(b), L(c), L(d)]; [L(neg(b)), R(a), L(T(d)), L(neg(T(c)))]; [L(neg(c)), L(neg(T(d))), R(a), L(T(b))]; [L(neg(d)), L(T(c)), L(neg(T(b))), R(a)].",
+  "h0 is 668-by-668. For i in 0..3, row i of h0 is k[i] followed by tb[i][0] repeated n times, tb[i][1] repeated n times, tb[i][2] repeated n times, tb[i][3] repeated n times.",
+  "For I in 0..3 and i in 0..n-1, row 4+I*n+i of h0 is lb[I] followed by row I*n+i of core.",
+  "p is the list of 668 indices: for i in 0..3, the index i followed by 4+i*n, 4+i*n+1, ..., 4+i*n+n-1.",
+  "The matrix is H[r][c] = h0[p[r]][p[c]]."
+ ],
+ "source": "Reconstruction published by Ed Pegg, Wolfram Community, 19 September 2026, of the matrix announced by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude."
+}
