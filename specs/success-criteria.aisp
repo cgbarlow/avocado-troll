@@ -16,18 +16,21 @@
 
 ⟦Σ:Types⟧{
   Hyp≜{H1,H2,H3,H4}
-  A≜{A1,A2,A3,A4,A5,A6,A7}
+  A≜{A1,A2,A3,A4,A5,A6,A7,A8}
   B≜{B1,B2}
   C≜{C1,C2,C3,C4,C5}
   Criterion≜A∪B∪C
   Kind≜{constructive,human}
   Status≜{checked,cited,sorry,measured}
+  LeafKind≜{fact,limit,illustration,human}
   Verdict≜{constructive_proved,supported,not_supported,incomplete}
   Exhibit≜{jacobian,hadamard668,riemann}
   Checker≜{kernel_a,kernel_b}
   Source≜⟨url:𝕊,retrieved:𝕊,sha256:𝕊⟩
-  Leaf≜⟨id:𝕊,text:𝕊,status:Status,source:Maybe⟨Source⟩,check:Maybe⟨𝕊⟩,discharge:Maybe⟨𝕊⟩⟩
-  Disclosure≜{d_phone,d_unread,d_scope,d_understanding,d_benefit,d_unverified,d_feelings}
+  Leaf≜⟨id:𝕊,text:𝕊,kind:LeafKind,status:Status,source:Maybe⟨Source⟩,check:Maybe⟨𝕊⟩,discharge:Maybe⟨𝕊⟩⟩
+  Disclosure≜{d_phone,d_unread,d_scope,d_understanding,d_benefit,d_unverified,d_feelings,d_residual_trust,d_closed_models}
+  RobinExceptions≜{2,3,4,5,6,8,9,10,12,16,18,20,24,30,36,48,60,72,84,120,180,240,360,720,840,2520,5040}
+  Group≜{artifact,comparison}
   Finding≜⟨id:𝕊,severity:Severity,open:𝔹,disposition:𝕊⟩
   Severity≜{critical,major,minor}
   Sample≜⟨n:ℕ,real_people:𝔹⟩
@@ -35,20 +38,24 @@
 
 ⟦Γ:Rules⟧{
   ;; map from hypothesis to criteria
-  tests(H1)≜{A1,A2,A5,C5}
+  tests(H1)≜{A1,A2,A5,A8,C5}
   tests(H2)≜{A7,C1,C2}
   tests(H3)≜{A6,C4}
   tests(H4)≜{A4,A6,C3}
 
   ;; A: decided by ./verify
-  A1⇔∀e∈Exhibit:first_obtained(e)≡2026∧source(e)∈Source
+  A1⇔∀e∈Exhibit:first_obtained(e)≡2026∧source(e)∈Source∧∀p∈credited(e):named(p,artifact)
   A2⇔∀e∈Exhibit:∀f∈facts(e):result(kernel_a,f)≡result(kernel_b,f)∧result(kernel_a,f)≡⊤
   A3⇔∀t∈tags(artifact):∃l∈Leaf:l.id≡t∧l.status∈{checked,cited}
   A3⇒∀n∈numbers(artifact):digits(n)≥3⇒tagged(n)
   A4⇔files(artifact)≡1∧network_calls(artifact)≡∅∧external_resources(artifact)≡∅
   A5⇔∀e∈Exhibit:page_check(e,true_data)≡⊤∧∀m∈mutations(e):page_check(e,m)≡⊥
+  page_check(jacobian)⇒collision(3)∧det_J≡−2
+  page_check(hadamard668)⇒pairs_checked≡222778∧locates(single_flip)
+  page_check(riemann)⇒exceptions(robin,[3,5040])≡RobinExceptions∖{2}∧exceptions(robin,tested_above_5040)≡∅
   A6⇔∀d∈Disclosure:rendered(d)∧tagged(d)
-  A7⇔fk_grade(prose(artifact))≤9∧∀w∈jargon:used(w,e)⇒explained(w,e)
+  A7⇔fk_grade(prose(artifact))≤9∧∀w∈jargon:used(w,e)⇒explained(w,e)∧viewport∧native_controls∧results_in_words
+  A8⇔rendered(habit_sentence,start)∧rendered(habit_sentence,end)∧|{l∈Leaf:l.kind≡illustration∧rendered(l)}|≥3
 
   ;; B: decided by independent reviewers
   B1⇔∀f∈findings(dragon):f.severity≡critical⇒¬f.open
@@ -61,7 +68,11 @@
   ∀c∈C:¬∃s∈Sample:s.real_people⇒status(c)≡sorry
   C1⇔n≥30∧share(completed≥2∧sentence_correct)≥0.80
   C2⇔median(surprise)≥4
-  C3⇔n≥30∧pre(worry)≥3∧mean(Δworry)≤−0.5∧mean(Δhope)≥0.5
+  C3⇔∀g∈Group:n(g)≥30∧pre(worry)≥3
+  C3⇔mean(Δworry,artifact)≤−0.5∧mean(Δhope,artifact)≥0.5∧mean(Δoverall,artifact)≥0.5
+  C3⇒∀i∈{worry,hope,overall}:|mean(Δi,artifact)−mean(Δi,comparison)|≥0.3
+  backfire⇔mean(Δworry,artifact)≥0.25∨mean(Δoverall,artifact)≤−0.25
+  backfire⇒verdict≡not_supported
   C4⇔n(welcoming)≥10∧n(troubled)≥10∧mean(agree,welcoming)≥4∧mean(agree,troubled)≥4∧|mean(agree,welcoming)−mean(agree,troubled)|<1
   C5⇔share(checked_an_ai_answer_since)≥0.30
 
@@ -73,6 +84,7 @@
   sorries≜λledger.|{l∈ledger:l.status≡sorry}|
   verdict≜λ(a,b1,c).case[
     ¬(∀x∈A:a(x))∨¬b1 → incomplete,
+    backfire → not_supported,
     ∀x∈C:measured(x)∧c(x) → supported,
     ∃x∈C:measured(x)∧¬c(x) → not_supported,
     ⊤ → constructive_proved
@@ -92,10 +104,10 @@
 δ≜0.80
 φ≜100
 τ≜◊⁺⁺
-⊢A:7_criteria:decided_by_verify
+⊢A:8_criteria:decided_by_verify
 ⊢B:2_criteria:decided_by_reviewers
 ⊢C:5_criteria:decided_by_people:status_sorry
-⊢Disclosure:7
+⊢Disclosure:9
 ⊢Ambig<0.02
 ∎
 ⟩

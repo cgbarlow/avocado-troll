@@ -32,13 +32,14 @@ The hypothesis is treated the way the 2026 proofs were treated.
 
 | | Criterion | How it is decided |
 | --- | --- | --- |
-| A1 | **Real.** Every exhibit is built from a result first obtained in 2026, with its primary source recorded. | Each exhibit in the ledger names a source URL, a retrieval date and the SHA-256 of the copy that was read. |
+| A1 | **Real and credited.** Every exhibit is built from a result first obtained in 2026, with its source recorded and the people behind it named. | Each exhibit in the ledger names a source URL, a retrieval date, the SHA-256 of the copy that was read, and the people credited; each of those names appears in the artifact. |
 | A2 | **True.** Every mathematical statement the artifact makes is re-derived with exact arithmetic by two independently written checkers that agree. | Both checkers run; their result files must be identical on every shared fact. |
 | A3 | **Traceable.** Every figure and factual statement in the artifact maps to a ledger leaf that is checked or cited. | The artifact tags each fact with a ledger id. A number of three or more digits outside a tagged element fails the build. Every tag must resolve. |
 | A4 | **Self-contained.** One file, working offline, with no AI inside it, no network requests and no tracking. | Static scan for network APIs and externally loaded resources. Plain links to sources are allowed. |
-| A5 | **Checkable by the visitor, and able to fail.** Each exhibit runs its check on the visitor's device, and a tampered input makes the check fail. | The artifact's own check code is executed headlessly: it must agree with the two checkers on the true data and reject every mutated input in a fixed set. |
-| A6 | **Honest about limits.** The artifact says what it does not show. | Seven required disclosures, listed below, must each be present as a tagged ledger leaf. |
-| A7 | **Plain.** A reader with no mathematics beyond school arithmetic can follow it. | Flesch–Kincaid grade of the visible prose at most 9. No term from the project's jargon list appears without an explanation in the same exhibit. |
+| A5 | **Checkable by the visitor, and able to fail.** Each exhibit runs its whole check on the visitor's device, and a tampered input makes the check fail. | The artifact's own check code is executed outside a browser. It must agree with the two checkers on the true data and reject every mutated input in a fixed set. The Jacobian check must cover both halves: the three-point collision and the determinant being −2 everywhere. The Hadamard check must cover every pair of rows and locate a single flipped entry. The Riemann exhibit must report exactly the known exceptions to Robin's inequality up to 5040 and none in the tested range above. |
+| A6 | **Honest about limits.** The artifact says what it does not show, and states the sceptics' true points as facts. | Nine required disclosures, listed below, must each be present as a tagged ledger leaf. |
+| A7 | **Plain and usable.** A reader with no mathematics beyond school arithmetic can follow it, on a phone, with a keyboard, without relying on colour. | Flesch–Kincaid grade of the visible prose at most 9. No term from the project's jargon list appears without an explanation in the same exhibit. Static checks: a viewport declaration, every control a native button or input with a label, every pass or fail result stated in words. |
+| A8 | **Carries over.** The artifact states the habit it is teaching, in one sentence, near the start and at the end, and gives three everyday examples that each name what the check would be. | The sentence and the three examples are present as tagged leaves of kind `illustration`. |
 
 Required disclosures for A6:
 
@@ -49,6 +50,8 @@ Required disclosures for A6:
 5. The practical benefit of each individual theorem is small today.
 6. Several 2026 claims are unverified or disputed, and the artifact does not rely on them.
 7. The page cannot show that it changes how anyone feels about AI; that needs a study.
+8. Trust has moved, not vanished: the full checks were themselves run by programs, and what makes them believable is that the checking programs are small and were written several times independently.
+9. The models that found these results are not public, and who contributed what is largely undocumented.
 
 ### B. Decided by independent reviewers
 
@@ -65,7 +68,7 @@ Thresholds are fixed now. The artifact carries the questionnaire; answers stay o
 | --- | --- | --- | --- |
 | C1 | H2, appreciate | Non-mathematicians use the artifact unaided, then say in one sentence what they checked. | At least 30 participants; at least 80% complete two of the three checks and give a correct sentence. |
 | C2 | H2, mind-blown | "How surprising was this?" on a 1–5 scale, asked after. | Median of 4 or more. |
-| C3 | H4, calm and hope | Two 1–5 items asked before and after: "I worry people will not be able to tell when AI is wrong" and "I feel hopeful about what AI could do for people." | Mean within-person change of −0.5 or lower on worry and +0.5 or higher on hope, among at least 30 participants who answered 3 or more on worry beforehand. |
+| C3 | H4, calm and hope | Three 1–5 items asked before and after: "I worry people will not be able to tell when AI is wrong", "I feel hopeful about what AI could do for people", and "Overall, AI makes me feel" (1 mostly afraid, 5 mostly hopeful). A comparison group reads a plain news summary of the same results instead. | At least 30 in each group, among people who answered 3 or more on worry beforehand. Mean within-person change of −0.5 or lower on worry, +0.5 or higher on hope and +0.5 or higher on overall feeling, each exceeding the comparison group's change by at least 0.3. **Backfire rule:** if worry rises by 0.25 or more, or overall feeling falls by 0.25 or more, the hypothesis is not supported whatever the other numbers say. |
 | C4 | H3, unify | Mathematicians who describe themselves as welcoming AI in mathematics, and those who describe themselves as troubled by it, rate "I agree with this page's central claim" and "I would share this with a colleague who disagrees with me about AI" on 1–5 scales. | At least 10 in each group; both group means 4 or more on the first item; group means differ by less than 1 point. |
 | C5 | H1, significant help | Asked two weeks later: "Have you since asked an AI for an answer you could check, or checked one, because of this?" | At least 30% yes among those reached. |
 
@@ -87,6 +90,17 @@ Each iteration is: build or repair, run `./verify`, hand the result to the Drago
 
 The Council reviews this page before building starts, and changes made then are listed below. After the tag `criteria-frozen`, a criterion may be changed only by an entry in the amendments list giving the reason, and never in order to make a failing check pass.
 
-### Amendments
+### Changes made after Council review (2026-12-11, before the freeze)
+
+The Council's objections and what was done about each are in [03-council.md](03-council.md). The resulting changes to this page:
+
+- A1 now requires the people behind each result to be named.
+- A5 now spells out the whole of each check, including both halves of the Jacobian counterexample and the known exceptions to Robin's inequality.
+- A6 grew from seven disclosures to nine, adding residual trust and the closed models.
+- A7 gained phone, keyboard and colour requirements.
+- A8 is new: the habit must be stated and illustrated.
+- C3 gained an overall-feeling item, a comparison group and a backfire rule. As first written it measured only the worry the page is designed to ease.
+
+### Amendments after the freeze
 
 None yet.
