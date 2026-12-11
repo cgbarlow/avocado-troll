@@ -159,3 +159,25 @@ It does not have to be flat, and the flat glass was an arbitrary choice. The nat
 The prototype now opens on the flat cut and unfolds into the three sheets, with a slider to move between them by hand. The device walks along each line of sight and catches every crossing of the surface, up to five deep, so sheets show through one another. It ran at about 116 frames a second in Chrome on the development machine, and it lowers its own resolution on a device that cannot keep up. Still untested on a phone, still outside `./verify`.
 
 ![Three curved sheets with crossing lines of light](img/three-lights-curved.jpg)
+
+## Back through the process (2026-12-12)
+
+The owner's reaction to the curved prototype: "it looks good. now lets put all this back through the original process with the council, criteria, dragon etc. this is 1 good prototype that needs to be built for our final page. are their any others we could add? keep going - don't stop. we will publish the repo on github pages". And, on zooming out: "when i zoom out its very small, maybe it would look better if it keeps going?" The room now grows as the camera pulls back.
+
+What has been done so far, in the order the second edition of the criteria fixes:
+
+1. **Repairs.** A separate agent is repairing `./verify` against the Dragon's second-round findings, from [`specs/hardening-brief.aisp`](../specs/hardening-brief.aisp).
+2. **Two more prototypes.** [`prototypes/four-voices.html`](../prototypes/four-voices.html) is made from the grid of 668: a ring of 166 towers, each four coloured blocks of ragged height, every tower ending at the same level. One flipped bead breaks the level. [`prototypes/the-ceiling.html`](../prototypes/the-ceiling.html) is made from Robin's inequality: a million numbers as lights under a ring that none above 5040 touches. Both were looked at in Chrome on a desktop (Linux, 2832 by 1526). Neither has been seen on a phone. The owner has been sent both and has not yet reacted.
+3. **Second edition of the criteria**, appended to [02-success-criteria.md](02-success-criteria.md): W1 to W5 for the pieces, the owner's release of "helps humanity significantly", new verdict names.
+4. **Fourth Council**, on the second edition. Eighteen objections, all accepted ([03-council.md](03-council.md), numbers 25 to 42). Frozen as `criteria-v2-frozen`.
+5. **New facts.** Fifteen facts were added for the pieces (the three strands as an identity, the wall where xy = −1, the level of 668 and what one flipped bead does to it, the factors of 17,374,215). Checker A decides them. Checker B's author was given them in a folder holding only the brief, the fact list, the data and its own earlier file.
+
+### The search for earlier pictures (W4)
+
+Searched on 2026-12-12 for earlier pictures of the July counterexample. Queries: "Alpöge Jacobian conjecture counterexample dimension 3 visualization 3D picture three points collide" and "Jacobian conjecture counterexample 2026 interactive visualization level surface WebGL animation".
+
+**Found: one.** Semon Rezchikov published an interactive page, "The Jacobian Conjecture Counterexample via High School Mathematics" (jacobiancounterexample.net, which redirects to rezchikov.me). It calls itself "a visualization, and proof-by-picture" of the counterexample. It draws a parabola, its tangent lines and a second parabola in a plane, with draggable points and a "Map mode". It explains *why* the map works, which Three Lights does not attempt.
+
+**Not found:** a picture of the level surface as three sheets, or of three points travelling to one place. Terence Tao's post of 21 July has no pictures in the parts read; about half of that post and its comments were read only in summary, so this is not a complete search.
+
+What follows for the page: it does not say "never seen", "first picture" or anything like it. It says only what a source dates: that the map was published in July 2026. Rezchikov's page is a candidate for a link from the page, as the place to go for the reason behind the picture.
