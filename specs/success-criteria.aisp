@@ -57,6 +57,20 @@
   A7⇔fk_grade(prose(artifact))≤9∧∀w∈jargon:used(w,e)⇒explained(w,e)∧viewport∧native_controls∧results_in_words
   A8⇔rendered(habit_sentence,start)∧rendered(habit_sentence,end)∧|{l∈Leaf:l.kind≡illustration∧rendered(l)}|≥3
 
+  ;; Amendments after the freeze (2026-12-12). Each tightens; none loosens. Reasons: docs/02-success-criteria.md
+  A3⇒∀x∈text(artifact):tagged(x)
+  A3⇒∀e∈tagged_elements(artifact):∀t∈tags(e):text(e)∈leaf(t).says
+  A3⇒∀n∈numbers(artifact):tagged(n)∧n∈values(leaf(tag(n)))
+  A3⇒printed_recipe(artifact)≡data/jacobian.json.map
+  ∀l∈Leaf:l.status≡cited⇒source(l)∉files(project)
+  A4⇒csp(artifact)≡"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  A5⇒∀e∈Exhibit:∀c∈controls(e):driven(c,true_data)∧driven(c,mutations(e))
+  A5⇒run_on_device(robin_scan,[3,10^6])∧∀f∈exports(core):used_by(f,ui)
+  A7⇒∀h∈handlers(artifact):target(h)≡button
+  A8⇒position(habit_sentence,end)>position(last(Exhibit))
+  ∀c∈C:status(c)∉{sorry,measured}⇒verdict≡incomplete∧exit(verify)≢0
+  ;; d_closed_models restated: two of three results from non-public models; how the third was found undisclosed; contributions undocumented
+
   ;; B: decided by independent reviewers
   B1⇔∀f∈findings(dragon):f.severity≡critical⇒¬f.open
   B2⇔∀o∈objections(council):logged(o)∧disposed(o)

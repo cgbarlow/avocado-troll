@@ -1,0 +1,174 @@
+{
+ "artifact": {
+  "site/index.html sha256": "5016736d0009c9f434fe03407bfaeaebf08d447b493f0edacb516d8cb9dfd94d",
+  "verify_at_review": "all of A1..A8 PASS, B1 FAIL (no review recorded), B2 PASS, 5 sorries, exit 0",
+  "repo_writes_by_reviewer": "none. git status shows ' M tools/selftest.py' (mtime 23:30:32); that edit was made by someone else during the review.",
+  "scratch": "/mnt/data/avocado-troll-scratch/dragon (scripts in tools/, mutation base in repo/base with a stub docs/03-council.md)"
+ },
+ "findings": [
+  {
+   "id": "D1",
+   "severity": "critical",
+   "criterion": "A6",
+   "claim": "A statement on the page is false for exhibit 1. site/index.html line 250: 'The AI systems that found these proofs are not public. Nobody outside can rerun the search.' The Jacobian counterexample was credited to Claude Fable 5, a generally available model. The ledger quote for d_closed_models covers the Riemann proof only. Disclosure 9 in the frozen criteria carries the same false premise.",
+   "evidence": "Cached sources: wp-list table row for 20 July 2026 gives LLM = 'Claude Fable 5', while the Hadamard row says 'Unreleased version of Claude' (dragon/txt/wp-list.html.txt lines 138, 201-208). wp-jacobian line 192: 'credited to the AI model Claude Fable 5'. Gao (Clemson, outside Anthropic) footnote: 'Claude Fable 5 assisted in the proofs' (gao txt line 41). kerr.html txt line 63: 'public Opus 5.5 or Fable 5.2'. Web search (11 Dec 2026): MacRumors, VentureBeat and Anthropic's changelog report Claude Fable 5 generally available from 9 June 2026, six weeks before the 19 July announcement. Ledger lines 640-654: the only 'not public' quote is 'developed with the assistance of an internal version of Claude', which wp-alpoge line 164 says of the Riemann proof.",
+   "fix": "Scope the sentence: the grid and the Riemann proof used unreleased versions of Claude; the recipe was credited to a public model, Claude Fable 5, and how it was found has not been revealed (wp-jacobian line 137 says so). Add those quotes to the leaf. Log an amendment to disclosure 9 on grounds of factual error."
+  },
+  {
+   "id": "D2",
+   "severity": "critical",
+   "criterion": "A3",
+   "claim": "./verify checks that tags exist, not what the tagged text says. Pages that state falsehoods pass A2, A3, A6 and A8. The shipped page also carries factual statements under no tag, which A3's text forbids, and A3 still passes.",
+   "evidence": "Reproduce: python3 /mnt/data/avocado-troll-scratch/dragon/tools/m1.py and m2.py (each case copies repo/base, applies one edit to site/index.html, runs ./verify --json). Every case below returned A1..A8 all true, exit 0: displayed recipe changed to '(5 + 3xy)' while the embedded data stays correct; 'The determinant is -3 everywhere'; '97 years'; '9.75 years'; '7 minutes and 2 seconds'; '8 gigabytes'; 'ninety other missing sizes'; '1.87 times' and 'from 14'; d_unread rewritten as 'Many mathematicians have read the proof through, and a full paper explains every step of it'; d_feelings rewritten as 'Studies show... No more study is needed'; '\"no confidence\" in the proof'; 'Shuhong Gao posted the recipe... found it alone, by hand'; '10080 breaks it too'; habit.end moved into rung 1 with the three examples replaced by 'x', 'y', 'z'. Cause: verify lines 272-283 look only at runs of 3+ digits; line 295 needs only 40 characters under a disclosure tag; lines 299-305 accept any non-header section as 'the end'. Untagged facts on the shipped page: line 90 h1, lines 127-128, line 152, line 160, line 262 ('No person found these three results alone'), lines 309-313 (five of six credit lines), line 315, line 319.",
+   "fix": "Store in each leaf the exact sentence(s) it licenses and have verify compare them with the page's claim_text. Fail on any prose sentence in <main> outside a data-claim element. Check every numeral, decimal and number word, not only 3+ digit runs. Require habit.end in the last content section and each example to keep its 'Then ...' check."
+  },
+  {
+   "id": "D3",
+   "severity": "critical",
+   "criterion": "A5",
+   "claim": "A5 is decided on the Core block alone. The code that reads inputs and prints PASS or FAIL is never run by verify, and four tested functions are dead code on the page. The clause 'The Riemann exhibit must report exactly the known exceptions to Robin's inequality up to 5040 and none in the tested range above' is met only by Core.robinScan, which no control calls. The visitor's device never produces that report.",
+   "evidence": "awk '/<script id=\"ui\">/,/<\\/script>/' site/index.html | grep -o 'Core\\.[A-Za-z]*' | sort -u lists buildH, checkPairs, codeword, damage, decode, flipCell, getCell, jacobianCheck, locateFlip, miller, pack, psiLimit, psiTable, robin. robinScan, psiCheck, minDistance and entriesOk appear only in tools/page_core_test.mjs lines 67, 85, 87, 106, 110, 117. Mutations with A1..A8 all true (tools/m2.py): the grid result hard-coded as {pairs: 222778, bad: 0} so the check never runs; both Jacobian verdicts forced to PASS; Robin receipt can never say 'reaches the limit'; prime receipt says PRIME for every input; Core 'distinct' reduced to the first two inputs and 'same' to inputs A and B.",
+   "fix": "Run the scan on the device and print the 26 exceptions and the count above 5040. Add a test that drives the real controls (headless browser, or the ui script against a stub document) on true and tampered inputs and asserts the receipt text. Fail when a tested Core function is not referenced by the ui script. Add mutations that vary input C and inputs 2-3."
+  },
+  {
+   "id": "D4",
+   "severity": "critical",
+   "criterion": "A4",
+   "claim": "The static scan for network use is case-sensitive and incomplete. A page with a tracking pixel or a remote call passes A4.",
+   "evidence": "tools/m2.py, each with A1..A8 all true and exit 0: '<IMG SRC=\"https://example.com/pixel.gif\" ALT=\"\">' before the footer; '<video poster=\"//example.com/p.png\">', '<audio src=\"//example.com/a.mp3\">' and '<a ping=\"https://example.com/ping\">'; CSS 'background-image: image-set(\"https://example.com/bg.png\" 1x)'; script \"self['fet'+'ch']('https://api.example.com/v1/messages',{method:'POST',body:'{}'})\", which could equally call a remote AI. Cause: verify lines 34-36 and 313-316 are lower-case regexes over raw text and require 'https?:' after src=.",
+   "fix": "Put a Content-Security-Policy meta tag first in <head> (default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline') and have verify require it verbatim, so the browser enforces the rule. Also scan the parsed tags (already lower-cased in page.tags) for any src, srcset, poster, ping, background, action or data attribute."
+  },
+  {
+   "id": "D5",
+   "severity": "critical",
+   "criterion": "A7",
+   "claim": "The shipped page has a control that is not a native button or input, and verify passes 'every control is a native button or input'. The same check, the results-in-words check and the jargon check can each be defeated.",
+   "evidence": "site/index.html line 164: <canvas id=\"had-grid\" tabindex=\"0\" role=\"img\" aria-label=\"... Click or tap a cell to flip it.\">; lines 723-729 attach click and keydown handlers. A focusable element announced as an image that acts on Enter and Space. A native 'Flip one cell at random' button exists beside it; a keyboard user cannot choose a cell. verify line 342 flags only role=button or an onclick attribute. Mutations with A1..A8 all true (tools/m2.py): a '<div tabindex=\"0\">Press here to run</div>' wired with addEventListener, plus an undefined-jargon sentence; the kernel definition reduced to '<span data-define=\"kernel\">kernel</span>'; the grid's PASS line replaced by a coloured square with no word.",
+   "fix": "Replace the canvas interaction with native inputs (row, column, 'Flip this cell') and drop tabindex and the handlers from the canvas. In verify: fail on tabindex or addEventListener targets that are not button, input, select or textarea; require each data-define span to contain words beyond the term; test each receipt line for a word verdict."
+  },
+  {
+   "id": "D6",
+   "severity": "major",
+   "criterion": "A6",
+   "claim": "The prime-test passage misleads. Heading: 'One use: a prime test with no doubt left'. Text: 'Older tests already gave all the confidence anyone needed, and ran faster.' A lay reader concludes that certainty about primes is new in 2026. The quoted source says the opposite in its next two sentences, which the ledger quote cuts off.",
+   "evidence": "site/index.html lines 233-234, 242. Ledger d_benefit_prime (lines 561-571) quotes wp-miller-rabin up to 'running much faster.' The source continues (dragon/txt/wp-miller-rabin.html.txt line 371): 'It is also slower in practice than commonly used proof methods such as APR-CL and ECPP which give results that do not rely on unproven assumptions. For theoretical purposes requiring a deterministic polynomial time algorithm, it was superseded by the AKS primality test, which also does not rely on unproven assumptions.'",
+   "fix": "Add one sentence: other tests were already certain without the hypothesis, and faster; what is new is that this short one is certain too. Change the heading to match and extend the ledger quote."
+  },
+  {
+   "id": "D7",
+   "severity": "major",
+   "criterion": "other",
+   "claim": "The headline and summary claim more than the ledger supports. 'A machine found it.' (line 90), 'Finding was beyond us.' (line 261) and 'No person found these three results alone.' (line 262) carry no tag. For two of three exhibits the sources say people found the result with help. The page's own disclosure says who did what is undocumented.",
+   "evidence": "Ledger had.story quote: 'Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude'. wp-alpoge line 189: 'together with Philippe Voinov and Saul Reynolds-Haertle and with help from Claude, he had constructed'. remark.pdf: 'I believe I have, working with Claude, discovered a proof'; 'I had us on the line...'; 'I guided us'. Only the Jacobian source says the model found it. Line 250 of the page quotes Engel: 'is not, at present, documented.'",
+   "fix": "Headline 'Found with a machine. You can check it.'; replace 'Finding was beyond us' with a statement the ledger carries (people had failed for 21, 87 and 167 years); tag the sentences."
+  },
+  {
+   "id": "D8",
+   "severity": "major",
+   "criterion": "A6",
+   "claim": "The page never says that Alpöge is an employee of Anthropic, the maker of the AI he credits and of the AI that wrote this page. This is a true sceptic's point present in the project's own cached sources. It is outside the nine listed disclosures, so the A6 decision rule is not broken; the reader is still misled by omission.",
+   "evidence": "wp-alpoge line 162: 'Since 2024, he has been a member of the technical staff at Anthropic'. wp-jacobian line 192: 'mathematician and Anthropic employee Levent Alpöge'. wp-list line 361: 'Anthropic researcher'. site/index.html line 125 says only 'He said Anthropic's AI system Claude had found it'; grep -n 'Anthropic' site/index.html gives lines 125, 310 and 319, none stating his employment.",
+   "fix": "Add to line 125 or to the limits list: 'Alpöge works at Anthropic, the company that makes Claude.' Cite wp-alpoge."
+  },
+  {
+   "id": "D9",
+   "severity": "major",
+   "criterion": "A3",
+   "claim": "Three leaves marked 'cited' cite the project's own files, with no SHA-256. The criteria define cited as 'a named primary source says it, and the fetched copy's SHA-256 is recorded'. One of them backs a factual claim: 'Codes used today do this job with far less waste' has no outside source. verify also accepts a leaf as 'checked' when it merely carries a 'check' string.",
+   "evidence": "proof/ledger.json lines 263-274 (d_benefit_code, src research-notes), 721-731 (d_benefit, src research-notes), 748-758 (d_feelings, src criteria). proof/sources.json lines 138-147 have 'path' and no hash. verify lines 191-192 and 199-202 accept them; line 221 counts bool(leaf.get('check')) as computation. tools/m3.py case 4: the five human leaves relabelled fact/cited, quoting the criteria file's own restatement of the hypothesis, give A1..A8 all true and 0 sorries. The Engel quote reaches the ledger through a Substack post (kerr), not the paper.",
+   "fix": "Cite an outside source for the coding claim. Mark self-referential limits as kind 'limit', status 'stated' and count them separately. In verify, reject 'cited' leaves whose sources all have 'path', and accept 'check' only from a fixed set tied to criteria that ran."
+  },
+  {
+   "id": "D10",
+   "severity": "major",
+   "criterion": "verdict",
+   "claim": "The sorry count and verdict line can be lowered with no failure shown. In the default text mode a human claim marked 'checked' is not reported and exit stays 0. The AISP invariant kind(c)=human implies status(c) is not checked is unenforced where the user looks. The shipped ledger is honest; the verifier is weaker than 'It never rounds up'.",
+   "evidence": "tools/m3.py with a stub review file in the scratch copy. Case 2 (C3 status 'checked'): text output 'Ledger: 21 checked, 29 cited, 4 sorry', 'VERDICT: constructive part proved... 4 statements about people remain open', exit 0, no failure line; the 'C' failure appears only under --json. Case 3 (C1..C5 set to kind fact, status checked, check 'A8'): 'sorry count: 0', 'VERDICT: all leaves discharged', A1..A8 PASS. Cause: verify line 425 prints only A, B1, B2; line 407 ignores C.",
+   "fix": "Fix the ids C1..C5 in verify: require each to exist with kind human; make any C failure set verdict 'incomplete', print it and exit non-zero."
+  },
+  {
+   "id": "D11",
+   "severity": "major",
+   "criterion": "A7",
+   "claim": "A reader with school arithmetic only is lost at the centre of rung 3. Line 206: 'The limit is about 1.78 times the number, times the logarithm of its logarithm.' 'Logarithm' is not explained and is missing from verify's jargon list, so A7 passes. The recipe 'written for the computer' uses ^ and * with no explanation until an error appears.",
+   "evidence": "grep -n 'logarithm' site/index.html gives line 206 only. verify JARGON, lines 29-33, has nine terms, no 'logarithm'. Lines 141-143 and 152 ask the reader to edit '(1+x*y)^3*z'.",
+   "fix": "Add a plain gloss (a number's logarithm grows very slowly: about 2.3 times its count of digits) or drop the formula and let the receipt carry the limit. Add 'logarithm' to JARGON. Add one line under the inputs: * means times, ^ means to the power."
+  },
+  {
+   "id": "D12",
+   "severity": "minor",
+   "criterion": "A5",
+   "claim": "The prime test prints a nonsense sentence for 2 and 3.",
+   "evidence": "Headless Chromium on a scratch copy: input 2 gives 'PRIME, for certain.  It passed the test for every base from 2 to 0.'; the same for 3. Core.miller line 614 returns top: 0; ui line 829 prints it.",
+   "fix": "For 2 and 3 print 'PRIME. It is too small to need the test.'"
+  },
+  {
+   "id": "D13",
+   "severity": "minor",
+   "criterion": "A3",
+   "claim": "The chart receipt reports 'largest gap: 80.4% of the limit, at 96'. The two checkers and the page's own unused Core.psiCheck give 92.71% for the same range, because the gap peaks just below 97. The figure shown is produced by untested ui code and is in no leaf.",
+   "evidence": "Headless run: 'psi: worked out on this device for every whole number from 74 to 100,000 | largest gap: 80.4% of the limit, at 96'. Checker output psi.max = [96, '0.9271']. ui lines 804-816 use |psi[x] - x| at whole numbers only.",
+   "fix": "Call Core.psiCheck(100000) in drawPsi and print its maximum."
+  },
+  {
+   "id": "D14",
+   "severity": "minor",
+   "criterion": "A6",
+   "claim": "The page gives the size of the proof only as 17,374,215 lines and 2.75 years of reading. A 76,149-line version of the same five theorems, checked by the same person, exists; at the page's own rate that is 4.4 days. The page names a 'shortest version' but not its size.",
+   "evidence": "dragon/txt/mit-shortgrh.html.txt line 8: 'grh-compact/, 794 files, 112,827 lines, of which 76,149 are code'. 76149 x 5 s = 380,745 s = 4.4 days. site/index.html lines 193, 224, 246.",
+   "fix": "Add to line 246: 'A shorter version is about 76,000 lines. Nobody has read that through either.'"
+  },
+  {
+   "id": "D15",
+   "severity": "minor",
+   "criterion": "A1",
+   "claim": "Credit and wording drift from the sources. (a) A cached source lists a second author for the Jacobian entry who is not named on the page. (b) 'two kernels that other people wrote from scratch' and 'by people working apart' exceed 'independently written'; con-leche lives in the Lean project's own organisation. (c) 'the groups that look after Lean': the Mathlib Initiative looks after Mathlib. (d) 'published every log', 'about five minutes' and 'in a few minutes' have no leaf.",
+   "evidence": "(a) wp-list txt lines 137-142: Author(s) 'Levent Alpöge and Akhil Mathew'; tweet at line 502 thanks 'my close friend akhil for asking about it'. (b) mit-grh txt line 161: 'con-leche leanprover/con-leche master'; site/index.html lines 199, 249. (c) line 202. (d) lines 151, 202, 262.",
+   "fix": "Name Akhil Mathew as the person who asked the question; write 'two kernels written independently of Lean's own'; write 'the groups that look after Lean and its maths library'; drop or tag the loose figures."
+  },
+  {
+   "id": "D16",
+   "severity": "minor",
+   "criterion": "other",
+   "claim": "Questionnaire and input robustness. (a) Two C4 items differ from the frozen wording. (b) The nine radio groups have no accessible name, so a screen reader hears '1 strongly disagree' with no question. (c) Blank fields in the code demo run silently as row 0 with 0 damaged cells.",
+   "evidence": "(a) Criteria: 'I agree with this page's central claim' and 'share this with a colleague who disagrees'; page lines 294-295: 'main claim' and 'someone who disagrees'. (b) Headless run: 'radiogroups with accessible name: 0 of 9'; ui lines 652-660. (c) Headless run: 'code blank/blank: sent row 0; damaged 0 of 668 cells... PASS'.",
+   "fix": "Use the frozen wording; give each question span an id and set aria-labelledby on its radiogroup; reject empty fields."
+  },
+  {
+   "id": "D17",
+   "severity": "minor",
+   "criterion": "verdict",
+   "claim": "verify prints a false note beside a passing B1 check.",
+   "evidence": "With a review file whose artifact_sha256 matches (tools/m3.py case 1): 'PASS  B1 ... . the latest review covers the current artifact: the page changed after the last review'. verify lines 383-384 set that detail whenever rounds exist.",
+   "fix": "Set the detail only when the hashes differ."
+  }
+ ],
+ "checked_and_sound": [
+  "Jacobian recipe: determinant is -2 at 400 random rational points by dual-number differentiation written by the reviewer (tools/indep.py); the three inputs all map to (-1/4, 0, 0); formulas match Gao section 3.4 character for character.",
+  "'Change any number... They fail': 204 single-number replacements in the recipe and 171 single-coordinate changes of inputs; none passes both checks (tools/t1.mjs). Gao states the fibres have size 3, 1 or 0.",
+  "Hadamard grid: the four sequences in data/ and on the page equal those in Pegg's cached notebook; rebuilt by the reviewer from the Wolfram code, 0 of 222,778 pairs fail; SHA-256 76c6ef62...b919 equals both checkers.",
+  "Arithmetic on the page: 446,224; 222,778; 4.72 years by hand; 2.753 years of reading; 334 and 166; 667; 87; 167; e^gamma = 1.781.",
+  "Robin: the reviewer's sieve to 1,000,000 finds exactly the 26 exceptions from 3 to 5040, none above, closest 10080 at 0.98582, 720720 at 0.97305.",
+  "kernel_a.py and kernel_b.mjs give identical output on all 26 facts. kernel_b has a different structure (dual numbers, fixed-point logarithm), does not read kernel_a, spawns nothing, and contains none of the expected values (grep).",
+  "tools/selftest.py: 16 of 16 planted faults caught.",
+  "Sources are authentic: live copies of mit-grh, mit-shortgrh, remark.pdf, the grh-lean README, the Lean blog statement and arXiv 2608.00222 fetched 11 Dec 2026 match the recorded SHA-256 byte for byte.",
+  "Quotes read in context and found to support the page: 'full confidence'; nanoda 27 min 42 s; 82.6 GiB; lean4lean every module; statement matching by two tools; Robin's inequality checked on 24 November by con-leche, con-ron and nanoda; Schoenfeld's bound from the compact edition; Dirichlet-only scope; Hariharan; Engel; Mariner 9; order 668 open since 2005 and the twelve orders; Navier-Stokes unverified and disputed; six weeks; every Alpöge quote in remark.pdf.",
+  "Page behaviour in headless Chromium: no script error across about 45 driven interactions; bad inputs give worded errors; one and two flips are caught and told apart; 166 damaged cells recovered; 5040 reported as reaching the limit; 2^127-1 prime in 99 ms; no horizontal overflow at 485 px.",
+  "Reading grade: 6.2 with syllables over-counted by the reviewer's own counter (verify says 5.0); limit is 9.",
+  "All nine A6 disclosures are present and say what the criteria require, apart from D1.",
+  "The shipped page loads nothing external and makes no network or storage call.",
+  "The shipped ledger marks C1 to C5 as sorry; the verdict printed today, 'incomplete', is justified."
+ ],
+ "not_examined": [
+  "Everything Forbidden: .campaign/, docs/03-council.md, docs/04-iterations.md, docs/05-study-protocol.md, README.md, CLAUDE.md, proof/findings.json, .git history.",
+  "specs/kernel-b-brief.aisp (not on the Allowed list), so independence of authorship rests on the code alone.",
+  "kernel_b.mjs beyond its header, function list and a search for constants and cross-reads; not read line by line.",
+  "The Lean proofs, Bach's 1990 paper, Robin's and Schoenfeld's papers: taken from the sources, not checked.",
+  "Gao's paper outside the abstract, introduction and section 3.4; the Fortune, heise, Scientific American and ScienceDaily articles; wp-divisor.",
+  "Live Wikipedia, Tartan, Substack, Wolfram and GitHub pages were not re-fetched; only their cached copies were read.",
+  "Real phones, widths below 485 px, touch, screen readers, dark mode, other browsers.",
+  "The page's link to the public repository was not opened.",
+  "Whether any person finds the page clear, calming or persuasive: no person was asked."
+ ],
+ "verdict_on_B1": "open critical findings"
+}

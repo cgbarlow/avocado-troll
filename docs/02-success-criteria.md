@@ -51,7 +51,7 @@ Required disclosures for A6:
 6. Several 2026 claims are unverified or disputed, and the artifact does not rely on them.
 7. The page cannot show that it changes how anyone feels about AI; that needs a study.
 8. Trust has moved, not vanished: the full checks were themselves run by programs, and what makes them believable is that the checking programs are small and were written several times independently.
-9. The models that found these results are not public, and who contributed what is largely undocumented.
+9. The models that found two of the three results are not public; how the third was found has not been revealed; and who contributed what is largely undocumented. *(Corrected by amendment 1. As frozen it read: "The models that found these results are not public, and who contributed what is largely undocumented.")*
 
 ### B. Decided by independent reviewers
 
@@ -103,4 +103,17 @@ The Council's objections and what was done about each are in [03-council.md](03-
 
 ### Amendments after the freeze
 
-None yet.
+Made 2026-12-12, after the Dragon's first review ([findings](../proof/findings.json)). Amendment 1 corrects a statement in the criteria that turned out to be false. The others tighten how a criterion is decided. None was made to let a failing check pass: every check they touch was passing at the time, and the reviewer showed it was passing too easily.
+
+1. **Disclosure 9 is corrected.** It said "The models that found these results are not public". That is false for the first exhibit: the counterexample was credited to a named, released version of Claude. It now reads: *the models that found two of the three results are not public; how the third was found has not been revealed; and who contributed what is largely undocumented.* (Finding D1.)
+2. **A3 is decided more strictly.** Every piece of text on the page must sit inside a tagged element. The text of each tagged element must match its ledger leaf word for word. Numbers of any size must be listed by the leaf that covers them, not only numbers of three or more digits. The printed recipe must equal the recipe in the data file. (Finding D2.)
+3. **"Cited" means an outside source.** A leaf may not be marked cited on the strength of this project's own files. Text that is an instruction, a heading, an example or the page speaking about itself is filed as an illustration: its wording is pinned, and it is not presented as sourced. (Finding D9.)
+4. **A4 is enforced by the page as well as scanned for.** The page must carry a Content-Security-Policy that forbids all network use, so that the visitor's browser enforces the rule. (Finding D4.)
+5. **A5 covers the buttons, not only the checking functions.** The page's own input-reading and result-printing code is run outside a browser and driven with true and tampered inputs. The test of every number up to one million must run on the visitor's device. Every checking function in the page must be used by the page. (Finding D3.)
+6. **A7's control rule is decided more strictly.** Handlers may be attached only to native buttons. An explanation of a jargon term must contain words beyond the term. Every printed result must carry its verdict as a word. "Logarithm" and "divisor" join the jargon list. (Findings D5 and D11.)
+7. **A8's "at the end" is decided as "after the last exhibit"**, and each example must say what to ask for and what the check is. (Finding D2.)
+8. **The verdict cannot be raised by relabelling.** The five statements about people are fixed by name. Each must be `sorry`, or `measured` with a published answers file whose hash matches. Anything else makes the verdict "incomplete" and `./verify` exits with an error. (Finding D10.)
+
+One thing was added that no criterion requires: a tenth disclosure, that the person who announced all three results works for the company that makes the AI system, and that the same system wrote the page. (Finding D8.)
+
+**What `./verify` still cannot decide.** It shows that the page says exactly what the ledger records, that each number is computed or quoted, and that each quotation is in its source. It cannot judge whether a quotation supports the sentence that leans on it. That judgement is B1's.

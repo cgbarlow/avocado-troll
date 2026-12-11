@@ -49,13 +49,39 @@ test('jacobian: true data passes both halves', () => {
 const jacMutations = [
   ['a coefficient of the first output changed (4 to 5)', [F[0].replace('(4+3*x*y)', '(5+3*x*y)'), F[1], F[2]], PTS, r => !r.pass],
   ['input B changed (13/2 to 6)', F, [PTS[0], ['1', '-3/2', '6'], PTS[2]], r => !r.pass && !r.same],
-  ['two inputs made equal', F, [PTS[0], PTS[0], PTS[2]], r => !r.pass && !r.distinct],
+  ['inputs A and B made equal', F, [PTS[0], PTS[0], PTS[2]], r => !r.pass && !r.distinct],
+  ['inputs B and C made equal', F, [PTS[0], PTS[1], PTS[1]], r => !r.pass && !r.distinct],
+  ['inputs A and C made equal', F, [PTS[0], PTS[1], PTS[0]], r => !r.pass && !r.distinct],
+  ['input A changed (-1/4 to -1/3)', F, [['0', '0', '-1/3'], PTS[1], PTS[2]], r => !r.pass && !r.same],
+  ['input C changed (13/2 to 7)', F, [PTS[0], PTS[1], ['-1', '3/2', '7']], r => !r.pass && !r.same],
+  ['input C changed (3/2 to 1/2)', F, [PTS[0], PTS[1], ['-1', '1/2', '13/2']], r => !r.pass && !r.same],
   ['a term added to the third output', [F[0], F[1], F[2] + ' + z^2'], PTS, r => !r.pass && r.det === 'not constant'],
   ['third output replaced by a copy of the second', [F[0], F[1], F[1]], PTS, r => !r.pass && r.det === '0'],
   ['an exponent in the second output changed (2 to 3)', [F[0], F[1].replace('(1+x*y)^2', '(1+x*y)^3'), F[2]], PTS, r => !r.pass],
   ['a sign in the third output changed', [F[0], F[1], '2*x + 3*x^2*y - x^3*z'], PTS, r => !r.pass],
 ];
 for (const [name, f, p, expect] of jacMutations) test('jacobian mutation rejected: ' + name, () => expect(Core.jacobianCheck(f, p)));
+test('jacobian: changing any one number in the recipe to any other digit makes a check fail', () => {
+  let tried = 0;
+  for (let k = 0; k < 3; k++) for (const m of F[k].matchAll(/\d+/g)) for (let d = 0; d <= 9; d++) {
+    if (String(d) === m[0]) continue;
+    const f = F.slice(); f[k] = F[k].slice(0, m.index) + d + F[k].slice(m.index + m[0].length);
+    tried++;
+    let pass; try { pass = Core.jacobianCheck(f, PTS).pass; } catch (e) { pass = false; }
+    if (pass) return 'still passes with ' + f[k];
+  }
+  return tried > 150 ? true : 'only ' + tried + ' changes tried';
+});
+test('jacobian: changing any one input number makes a check fail', () => {
+  const alternatives = ['0', '1', '-1', '2', '-2', '1/2', '-1/2', '3/2', '-3/2', '13/2', '-1/4', '1/4', '5', '7/3'];
+  let tried = 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (const v of alternatives) {
+    if (v === PTS[i][j]) continue;
+    const p = PTS.map(q => q.slice()); p[i][j] = v; tried++;
+    if (Core.jacobianCheck(F, p).pass) return 'still passes with input ' + 'ABC'[i] + ' = ' + p[i].join(', ');
+  }
+  return tried > 100 ? true : 'only ' + tried;
+});
 test('jacobian: unreadable recipe is refused with a message', () => { try { Core.jacobianCheck(['3xy', F[1], F[2]], PTS); return false; } catch (e) { return e.message.length > 10; } });
 
 // ---------- rung 2 ----------
@@ -103,7 +129,7 @@ test('code: 166 damaged cells chosen in the worst way are still recovered', () =
 test('code: at 167 worst-case damaged cells the guarantee is gone, and the page says so (a tie)', () => [[0, 1], [412, 5]].every(([i, j]) => { const g = towards(i, j, 167); return g.tie; }));
 
 // ---------- rung 3 ----------
-test('robin: the exceptions up to 5040 are exactly the known 26, none above up to 200000', () => { const s = Core.robinScan(200000); return eq(s.exceptions, K['robin.exceptions']) && s.exceptions.length === 26 && s.countAbove === 0 && s.maxAbove[0] === K['robin.max_above'][0]; });
+test('robin: the exceptions up to 5040 are exactly the known 26, none above up to one million', () => { const s = Core.robinScan(1000000); return eq(s.exceptions, K['robin.exceptions']) && s.exceptions.length === 26 && s.countAbove === 0 && s.countAbove === K['robin.count_above'] && s.maxAbove[0] === K['robin.max_above'][0] && s.maxAbove[1].toFixed(5) === K['robin.max_above'][1]; });
 test('robin: 5040 breaks the limit, with the ratio the checkers found', () => { const r = Core.robin(5040); return r.breaks && r.ratio.toFixed(5) === K['robin.ratio_5040'] && r.sigma === '19344'; });
 test('robin: 10080 falls short, with the ratio the checkers found', () => { const r = Core.robin(10080); return !r.breaks && r.ratio.toFixed(5) === K['robin.max_above'][1]; });
 test('robin: single-number test agrees with the sieve on 3 to 20000', () => {
@@ -121,6 +147,7 @@ test('prime test: agrees with trial division for every number from 2 to 30000', 
   for (let n = 2; n <= 30000; n++) { let prime = n > 1; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; } if ((Core.miller(BigInt(n)).verdict === 'prime') !== prime) return 'disagrees at ' + n; }
   return true;
 });
+test('prime test: 2 and 3 are prime without the test', () => Core.miller(2n).verdict === 'prime' && Core.miller(2n).small === true && Core.miller(3n).small === true);
 test('prime test: a composite verdict names a base that really fails', () => {
   const n = 3215031751n, r = Core.miller(n), a = BigInt(r.witness);
   let d = n - 1n, s = 0; while (d % 2n === 0n) { d /= 2n; s++; }

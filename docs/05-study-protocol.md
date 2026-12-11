@@ -30,7 +30,7 @@ Send this message:
 What comes back is a short block of text like this:
 
 ```json
-{"page": "check-it-yourself", "version": 1, "group": "reader",
+{"page": "check-it-yourself", "version": 2, "group": "reader",
  "checks_completed": {"rung1": true, "rung2": true, "rung3": false},
  "pre_worry": 4, "pre_hope": 2, "pre_overall": 2, "post_surprise": 4,
  "post_worry": 3, "post_hope": 3, "post_overall": 3, "post_agree": 4, "post_share": 4,
@@ -64,9 +64,7 @@ Record each reply as one line:
 
 ## Mathematicians (C4)
 
-Send the page-arm message. In the first question they choose "I welcome AI in mathematics" or "I am troubled by AI in mathematics". The two questions that matter for C4 are "I agree with this page's main claim" and "I would share this with someone who disagrees with me about AI".
-
-Two wordings on the page differ slightly from the frozen criteria, to keep the page readable for everyone: the page says "main claim" where the criteria say "central claim", and "someone who disagrees with me" where the criteria say "a colleague who disagrees with me". Report this with the results.
+Send the page-arm message. In the first question they choose "I welcome AI in mathematics" or "I am troubled by AI in mathematics". The two questions that matter for C4 are "I agree with this page's central claim" and "I would share this with a colleague who disagrees with me about AI".
 
 ## Two weeks later (C5)
 

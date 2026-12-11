@@ -55,3 +55,50 @@ Three web searches on 2026-12-11 (for an interactive page letting non-specialist
 
 - The Workflow tool was not used: it needs the owner's explicit opt-in. Parallel agents were started one at a time instead.
 - After the Council, I chose "Council complete" on the owner's behalf and did not start a Campaign Mode quest. The criteria and the Dragon cover what a quest would have added.
+
+## Dragon, round 1 (2026-12-11)
+
+The Dragon ran in a fresh context with the criteria, the page, the ledger, the checkers and the fetched sources, and none of the reasoning behind them ([brief](../specs/dragon-brief.aisp), [verbatim report](../proof/reviews/dragon-round-1.json)). It returned 17 findings: 5 critical, 6 major, 6 minor. **B1 failed.**
+
+What it found, in short:
+
+- **One sentence on the page was false.** "The AI systems that found these proofs are not public" is wrong for the first exhibit, which was credited to a named, released version of Claude. The same false premise was in the frozen criteria.
+- **The verifier checked that tags existed, not what the tagged text said.** The Dragon changed "87 years" to "97", reversed two disclosures, changed the printed recipe, and reassigned credit. `./verify` passed every time.
+- **The verifier never ran the code that reads the inputs and prints PASS or FAIL.** A page whose grid button printed a stored result, or whose prime test always said "prime", passed. Four tested functions were not used by the page at all, so the list of Robin exceptions that A5 requires was never produced on the visitor's device.
+- **The network scan could be dodged** with capital letters, a video poster, a CSS image or a disguised function name.
+- **Tapping the grid was not a native control**, and the check for that could be dodged too.
+- Majors: the prime-test heading implied that certainty about primes was new; "A machine found it" claimed more than the sources, which say people found the results with a machine's help; the page did not say that Alpöge works for the company that makes Claude; three leaves were "cited" to this project's own notes; and relabelling the five statements about people lowered the sorry count silently.
+
+What survived its independent recomputation: the recipe (determinant −2 at 400 random points by its own method), the grid (rebuilt from the Wolfram code), Robin's inequality to one million, every figure of arithmetic, both checkers and their independence, and the authenticity of the sources.
+
+I had written in iteration 1 that the verifier "caught all 16" deliberate faults. That was true and it measured the wrong thing: I chose the 16. The Dragon chose different ones.
+
+## Iteration 2: repair (2026-12-12)
+
+All 17 findings were accepted. Each disposition is in [`proof/findings.json`](../proof/findings.json).
+
+**The page**
+
+- The false sentence is replaced by three true ones, each with its own quotation.
+- Headline: "Found with a machine. Checked by you." Summary: "Hard to find. Easy to check."
+- A tenth disclosure, which no criterion requires: Alpöge works at Anthropic, and this page was written by Claude. Neither is a neutral party.
+- The prime test no longer implies that certainty is new. The shorter version of the proof (about 76,000 lines, also unread) is mentioned. "Logarithm" and "divisor" are explained.
+- The grid picture sits inside a native button, with row and column boxes for keyboard users.
+- A new button makes the visitor's device test every number up to one million against Robin's limit. It takes about 30 milliseconds and prints the 26 exceptions.
+- The page carries its own Content-Security-Policy, so the browser itself refuses any network request.
+
+**The verifier**
+
+- Every piece of text on the page must be inside a tagged element, and each tagged element's text must match the ledger word for word. The ledger now holds all 68 statements on the page. `tools/pin_page.py` records an intended wording change, so it shows up in the ledger's diff next to the evidence.
+- Numbers of any size are checked, with a way to derive a number from a quotation (`q('76,149')` fails unless the quotation contains it).
+- `tools/page_ui_test.mjs` runs the page's own scripts against a stand-in document and presses the real buttons: 40 checks. With the 41 checks of the checking functions, A5 now rests on 81.
+- The five statements about people are fixed by name. Any status but `sorry` or `measured` (with a published answers file) makes the verdict "incomplete" and the exit code non-zero.
+- `tools/selftest.py` now plants 59 faults, including every one the Dragon used and cases where the page and the ledger are changed together. All 59 are caught.
+
+**The criteria**
+
+Eight amendments, listed in [02-success-criteria.md](02-success-criteria.md). One corrects a false statement in disclosure 9. Seven tighten how a criterion is decided. None lets a failing check pass.
+
+**What the verifier still cannot do**, and says so in its own header: judge whether a quotation supports the sentence that leans on it. A person or a reviewer has to read. The pinning makes sure that what they read is what the page says.
+
+**Checked in a browser again:** all controls, including the new ones, with the Content-Security-Policy active. No console errors.

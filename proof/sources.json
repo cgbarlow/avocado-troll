@@ -134,15 +134,5 @@
   "retrieved": "2026-12-11",
   "file": "gh-robin1984.html",
   "sha256": "32dc1713808f734f62cd662ef75bfead0f3ea1a64319d3bda75e3da9de715e94"
- },
- {
-  "id": "research-notes",
-  "title": "This project's research notes",
-  "path": "docs/01-research.md"
- },
- {
-  "id": "criteria",
-  "title": "This project's success criteria",
-  "path": "docs/02-success-criteria.md"
  }
 ]

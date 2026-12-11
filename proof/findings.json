@@ -1,0 +1,168 @@
+{
+ "about": "Findings of the independent adversarial reviewer (criterion B1), with what was done about each. A finding is closed only when a later review round confirms the repair. The reviewer's reports are kept verbatim in proof/reviews/.",
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-12-11",
+   "reviewer": "Dragon, in a fresh context, given specs/dragon-brief.aisp and none of the builder's reasoning",
+   "artifact_sha256": "5016736d0009c9f434fe03407bfaeaebf08d447b493f0edacb516d8cb9dfd94d",
+   "report": "proof/reviews/dragon-round-1.json",
+   "verdict": "open critical findings",
+   "findings": [
+    {
+     "id": "D1",
+     "severity": "critical",
+     "criterion": "A6",
+     "claim": "A statement on the page is false for exhibit 1. site/index.html line 250: 'The AI systems that found these proofs are not public. Nobody outside can rerun the search.' The Jacobian counterexample was credited to Claude Fable 5, a generally available model. The ledger quote for d_closed_models covers the Riemann proof only. Disclosure 9 in the frozen criteria carries the same false premise.",
+     "disposition": "Accepted. The sentence was false for the first exhibit and has been rewritten: the grid and the Riemann proof used versions of Claude that are not public; the recipe was credited to a named version, and how it was found has not been revealed. Each part now has its own quotation in the ledger. Disclosure 9 in the criteria carried the same false premise and was corrected by amendment 1.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D2",
+     "severity": "critical",
+     "criterion": "A3",
+     "claim": "./verify checks that tags exist, not what the tagged text says. Pages that state falsehoods pass A2, A3, A6 and A8. The shipped page also carries factual statements under no tag, which A3's text forbids, and A3 still passes.",
+     "disposition": "Accepted. The verifier now requires every piece of text on the page to sit inside a tagged element, compares each tagged element's text word for word with the ledger, checks numbers of any size (not only three digits or more), compares the printed recipe with the data file, requires the closing habit to come after the last exhibit, and requires each example to say what to ask for and what to check. All fourteen of the reviewer's page edits are now permanent self-tests and are caught. What no program can decide, whether a quotation supports the sentence that leans on it, is stated in the verifier's own header and left to the reviewer.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D3",
+     "severity": "critical",
+     "criterion": "A5",
+     "claim": "A5 is decided on the Core block alone. The code that reads inputs and prints PASS or FAIL is never run by verify, and four tested functions are dead code on the page. The clause 'The Riemann exhibit must report exactly the known exceptions to Robin's inequality up to 5040 and none in the tested range above' is met only by Core.robinScan, which no control calls. The visitor's device never produces that report.",
+     "disposition": "Accepted. A new test, tools/page_ui_test.mjs, runs the page's own three script blocks against a stand-in document and presses the real buttons on true and tampered inputs (40 checks). The page now runs the million-number scan on the visitor's device and prints the 26 exceptions. Every checking function in the page must be used by the page. The reviewer's five mutations and the missing input-C cases are now self-tests and are caught.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D4",
+     "severity": "critical",
+     "criterion": "A4",
+     "claim": "The static scan for network use is case-sensitive and incomplete. A page with a tracking pixel or a remote call passes A4.",
+     "disposition": "Accepted. The page now carries its own Content-Security-Policy that forbids all network use, so the browser enforces the rule; the verifier requires it verbatim and first in the head. The static scan now works on parsed, lower-cased tags and attributes, bans every resource-loading element, and is case-insensitive. The reviewer's six mutations are self-tests and are caught.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D5",
+     "severity": "critical",
+     "criterion": "A7",
+     "claim": "The shipped page has a control that is not a native button or input, and verify passes 'every control is a native button or input'. The same check, the results-in-words check and the jargon check can each be defeated.",
+     "disposition": "Accepted. The grid picture is now inside a native button, with row and column inputs and a 'Flip this cell' button for keyboard users; a key press on the picture flips the cell named in the boxes. The verifier fails on tabindex, inline handlers, handlers attached to anything but a native button, an explanation that only repeats its term, and a coloured result without a word. The reviewer's three mutations are self-tests and are caught.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D6",
+     "severity": "major",
+     "criterion": "A6",
+     "claim": "The prime-test passage misleads. Heading: 'One use: a prime test with no doubt left'. Text: 'Older tests already gave all the confidence anyone needed, and ran faster.' A lay reader concludes that certainty about primes is new in 2026. The quoted source says the opposite in its next two sentences, which the ledger quote cuts off.",
+     "disposition": "Accepted. The heading is now 'One use: a short prime test that is now certain', and the text says certainty about primes is not new: other tests were already certain without the hypothesis, and faster. The ledger quotation now includes the sentence the reviewer pointed to.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D7",
+     "severity": "major",
+     "criterion": "other",
+     "claim": "The headline and summary claim more than the ledger supports. 'A machine found it.' (line 90), 'Finding was beyond us.' (line 261) and 'No person found these three results alone.' (line 262) carry no tag. For two of three exhibits the sources say people found the result with help. The page's own disclosure says who did what is undocumented.",
+     "disposition": "Accepted. The headline is now 'Found with a machine. Checked by you.' The summary heading is 'Hard to find. Easy to check.' The sentence 'No person found these three results alone' is gone; what replaces it is tagged and cited to the three sources' own wording ('discovered using', 'assisted by', 'working with').",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D8",
+     "severity": "major",
+     "criterion": "A6",
+     "claim": "The page never says that Alpöge is an employee of Anthropic, the maker of the AI he credits and of the AI that wrote this page. This is a true sceptic's point present in the project's own cached sources. It is outside the nine listed disclosures, so the A6 decision rule is not broken; the reader is still misled by omission.",
+     "disposition": "Accepted. The first exhibit now says Alpöge works at Anthropic, the company that makes Claude, and the list of limits has a new entry saying that neither he nor this page's author is a neutral party. This is a tenth disclosure, beyond the nine required.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D9",
+     "severity": "major",
+     "criterion": "A3",
+     "claim": "Three leaves marked 'cited' cite the project's own files, with no SHA-256. The criteria define cited as 'a named primary source says it, and the fetched copy's SHA-256 is recorded'. One of them backs a factual claim: 'Codes used today do this job with far less waste' has no outside source. verify also accepts a leaf as 'checked' when it merely carries a 'check' string.",
+     "disposition": "Accepted. The project's own files are no longer sources. The wasteful-code claim is now computed (668 cells for a message that fits in 11). 'Nobody knows yet whether the page changes feelings' is now checked against the ledger itself: it holds while C2 and C3 are sorry. The verifier rejects a cited leaf with no outside quotation and accepts a 'check' only if it names a criterion that passed. Engel's sentence is still second-hand; the page and the credits now say it is quoted by Bret Kerr.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D10",
+     "severity": "major",
+     "criterion": "verdict",
+     "claim": "The sorry count and verdict line can be lowered with no failure shown. In the default text mode a human claim marked 'checked' is not reported and exit stays 0. The AISP invariant kind(c)=human implies status(c) is not checked is unenforced where the user looks. The shipped ledger is honest; the verifier is weaker than 'It never rounds up'.",
+     "disposition": "Accepted. The five statements about people are fixed by id in the verifier. Each must exist, be filed as a statement about people, and be either sorry or measured with a published answers file whose hash matches. Anything else makes the verdict 'incomplete', prints the failure in the default output, and exits non-zero. The reviewer's two cases and two more are self-tests and are caught.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D11",
+     "severity": "major",
+     "criterion": "A7",
+     "claim": "A reader with school arithmetic only is lost at the centre of rung 3. Line 206: 'The limit is about 1.78 times the number, times the logarithm of its logarithm.' 'Logarithm' is not explained and is missing from verify's jargon list, so A7 passes. The recipe 'written for the computer' uses ^ and * with no explanation until an error appears.",
+     "disposition": "Accepted. 'Logarithm' and 'divisor' are explained where they are used and added to the jargon list; a line under the recipe boxes says what * and ^ mean.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D12",
+     "severity": "minor",
+     "criterion": "A5",
+     "claim": "The prime test prints a nonsense sentence for 2 and 3.",
+     "disposition": "Accepted. For 2 and 3 the page now prints 'PRIME. It is too small to need the test.' Covered by a test.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D13",
+     "severity": "minor",
+     "criterion": "A3",
+     "claim": "The chart receipt reports 'largest gap: 80.4% of the limit, at 96'. The two checkers and the page's own unused Core.psiCheck give 92.71% for the same range, because the gap peaks just below 97. The figure shown is produced by untested ui code and is in no leaf.",
+     "disposition": "Accepted. The chart's receipt now comes from the tested function and prints 92.7%, the figure both checkers give. Covered by a test.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D14",
+     "severity": "minor",
+     "criterion": "A6",
+     "claim": "The page gives the size of the proof only as 17,374,215 lines and 2.75 years of reading. A 76,149-line version of the same five theorems, checked by the same person, exists; at the page's own rate that is 4.4 days. The page names a 'shortest version' but not its size.",
+     "disposition": "Accepted. The page now says a shorter version exists, with about 76,000 lines of code, and that nobody has read that through either. The figure is derived from the quoted 76,149.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D15",
+     "severity": "minor",
+     "criterion": "A1",
+     "claim": "Credit and wording drift from the sources. (a) A cached source lists a second author for the Jacobian entry who is not named on the page. (b) 'two kernels that other people wrote from scratch' and 'by people working apart' exceed 'independently written'; con-leche lives in the Lean project's own organisation. (c) 'the groups that look after Lean': the Mathlib Initiative looks after Mathlib. (d) 'published every log', 'about five minutes' and 'in a few minutes' have no leaf.",
+     "disposition": "Accepted. (a) The credits now say one list of results also names Akhil Mathew. (b) The wording is now 'two kernels written independently of it' and 'more than one was written independently'. (c) 'the groups that look after Lean and its library of mathematics', with a quotation. (d) 'published the logs'; the loose time estimates are gone.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D16",
+     "severity": "minor",
+     "criterion": "other",
+     "claim": "Questionnaire and input robustness. (a) Two C4 items differ from the frozen wording. (b) The nine radio groups have no accessible name, so a screen reader hears '1 strongly disagree' with no question. (c) Blank fields in the code demo run silently as row 0 with 0 damaged cells.",
+     "disposition": "Accepted. (a) The two questions now use the frozen wording. (b) Each group of answer buttons is named by its question. (c) Empty and out-of-range fields are refused in words. All three are covered by tests.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    },
+    {
+     "id": "D17",
+     "severity": "minor",
+     "criterion": "verdict",
+     "claim": "verify prints a false note beside a passing B1 check.",
+     "disposition": "Accepted. The note is printed only when the page has changed since the last review.",
+     "open": true,
+     "open_reason": "repaired in iteration 2; stays open until the reviewer confirms"
+    }
+   ]
+  }
+ ]
+}

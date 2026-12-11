@@ -1,6 +1,6 @@
 # avocado-troll
 
-**A machine found it. You can check it.**
+**Found with a machine. Checked by you.**
 
 One web page, [`site/index.html`](site/index.html), on which anyone can test three mathematical results that AI systems helped find in 2026. Download the file and open it in a browser. It has no AI inside, sends nothing over the network, and runs every check on your own device.
 
@@ -8,13 +8,13 @@ One web page, [`site/index.html`](site/index.html), on which anyone can test thr
 | --- | --- | --- |
 | 1 | Feed three different inputs into a formula and get the same output; watch the determinant come out as −2. Then change a number and watch both checks fail. | The Jacobian conjecture, open since 1939, is false (Levent Alpöge with Claude, July 2026). |
 | 2 | Check all 222,778 pairs of rows of a 668 by 668 grid. Flip one cell out of 446,224 and watch the check find it. | A Hadamard matrix of order 668 exists (Alpöge, Voinov and Reynolds-Haertle with Claude, August 2026). |
-| 3 | Try to find a number above 5040 that breaks Robin's inequality. One such number would refute the Riemann hypothesis. | A consequence of the 17-million-line Lean proof of the Riemann hypothesis (Alpöge with Claude, November 2026), with an account of who checked that proof and what is still not understood. |
+| 3 | Try to find a number above 5040 that breaks Robin's inequality, then have your device test every number up to one million. One such number would refute the Riemann hypothesis. | A consequence of the 17-million-line Lean proof of the Riemann hypothesis (Alpöge with Claude, November 2026), with an account of who checked that proof and what is still not understood. |
 
 The idea the page teaches is one sentence: **ask a machine for an answer you can check.**
 
 ## Status
 
-`STATUS_LINE`
+**Iteration 2.** All eight machine-decided criteria pass. The Dragon's first review found five critical faults; all are repaired and its second review is under way. Until that review is in, the verdict is "incomplete".
 
 Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
 
@@ -34,9 +34,10 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 **Established, and checkable by you:**
 
 - The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 26 facts.
-- Every figure and factual sentence on the page is tied to a ledger entry: 20 checked by program and 29 cited to a source with the exact supporting sentence.
-- The page's own checking code, run outside a browser, agrees with the checkers and rejects every tampered input it was given.
-- The verifier itself can fail: 16 deliberate faults were introduced one at a time and it caught all 16.
+- Every sentence on the page is recorded word for word in the ledger: 68 entries, each either checked by program or cited to an outside source with the exact supporting sentence (95 quotations, each found in the fetched copy of its source).
+- The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (81 checks).
+- The verifier itself can fail: 59 deliberate faults were introduced one at a time, most of them first used against it by an independent reviewer, and it catches all 59.
+- The page forbids itself any network use (a Content-Security-Policy that the browser enforces).
 
 **Not established (5 sorries):**
 
@@ -54,7 +55,8 @@ The thresholds were fixed before anything was built. [The study protocol](docs/0
 
 - No single 2026 theorem is yet a significant practical tool for a regular person ([research, section 2](docs/01-research.md)). The page says so. The use this project found for the solved mathematics is what the results show together: finding them was beyond people, and checking them was not.
 - "Unify the global community of mathematicians" cannot be established by any study this project could specify. C4 tests something smaller and says so.
-- No mathematician has read the Riemann proof through, the AI systems that found these results are not public, and a checked proof is not an understood one. These are stated on the page as facts.
+- No mathematician has read the Riemann proof through, two of the three results came from AI systems that are not public, and a checked proof is not an understood one. The person who announced all three results works for the company that makes the AI system, and that system wrote this page. These are stated on the page as facts.
+- `./verify` can show that the page says what the ledger records and that each quotation is in its source. It cannot judge whether a quotation supports the sentence that leans on it. That takes a reader.
 
 ## How it was made
 
@@ -68,7 +70,7 @@ The prompt asked for the working methods described by the Claude Code team in la
 | Loops with a machine-checked exit | Build, verify, attack, log; stop only when the verifier passes and no critical finding is open |
 | Keep agent-ready knowledge in the repository | [`CLAUDE.md`](CLAUDE.md) |
 
-Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work ([findings](proof/findings.json)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
+Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work, found five critical faults in its first round, and reviewed the repairs ([findings](proof/findings.json), [iteration log](docs/04-iterations.md)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
 
 Whether this has been done before: three searches found no earlier page that lets non-specialists check these results, and no earlier ledger-and-verifier treatment of a claim like this one. That is "no precedent found", not proof that there is none.
 
@@ -83,7 +85,7 @@ Whether this has been done before: three searches found no earlier page that let
 | [`proof/findings.json`](proof/findings.json) | The Dragon's findings and what was done about each. |
 | [`kernel/`](kernel/) | The two independent checkers (Python and Node). |
 | [`data/`](data/) | The counterexample's formulas and the grid's construction. |
-| [`tools/`](tools/) | The page-code test, the verifier's self-test, the source re-fetcher, the study scorer. |
+| [`tools/`](tools/) | The page-code and button tests, the verifier's self-test, the wording recorder, the source re-fetcher, the study scorer. |
 | [`specs/`](specs/) | Criteria and agent briefs in AISP; the list of facts to compute. |
 | [`docs/00-prompt.md`](docs/00-prompt.md) | The original prompt. |
 | [`docs/01-research.md`](docs/01-research.md) | What was proved in 2026, what it can do, how the Claude Code team works. |

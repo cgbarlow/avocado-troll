@@ -1,5 +1,5 @@
 {
- "about": "Every statement the project relies on. status: checked (a program decides it; values are expressions over the two checkers' results K), cited (a source says it; the quote is recorded), sorry (not established). kind: fact, limit (a required disclosure or other stated limit), illustration (an example, not a fact), human (settled only by asking people).",
+ "about": "Every statement the project relies on, and every sentence on the page. status: checked (a program decides it; values are expressions over the two checkers' results K, over numbers q('..') taken from the quoted text, or over ledger statuses L), cited (an outside source says it; the exact quotation is recorded and must be found in the fetched copy), sorry (not established), measured (settled by a published file of real answers). kind: fact; limit (a required disclosure or other stated limit); illustration (an example, an instruction, a heading, a control's caption, or the page speaking about itself: its wording is pinned but it is not sourced); human (settled only by asking people). says: the exact text of each element on the page that carries this leaf's id. ./verify fails if the page and these lists differ. What no program checks: whether a quotation really supports the sentence that leans on it. That is the reviewer's job (criterion B1).",
  "exhibits": [
   {
    "id": "jacobian",
@@ -7,10 +7,12 @@
    "sources": [
     "gao",
     "wp-alpoge",
-    "wp-jacobian"
+    "wp-jacobian",
+    "wp-list"
    ],
    "credited": [
     "Levent Alpöge",
+    "Akhil Mathew",
     "Shuhong Gao",
     "Ott-Heinrich Keller",
     "Claude"
@@ -29,6 +31,7 @@
     "Philippe Voinov",
     "Saul Reynolds-Haertle",
     "Ed Pegg",
+    "Jacques Hadamard",
     "Claude"
    ]
   },
@@ -51,6 +54,7 @@
     "Mathlib Initiative",
     "Guy Robin",
     "Lowell Schoenfeld",
+    "Gary Miller",
     "Eric Bach",
     "Bernhard Riemann",
     "kimihiro64",
@@ -63,7 +67,7 @@
    "id": "intro.years",
    "kind": "fact",
    "status": "checked",
-   "text": "The results date from 2026; the Riemann hypothesis had stood for 167 years.",
+   "text": "The results date from 2026; the Riemann hypothesis had stood for 167 years; people worked with AI systems.",
    "values": {
     "2026": "quote",
     "167": "K['age.riemann']"
@@ -72,7 +76,38 @@
     {
      "src": "mit-grh",
      "quote": "Announced at alpo.ge/remark.pdf on 20 November 2026."
+    },
+    {
+     "src": "remark",
+     "quote": "I believe I have, working with Claude, discovered a proof"
     }
+   ],
+   "says": [
+    "Three results from 2026 that you can test",
+    "In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. You do not have to take anyone's word for this. On this page you test three of those results yourself."
+   ]
+  },
+  {
+   "id": "intro.claim",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The three results were found by people working with an AI system, and the visitor can check them.",
+   "sources": [
+    {
+     "src": "wp-alpoge",
+     "quote": "On July 19, 2026, he presented an explicit counterexample to the Jacobian conjecture in three-dimensional space, stating that it was discovered using Anthropic's Claude Fable 5"
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In August 2026, Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude, announced explicit constructions of Hadamard matrices for all twelve previously unknown orders below 2000, including order 668."
+    },
+    {
+     "src": "remark",
+     "quote": "I believe I have, working with Claude, discovered a proof"
+    }
+   ],
+   "says": [
+    "Found with a machine. Checked by you."
    ]
   },
   {
@@ -80,21 +115,59 @@
    "kind": "illustration",
    "status": "checked",
    "text": "The habit, stated near the start.",
-   "check": "A8"
-  },
-  {
-   "id": "habit.end",
-   "kind": "illustration",
-   "status": "checked",
-   "text": "The habit, stated again at the end.",
-   "check": "A8"
+   "says": [
+    "The idea to keep: ask a machine for an answer you can check."
+   ]
   },
   {
    "id": "page.noai",
    "kind": "fact",
    "status": "checked",
    "text": "The page has no AI inside, sends nothing over the network, and runs its checks on the visitor's device.",
-   "check": "A4"
+   "check": "A4",
+   "says": [
+    "This page has no AI inside it. It sends nothing over the network. Every check runs on your own device."
+   ]
+  },
+  {
+   "id": "text.study",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The optional study questions before and after. The wording of the scored items is fixed in docs/02-success-criteria.md.",
+   "says": [
+    "Taking part in a study of this page? Answer four questions first. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I worry people will not be able to tell when AI is wrong. I feel hopeful about what AI could do for people. Overall, AI makes me feel",
+    "Optional",
+    "Now that you have tried it",
+    "Six questions How surprising was this? I worry people will not be able to tell when AI is wrong. I feel hopeful about what AI could do for people. Overall, AI makes me feel I agree with this page's central claim. I would share this with a colleague who disagrees with me about AI. In one sentence, what did you check? Copy my answers Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to."
+   ]
+  },
+  {
+   "id": "text.rung1",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Headings, the recipe analogy and the controls of the first exhibit.",
+   "says": [
+    "Rung one of three",
+    "You check it by hand",
+    "Think of a recipe that takes three numbers and gives back three numbers. Call the inputs x, y and z. Here is one such recipe.",
+    "Inputxyz A B C First output, written for the computer Second output Third output In these boxes, * means \"times\" and ^ means \"to the power of\". Run both checks Change one number in the recipe Put the recipe back Not run yet. Press \"Run both checks\"."
+   ]
+  },
+  {
+   "id": "jac.recipe",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The recipe printed on the page is the one in data/jacobian.json, which both checkers use.",
+   "check": "A3",
+   "sources": [
+    {
+     "src": "gao",
+     "quote": "refuted in dimension three by Alpöge on July 19, 2026"
+    }
+   ],
+   "says": [
+    "first output = (1 + xy)3·z + y2(1 + xy)(4 + 3xy) second output = y + 3x(1 + xy)2·z + 3xy2(4 + 3xy) third output = 2x − 3x2y − x3z"
+   ]
   },
   {
    "id": "jac.story",
@@ -114,14 +187,18 @@
      "src": "gao",
      "quote": "The Jacobian conjecture, open since 1939, asks whether every polynomial map"
     }
+   ],
+   "says": [
+    "In 1939 Ott-Heinrich Keller asked a question about recipes like this, built only from adding and multiplying. Some recipes can be undone close to any point you pick. The tool that measures this is the Jacobian determinant: a single number, worked out from the recipe, that says how much the recipe stretches space near a point. If that number is the same everywhere and is not zero, the recipe can be undone near every point. Keller's question was whether such a recipe must also send different inputs to different outputs. The guess that it must is called the Jacobian conjecture. A conjecture is a claim that people believe but have not proved. For 87 years nobody could prove this one or break it."
    ]
   },
   {
    "id": "jac.people",
    "kind": "fact",
    "status": "cited",
-   "text": "Alpöge posted the counterexample on 19 July 2026 and said Claude found it.",
+   "text": "Alpöge posted the counterexample on 19 July 2026 and said Claude found it. He works at Anthropic.",
    "values": {
+    "19": "quote",
     "2026": "quote"
    },
    "sources": [
@@ -132,7 +209,14 @@
     {
      "src": "gao",
      "quote": "It was refuted in dimension three by Alpöge on July 19, 2026"
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "Since 2024, he has been a member of the technical staff at Anthropic"
     }
+   ],
+   "says": [
+    "On 19 July 2026 Levent Alpöge posted the recipe above. He said Claude, an AI system, had found it. Alpöge works at Anthropic, the company that makes Claude. The recipe is a counterexample: one example that shows the claim is false. To see that, you need two checks."
    ]
   },
   {
@@ -144,6 +228,10 @@
     "K['jac.distinct'] is True",
     "all(im == ['-1/4', '0', '0'] for im in K['jac.images'])",
     "len(K['jac.images']) == 3"
+   ],
+   "says": [
+    "Three different inputs give the same output. So the recipe does not always send different inputs to different outputs.",
+    "Both checks pass for the recipe as posted. The first check is plain arithmetic with fractions, and you can redo it on paper. The second check is longer, since it means multiplying out many terms, but every step is school algebra."
    ]
   },
   {
@@ -153,6 +241,23 @@
    "text": "The Jacobian determinant of the recipe is the constant -2.",
    "asserts": [
     "K['jac.det'] == '-2'"
+   ],
+   "values": {
+    "2": "abs(int(K['jac.det']))"
+   },
+   "says": [
+    "The determinant is −2 everywhere. So the recipe can be undone near every point, which is what Keller's question requires.",
+    "Both checks pass for the recipe as posted. The first check is plain arithmetic with fractions, and you can redo it on paper. The second check is longer, since it means multiplying out many terms, but every step is school algebra."
+   ]
+  },
+  {
+   "id": "jac.fail",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Changing any one number in the recipe, or in an input, makes a check fail.",
+   "check": "A5",
+   "says": [
+    "Now change any one number in the recipe, or in an input, and run the checks again. They fail. A check that cannot fail tells you nothing. This one can."
    ]
   },
   {
@@ -165,6 +270,28 @@
      "src": "wp-alpoge",
      "quote": "disproving the conjecture in dimensions three and above. The two-variable case of the conjecture remains open."
     }
+   ],
+   "says": [
+    "What you just checked settles Keller's question for recipes with three or more inputs. The case with two inputs is still open."
+   ]
+  },
+  {
+   "id": "text.rung2",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Headings, the grid analogy and the controls of the second exhibit.",
+   "values": {
+    "0": "lowest row or column",
+    "667": "highest row or column",
+    "300": "most cells the demo will damage"
+   },
+   "says": [
+    "Rung two of three",
+    "Your device checks it",
+    "Picture a square grid. Every cell is black or white. Pick any two rows and compare them cell by cell. In a special kind of grid, the two rows match in exactly half of their cells. That holds for every pair of rows you could pick. Such a grid is called a Hadamard matrix, after Jacques Hadamard, who studied them.",
+    "Check every pair of rows Put the grid back Row (0 to 667) Column (0 to 667) Flip this cell Flip one at random Not run yet. Press \"Check every pair of rows\".",
+    "What a grid like this is good for",
+    "Row to send (0 to 667) Cells to damage (0 to 300) Damage it and recover it Not run yet. Press \"Damage it and recover it\"."
    ]
   },
   {
@@ -185,6 +312,9 @@
      "src": "wp-alpoge",
      "quote": "Order 668 had been the smallest open case of the Hadamard conjecture since 2005."
     }
+   ],
+   "says": [
+    "These grids are hard to find. People think one exists for every size that divides by four, but nobody has proved it. For years, size 668 was the smallest size for which no grid was known. In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle, working with Claude, announced grids for 668 and for eleven other missing sizes."
    ]
   },
   {
@@ -201,6 +331,9 @@
     "K['had.entries_ok'] is True",
     "K['had.bad_pairs'] == 0",
     "K['had.pairs'] * K['had.order'] / 31557600 > 4"
+   ],
+   "says": [
+    "Here is the 668 grid. It has 446,224 cells. To check it you must compare 222,778 pairs of rows. By hand, at one cell a second, that is more than four years of work. Your device does it while you watch."
    ]
   },
   {
@@ -214,6 +347,9 @@
    },
    "asserts": [
     "K['had.flip_tests'] == [[667, 0, 0], [667, 1, 5], [667, 333, 444], [667, 667, 667]]"
+   ],
+   "says": [
+    "Now try to fool the check. Tap one cell of the grid to flip it, or choose a row and a column. Then check again. One flipped cell out of 446,224 makes 667 pairs fail. The check also tells you which row and which column you touched."
    ]
   },
   {
@@ -233,6 +369,9 @@
      "src": "pegg",
      "quote": "by Ed Pegg Wolfram Community, STAFF PICKS, September 19, 2026"
     }
+   ],
+   "says": [
+    "The grid data on this page comes from a copy that Ed Pegg published in September 2026. You did not need to trust him, the three authors, or Claude. Whether a grid has the matching property is a fact your device just worked out."
    ]
   },
   {
@@ -243,7 +382,10 @@
    "values": {
     "334": "K['had.code_min_distance']",
     "166": "(K['had.code_min_distance'] - 1) // 2"
-   }
+   },
+   "says": [
+    "Each row can stand for a message. Any two rows differ in 334 cells. So if up to 166 cells of a row get damaged on the way, the receiver can still tell which row was sent."
+   ]
   },
   {
    "id": "had.mariner",
@@ -251,6 +393,7 @@
    "status": "cited",
    "text": "A smaller code of the same kind carried Mariner 9's photos from Mars in 1971.",
    "values": {
+    "9": "quote",
     "1971": "quote"
    },
    "sources": [
@@ -258,18 +401,50 @@
      "src": "wp-hadamard-code",
      "quote": "In 1971, the code was used to transmit photos of Mars back to Earth from the NASA space probe Mariner 9"
     }
+   ],
+   "says": [
+    "A much smaller grid of the same kind carried the photos from the Mariner 9 space probe back from Mars in 1971."
    ]
   },
   {
    "id": "d_benefit_code",
    "kind": "limit",
-   "status": "cited",
-   "text": "The new grid is a small gain, not a new everyday tool.",
-   "sources": [
-    {
-     "src": "research-notes",
-     "quote": "Neighbouring orders already existed, and modern codes are more efficient."
-    }
+   "status": "checked",
+   "text": "The code built from the grid is wasteful: 668 cells carry a message that fits in 11.",
+   "values": {
+    "668": "K['had.order']",
+    "11": "math.ceil(math.log2(2 * K['had.order']))"
+   },
+   "says": [
+    "The price is high. This code spends 668 cells on a message that fits in 11. So the new grid is a small gain, not a new tool for daily life."
+   ]
+  },
+  {
+   "id": "text.rung3",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Headings and the controls of the third exhibit.",
+   "values": {
+    "3": "smallest number the test accepts",
+    "5040": "suggested input",
+    "10080": "suggested input",
+    "55440": "suggested input",
+    "720720": "suggested input",
+    "74": "start of the chart",
+    "100,000": "end of the chart drawn on the device",
+    "40": "longest number the prime test accepts"
+   },
+   "says": [
+    "Rung three of three",
+    "Others checked it, and you can test it",
+    "Who checked it",
+    "Try to break it",
+    "A whole number from 3 up to a million billion Test this number 5040 10080 55440 720720 A random big number Not run yet. Press \"Test this number\". Start with the number already in the box. Test every number up to one million Not run yet. Press \"Test every number up to one million\".",
+    "The same proof fences in the primes",
+    "Drawing the chart.",
+    "A whole number with up to 40 digits Is it prime? Not run yet. Press \"Is it prime?\".",
+    "What the checks do not give you",
+    "What the person did, and what is left for people"
    ]
   },
   {
@@ -279,7 +454,9 @@
    "text": "The Riemann hypothesis dates from 1859; Alpöge announced a proof on 20 November 2026, found with Claude over about six weeks.",
    "values": {
     "1859": "quote",
-    "2026": "quote"
+    "20": "quote",
+    "2026": "quote",
+    "1": "1"
    },
    "sources": [
     {
@@ -298,6 +475,9 @@
      "src": "remark",
      "quote": "I believe I have, working with Claude, discovered a proof"
     }
+   ],
+   "says": [
+    "The Riemann hypothesis (a hypothesis here is a claim that has not yet been proved) was first posed in 1859. It is a claim about how the prime numbers are spread out. A prime number is a whole number above 1 that only 1 and itself divide. It was one of the most important open problems in mathematics. On 20 November 2026 Levent Alpöge announced a proof, found with Claude over about six weeks."
    ]
   },
   {
@@ -317,6 +497,9 @@
      "src": "mit-grh",
      "quote": "The published Lean source is 175,187 files and 17,374,215 lines"
     }
+   ],
+   "says": [
+    "The proof is written in Lean, a language for writing proofs so that a computer can check every step. It is 17,374,215 lines long. If you read one line every five seconds and never slept, you would need 2.75 years."
    ]
   },
   {
@@ -329,6 +512,9 @@
      "src": "mit-grh",
      "quote": "48 h 3 min on one thread; peak memory 82.6 GiB"
     }
+   ],
+   "says": [
+    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?"
    ]
   },
   {
@@ -341,6 +527,12 @@
      "src": "mit-grh",
      "quote": "peak memory 82.6 GiB"
     }
+   ],
+   "values": {
+    "80": "80 if q('82.6') > 80 else None"
+   },
+   "says": [
+    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?"
    ]
   },
   {
@@ -353,6 +545,9 @@
      "src": "lean-blog",
      "quote": "These checks ran on an inert export of the proof, out of reach of hypothetical malicious code in the Lean proof sources."
     }
+   ],
+   "says": [
+    "The checking is done by a small program called a kernel. A kernel knows the rules of logic and nothing else. It does not need to understand the proof. It does not need to trust whoever wrote it."
    ]
   },
   {
@@ -369,6 +564,9 @@
      "src": "mit-grh",
      "quote": "Lean's own kernel also accepts the full export"
     }
+   ],
+   "says": [
+    "Lean's own kernel accepted the proof. So did nanoda and con-leche, two kernels written independently of it. Another checker, lean4lean, accepted every part."
    ]
   },
   {
@@ -381,6 +579,13 @@
      "src": "mit-grh",
      "quote": "27 min 42 s on 80 threads"
     }
+   ],
+   "values": {
+    "27": "quote",
+    "42": "quote"
+   },
+   "says": [
+    "One of them, nanoda, went through the whole proof in 27 minutes and 42 seconds on a large machine."
    ]
   },
   {
@@ -397,22 +602,36 @@
      "src": "mit-grh",
      "quote": "Their statements are below exactly as they appear in the challenge file, which imports only Mathlib."
     }
+   ],
+   "says": [
+    "Two separate tools compared what was proved against a short file that states the Riemann hypothesis and nothing more. They matched."
    ]
   },
   {
    "id": "rh.logs",
    "kind": "fact",
    "status": "cited",
-   "text": "Sutherland ran the checks and published the logs; the Lean FRO and Mathlib Initiative have full confidence.",
+   "text": "Sutherland ran the checks and published the logs; the bodies that support Lean and its library have full confidence.",
    "sources": [
     {
      "src": "mit-grh",
      "quote": "Andrew Sutherland (MIT), checks run with Claude Code."
     },
     {
+     "src": "mit-grh",
+     "quote": "Verification files for the Lean proof of the Riemann Hypothesis"
+    },
+    {
      "src": "lean-blog",
      "quote": "We have full confidence that Alpöge's proof of the Riemann Hypothesis is correct"
+    },
+    {
+     "src": "tartan",
+     "quote": "the Mathlib Initiative —which support Lean and its largest library respectively"
     }
+   ],
+   "says": [
+    "Andrew Sutherland at MIT ran these checks and published the logs. The Lean FRO and the Mathlib Initiative, the groups that look after Lean and its library of mathematics, said they have \"full confidence\" in the proof."
    ]
   },
   {
@@ -422,16 +641,19 @@
    "text": "Robin (1984): the Riemann hypothesis is equivalent to a bound on the sum of divisors for every number above 5040.",
    "values": {
     "1984": "quote",
-    "5040": "quote"
+    "5040": "quote",
+    "1": "1",
+    "1.78": "round(math.exp(0.5772156649015329), 2)",
+    "2.3": "round(math.log(10), 1)"
    },
-   "asserts": [
-    "round(math.exp(0.5772156649015329), 2) == 1.78"
-   ],
    "sources": [
     {
      "src": "gh-robin1984",
      "quote": "Lean 4 formalization of Robin's 1984 equivalence between the Riemann hypothesis and the divisor-sum inequality above 5040."
     }
+   ],
+   "says": [
+    "In 1984 Guy Robin showed that the Riemann hypothesis is the same as a claim about ordinary whole numbers. Take a number. Add up all of its divisors. A divisor is a number that divides it exactly, such as 1 and the number itself. Robin's claim is that for every number above 5040 this total stays under a limit. The limit is about 1.78 times the number, times the logarithm of its logarithm. A number's logarithm grows very slowly: it is about 2.3 times the count of the number's digits."
    ]
   },
   {
@@ -451,6 +673,9 @@
      "src": "mit-grh",
      "quote": "theorem robin_inequality : ∀ n : ℕ, 5040 < n →"
     }
+   ],
+   "says": [
+    "Since November this claim has been checked by the kernels as well. So here is the game. Find one number above 5040 that reaches the limit, and the Riemann hypothesis is false. Something in all those lines would have to be wrong."
    ]
   },
   {
@@ -474,6 +699,9 @@
     "len(K['robin.exceptions']) == 26",
     "K['robin.ratio_5040'] == '1.00556'",
     "K['robin.margin_ok'] is True"
+   ],
+   "says": [
+    "Try 5040 first. It breaks the limit. It is the last number that ever does. The numbers that break it are all small: 120, 180, 240, 360, 720, 840, 2520 and 5040 are the largest eight. Numbers with many divisors, like 10080 or 720720, get close and still fall short."
    ]
   },
   {
@@ -488,6 +716,9 @@
    "asserts": [
     "K['robin.count_above'] == 0",
     "K['robin.max_above'][1] == '0.98582'"
+   ],
+   "says": [
+    "Two programs tested every number up to one million when this page was built. None above 5040 reached the limit. The closest was 10080. The second button makes your own device run the same test."
    ]
   },
   {
@@ -503,6 +734,9 @@
      "src": "mit-grh",
      "quote": "The published Lean source is 175,187 files and 17,374,215 lines"
     }
+   ],
+   "says": [
+    "Trying numbers is not a proof. You could try for a lifetime and prove nothing. That is the job the 17,374,215 lines do. What you can see for yourself is that the claim is the kind of thing that could fail, and does not."
    ]
   },
   {
@@ -517,8 +751,14 @@
    "sources": [
     {
      "src": "mit-shortgrh",
-     "quote": "which is equivalent to the Riemann Hypothesis, has also been checked as a Lean theorem derived from the compact edition"
+     "quote": "for x ≥ 73.2, which is equivalent to the Riemann Hypothesis, has also been checked as a Lean theorem derived from the compact edition"
     }
+   ],
+   "values": {
+    "74": "math.ceil(q('73.2'))"
+   },
+   "says": [
+    "Here is a second thing that follows. Count the primes and their powers up to some number, giving bigger primes a bit more weight. The count stays close to the number itself. The proof fixes how close: the gap can never pass a known limit. In the chart, the line is the gap and the two dashed lines are the limit. Two programs tested every whole number from 74 up to one million. The line never touched the limit."
    ]
   },
   {
@@ -555,18 +795,25 @@
      "src": "mit-grh",
      "quote": "\"GRH\" here means Dirichlet L-functions: all moduli and all characters."
     }
+   ],
+   "says": [
+    "One use: a short prime test that is now certain",
+    "For decades there has been a short, simple test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So the answers of this short test are now certain."
    ]
   },
   {
    "id": "d_benefit_prime",
    "kind": "limit",
    "status": "cited",
-   "text": "The certain prime test is a small gain: older tests already gave enough confidence and ran faster.",
+   "text": "The certain prime test is a small gain: certainty was already available from other tests, which are faster.",
    "sources": [
     {
      "src": "wp-miller-rabin",
-     "quote": "The Miller test is not used in practice. For most purposes, proper use of the probabilistic Miller–Rabin test or the Baillie–PSW primality test gives sufficient confidence while running much faster."
+     "quote": "The Miller test is not used in practice. For most purposes, proper use of the probabilistic Miller–Rabin test or the Baillie–PSW primality test gives sufficient confidence while running much faster. It is also slower in practice than commonly used proof methods such as APR-CL and ECPP which give results that do not rely on unproven assumptions."
     }
+   ],
+   "says": [
+    "This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new is only that this short test is certain too."
    ]
   },
   {
@@ -578,19 +825,36 @@
     {
      "src": "mit-grh",
      "quote": "Five theorems, proved in the submission's Main.lean."
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "Bach, Eric (1990), \"Explicit bounds for primality testing and related problems\""
     }
+   ],
+   "says": [
+    "One link in this chain was not part of the machine check. Bach's step from the hypothesis to the test is a published proof on paper."
    ]
   },
   {
    "id": "d_unread",
    "kind": "limit",
    "status": "cited",
-   "text": "No mathematician has read the proof through, and no paper explains it.",
+   "text": "No mathematician has read the proof through, nor its shorter version of about 76,000 lines, and no paper explains it.",
    "sources": [
     {
      "src": "grh-readme",
      "quote": "No mathematician has read it through, and no paper comes with it."
+    },
+    {
+     "src": "mit-shortgrh",
+     "quote": "794 files, 112,827 lines, of which 76,149 are code"
     }
+   ],
+   "values": {
+    "76,000": "int(round(q('76,149'), -3))"
+   },
+   "says": [
+    "No mathematician has read the proof through. A shorter version exists, with about 76,000 lines of code. Nobody has read that through either. No paper explains the proof yet."
    ]
   },
   {
@@ -607,6 +871,9 @@
      "src": "tartan",
      "quote": "The Tartan spoke to Sidharth Hariharan, a Carnegie Mellon doctoral student studying formal mathematics."
     }
+   ],
+   "says": [
+    "A checked proof is not an understood proof. The kernels say the steps are valid. They do not say why the claim is true. Sidharth Hariharan, a doctoral student who works with Lean, told Carnegie Mellon's student newspaper: \"there's beginning to be a distinction between trust and understanding.\""
    ]
   },
   {
@@ -619,6 +886,9 @@
      "src": "mit-grh",
      "quote": "Dedekind zeta functions, Hecke L-functions and automorphic L-functions in general are not among the statements that were checked."
     }
+   ],
+   "says": [
+    "The check covers the Riemann hypothesis and one family of related problems, called Dirichlet L-functions. Wider versions of the claim are not covered."
    ]
   },
   {
@@ -633,24 +903,57 @@
     },
     {
      "src": "mit-grh",
-     "quote": "two independently written kernels, nanoda and con-leche"
+     "quote": "two independently written kernels, nanoda and con-leche, accept the full exported proof"
     }
+   ],
+   "says": [
+    "You are still trusting something. The full checks were run by programs, on large machines, by a few people. Some of that work was done with an AI coding tool. What makes the checks worth trusting is that the kernels are small, anyone can read them, and more than one was written independently."
    ]
   },
   {
    "id": "d_closed_models",
    "kind": "limit",
    "status": "cited",
-   "text": "The AI systems used are not public, and how person and AI worked together is largely undocumented.",
+   "text": "Two of the three results were found with versions of Claude that are not public; how the third was found has not been revealed; how person and AI worked together is undocumented.",
    "sources": [
+    {
+     "src": "wp-list",
+     "quote": "Unreleased version of Claude Combinatorics Hadamard matrices constructed for the twelve orders below 2000 for which none were previously known"
+    },
     {
      "src": "wp-alpoge",
      "quote": "developed with the assistance of an internal version of Claude"
     },
     {
+     "src": "wp-jacobian",
+     "quote": "which he credited to the large language model Claude Fable 5"
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "It has not been revealed, however, how it was found."
+    },
+    {
      "src": "kerr",
      "quote": "As Philip Engel wrote in Footnote 1 of his $S^6$ verification paper, “The precise nature of the interaction between Alpöge and Claude is not, at present, documented.”"
     }
+   ],
+   "says": [
+    "The grid and the Riemann proof were found with versions of Claude that are not public. Nobody outside can rerun those searches. The recipe was credited to a named version of Claude, but how it was found has not been revealed. Philip Engel, a mathematician who checked another result from the same pair, wrote that how the two worked together \"is not, at present, documented.\""
+   ]
+  },
+  {
+   "id": "d_interest",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The person who announced all three results works for the maker of the AI system, and so does the author of this page.",
+   "sources": [
+    {
+     "src": "wp-alpoge",
+     "quote": "Since 2024, he has been a member of the technical staff at Anthropic"
+    }
+   ],
+   "says": [
+    "Levent Alpöge, who announced all three results, works at Anthropic, the company that makes Claude. This page was written by Claude too. Neither is a neutral party. That is why the checks matter more than the telling."
    ]
   },
   {
@@ -679,6 +982,9 @@
      "src": "remark",
      "quote": "a loss of a principal guiding light"
     }
+   ],
+   "says": [
+    "Alpöge chose the problem. He had been getting ready for it since he was a student. He set the line of attack: join two ideas that had worked in a simpler, toy version of the problem. Then he steered the work to the matching place in the real problem. Near the end, he wrote, \"Claude far outpaced me.\" He also wrote that it is natural to feel \"a loss of a principal guiding light.\""
    ]
   },
   {
@@ -694,7 +1000,65 @@
     {
      "src": "lean-blog",
      "quote": "help explain the new ideas in this proof"
+    },
+    {
+     "src": "lean-blog",
+     "quote": "Joint statement by the Lean FRO and the Mathlib Initiative."
     }
+   ],
+   "says": [
+    "What is left is the part only people can do. He wrote that he intends \"to understand and impart understanding of this argument.\" The groups that look after Lean said they look forward to work that will \"help explain the new ideas in this proof.\" The proof is checked. Understanding it has barely begun."
+   ]
+  },
+  {
+   "id": "text.addsup",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The page's argument and its instructions for using the idea elsewhere. An argument, not a sourced fact.",
+   "says": [
+    "What it adds up to",
+    "Hard to find. Easy to check.",
+    "You checked two of the answers yourself, and tested the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.",
+    "You can use the same idea away from mathematics.",
+    "Not every answer can come with a check. Noticing which ones cannot is half of the habit."
+   ]
+  },
+  {
+   "id": "sum.facts",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The three questions had been open for decades and were settled in 2026 by people working with an AI system.",
+   "values": {
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "gao",
+     "quote": "The Jacobian conjecture, open since 1939, asks whether every polynomial map"
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "Order 668 had been the smallest open case of the Hadamard conjecture since 2005."
+    },
+    {
+     "src": "wp-rh",
+     "quote": "First posed in 1859 by Bernhard Riemann"
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "On July 19, 2026, he presented an explicit counterexample to the Jacobian conjecture in three-dimensional space, stating that it was discovered using Anthropic's Claude Fable 5"
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In August 2026, Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude, announced explicit constructions of Hadamard matrices for all twelve previously unknown orders below 2000, including order 668."
+    },
+    {
+     "src": "remark",
+     "quote": "I believe I have, working with Claude, discovered a proof"
+    }
+   ],
+   "says": [
+    "People had tried to settle these three questions for decades and had not managed it. In 2026 they were settled by people working with an AI system."
    ]
   },
   {
@@ -702,32 +1066,63 @@
    "kind": "illustration",
    "status": "checked",
    "text": "Everyday example: a travel plan.",
-   "check": "A8"
+   "says": [
+    "A travel plan. Ask for each leg with its times. Then add the times up yourself and look up one connection."
+   ]
   },
   {
    "id": "ex.sum",
    "kind": "illustration",
    "status": "checked",
    "text": "Everyday example: a bill, budget or tax sum.",
-   "check": "A8"
+   "says": [
+    "A bill, a budget or a tax sum. Ask for the working, line by line. Then redo the lines on a calculator."
+   ]
   },
   {
    "id": "ex.source",
    "kind": "illustration",
    "status": "checked",
    "text": "Everyday example: a fact or quote.",
-   "check": "A8"
+   "says": [
+    "A fact or a quote. Ask where it comes from. Then open the source and look."
+   ]
+  },
+  {
+   "id": "habit.end",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The habit, stated again at the end.",
+   "says": [
+    "Ask a machine for an answer you can check."
+   ]
+  },
+  {
+   "id": "text.limits",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Headings of the limits section.",
+   "says": [
+    "Read this too",
+    "What this page does not show"
+   ]
   },
   {
    "id": "d_benefit",
    "kind": "limit",
    "status": "cited",
-   "text": "Each of these results is a small tool today.",
+   "text": "None of the three results is a big practical tool today.",
+   "asserts": [
+    "math.ceil(math.log2(2 * K['had.order'])) * 50 < K['had.order']"
+   ],
    "sources": [
     {
-     "src": "research-notes",
-     "quote": "No single 2026 theorem, taken as a tool, yet delivers a benefit a regular person would call significant."
+     "src": "wp-miller-rabin",
+     "quote": "The Miller test is not used in practice."
     }
+   ],
+   "says": [
+    "None of these results is a big practical tool today. The number test from the third rung is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together."
    ]
   },
   {
@@ -743,50 +1138,206 @@
    ],
    "values": {
     "2026": "quote"
-   }
+   },
+   "says": [
+    "Other claims from 2026 are not settled. One example is a claimed solution to a famous problem about how fluids flow, which has not been verified and whose credit is disputed. This page does not rely on any of them."
+   ]
   },
   {
    "id": "d_feelings",
    "kind": "limit",
-   "status": "cited",
-   "text": "Whether the page changes how anyone feels about AI is unknown and needs a study.",
-   "sources": [
-    {
-     "src": "criteria",
-     "quote": "A claim about how people will react can only be settled by asking people."
-    }
+   "status": "checked",
+   "text": "Whether the page changes how anyone feels about AI is not known: the statements that would show it are still marked sorry.",
+   "asserts": [
+    "L['C2'] == 'sorry' and L['C3'] == 'sorry'"
+   ],
+   "says": [
+    "Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions below are one way you can help."
    ]
   },
   {
-   "id": "ui.inputs",
+   "id": "text.sources",
    "kind": "illustration",
    "status": "checked",
-   "text": "Ranges and suggested inputs of the page's controls. These are things to try, not claims.",
-   "values": {
-    "667": "input range",
-    "300": "input range",
-    "5040": "suggested input",
-    "10080": "suggested input",
-    "55440": "suggested input",
-    "720720": "suggested input",
-    "100,000": "range of the chart drawn on the device"
-   },
-   "check": "A5"
+   "text": "Headings of the credits section.",
+   "says": [
+    "Credit and sources",
+    "Whose work this is"
+   ]
   },
   {
-   "id": "credits.gao",
+   "id": "credits.jacobian",
    "kind": "fact",
    "status": "cited",
-   "text": "The formulas are taken from Gao's paper, arXiv:2608.00222.",
+   "text": "Who is credited for the counterexample, and where the formulas were taken from.",
    "values": {
-    "2608": "quote",
-    "00222": "quote"
+    "2608.00222": "quote"
    },
    "sources": [
     {
      "src": "gao",
      "quote": "arXiv:2608.00222v2 [math.AG] 4 Nov 2026"
+    },
+    {
+     "src": "gao",
+     "quote": "Shuhong Gao"
+    },
+    {
+     "src": "wp-list",
+     "quote": "Explicit counterexample to the Jacobian conjecture, in dimension 3 Levent Alpöge and Akhil Mathew"
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "On July 19, 2026, he presented an explicit counterexample to the Jacobian conjecture in three-dimensional space, stating that it was discovered using Anthropic's Claude Fable 5"
     }
+   ],
+   "says": [
+    "The counterexample: Levent Alpöge, with Claude. One list of results also names Akhil Mathew. Formulas as written out by Shuhong Gao, arXiv:2608.00222."
+   ]
+  },
+  {
+   "id": "credits.grid",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Who is credited for the grid, and where the data was taken from.",
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In August 2026, Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude, announced explicit constructions of Hadamard matrices for all twelve previously unknown orders below 2000, including order 668."
+    },
+    {
+     "src": "pegg",
+     "quote": "by Ed Pegg Wolfram Community, STAFF PICKS, September 19, 2026"
+    }
+   ],
+   "says": [
+    "The grid: Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle, with Claude. Data from Ed Pegg's notebook."
+   ]
+  },
+  {
+   "id": "credits.riemann",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Who is credited for the Riemann proof and its shorter version.",
+   "sources": [
+    {
+     "src": "remark",
+     "quote": "I believe I have, working with Claude, discovered a proof"
+    },
+    {
+     "src": "tartan",
+     "quote": "Luke Sernau, another Anthropic employee, released a shorter proof based on the original"
+    }
+   ],
+   "says": [
+    "The Riemann proof: Levent Alpöge, with Claude (his note). A shorter version by Luke Sernau (code)."
+   ]
+  },
+  {
+   "id": "credits.checks",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Who checked the Riemann proof.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Andrew Sutherland (MIT), checks run with Claude Code."
+    },
+    {
+     "src": "lean-blog",
+     "quote": "Joint statement by the Lean FRO and the Mathlib Initiative."
+    }
+   ],
+   "says": [
+    "The checks of that proof: Andrew Sutherland, verification files; the statement by the Lean FRO and the Mathlib Initiative."
+   ]
+  },
+  {
+   "id": "credits.claims",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Whose theorems the visitor tested.",
+   "sources": [
+    {
+     "src": "gh-robin1984",
+     "quote": "Lean 4 formalization of Robin's 1984 equivalence between the Riemann hypothesis and the divisor-sum inequality above 5040."
+    },
+    {
+     "src": "mit-shortgrh",
+     "quote": "Schoenfeld's explicit bound"
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "Gary L. Miller discovered the test in 1976."
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "The constant involved in the Big O notation was reduced to 2 by Eric Bach."
+    }
+   ],
+   "says": [
+    "The claims you tested: Guy Robin; Lowell Schoenfeld; Gary Miller and Eric Bach. The Lean version of Robin's result is by kimihiro64."
+   ]
+  },
+  {
+   "id": "credits.questions",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Who posed the three questions.",
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "formulated by Ott-Heinrich Keller in 1939"
+    },
+    {
+     "src": "wp-rh",
+     "quote": "First posed in 1859 by Bernhard Riemann"
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "named after the French mathematician Jacques Hadamard"
+    }
+   ],
+   "says": [
+    "The question about recipes: Ott-Heinrich Keller. The hypothesis: Bernhard Riemann. The grids: Jacques Hadamard."
+   ]
+  },
+  {
+   "id": "credits.quotes",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Where the two quoted people's words were taken from. Engel's sentence is quoted second-hand.",
+   "sources": [
+    {
+     "src": "tartan",
+     "quote": "The Tartan spoke to Sidharth Hariharan, a Carnegie Mellon doctoral student studying formal mathematics."
+    },
+    {
+     "src": "kerr",
+     "quote": "As Philip Engel wrote in Footnote 1 of his $S^6$ verification paper"
+    }
+   ],
+   "says": [
+    "Quoted: Sidharth Hariharan, in The Tartan; Philip Engel, as quoted by Bret Kerr."
+   ]
+  },
+  {
+   "id": "page.traceable",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Every sentence on the page is recorded in the ledger and tied to a source or a check.",
+   "check": "A3",
+   "says": [
+    "Every sentence on this page is recorded in a list, tied to a source or to a check that anyone can run again. The list, the two checking programs and the tests of this page's own code are at github.com/cgbarlow/avocado-troll."
+   ]
+  },
+  {
+   "id": "page.author",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The page saying who wrote it.",
+   "says": [
+    "This page was written by Claude, an AI system made by Anthropic, at the request of the repository's owner. That is one more reason not to take it on trust. Run the checks."
    ]
   },
   {
