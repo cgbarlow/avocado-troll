@@ -1,6 +1,11 @@
 // Runs the page's own checking code outside a browser (criterion A5).
 // It extracts the <script id="core"> and <script id="data"> blocks from site/index.html, executes the core
 // in an empty sandbox, and tests it on the true data and on a fixed set of tampered inputs.
+//
+// Every check must be seen to fail as well as to pass. Where the true data can never make a check fail
+// (no number above 5040 reaches Robin's limit; the prime count never leaves its fence), the test moves
+// the limit instead: the core's robin, robinScan and psiCheck take a second argument between 0 and 1
+// that tightens the limit, and the test's own separate sums say what must then fail.
 // Usage: node tools/page_core_test.mjs <kernel-results.json>     Prints JSON {ok, tests:[...]}.
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -28,7 +33,8 @@ const Core = vm.runInContext('Core', sandbox);
 
 const tests = [];
 function test(name, fn) {
-  try { const detail = fn(); tests.push({ name, ok: detail !== false, detail: detail === true || detail === undefined ? '' : String(detail) }); }
+  // a test passes only by returning true; anything else it returns is the reason it failed
+  try { const detail = fn(); tests.push({ name, ok: detail === true, detail: detail === true ? '' : String(detail) }); }
   catch (e) { tests.push({ name, ok: false, detail: 'threw: ' + e.message }); }
 }
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -47,7 +53,7 @@ test('jacobian: true data passes both halves', () => {
   return r.pass && r.same && r.distinct && r.detOk && r.det === K['jac.det'] && eq(r.images, K['jac.images']) && eq(r.degrees, K['jac.degrees']);
 });
 const jacMutations = [
-  ['a coefficient of the first output changed (4 to 5)', [F[0].replace('(4+3*x*y)', '(5+3*x*y)'), F[1], F[2]], PTS, r => !r.pass],
+  ['a coefficient of the first output changed (4 to 5)', [F[0].replace('(4+3*x*y)', '(5+3*x*y)'), F[1], F[2]], PTS, r => !r.pass && !r.detOk && !r.constant],
   ['input B changed (13/2 to 6)', F, [PTS[0], ['1', '-3/2', '6'], PTS[2]], r => !r.pass && !r.same],
   ['inputs A and B made equal', F, [PTS[0], PTS[0], PTS[2]], r => !r.pass && !r.distinct],
   ['inputs B and C made equal', F, [PTS[0], PTS[1], PTS[1]], r => !r.pass && !r.distinct],
@@ -55,8 +61,8 @@ const jacMutations = [
   ['input A changed (-1/4 to -1/3)', F, [['0', '0', '-1/3'], PTS[1], PTS[2]], r => !r.pass && !r.same],
   ['input C changed (13/2 to 7)', F, [PTS[0], PTS[1], ['-1', '3/2', '7']], r => !r.pass && !r.same],
   ['input C changed (3/2 to 1/2)', F, [PTS[0], PTS[1], ['-1', '1/2', '13/2']], r => !r.pass && !r.same],
-  ['a term added to the third output', [F[0], F[1], F[2] + ' + z^2'], PTS, r => !r.pass && r.det === 'not constant'],
-  ['third output replaced by a copy of the second', [F[0], F[1], F[1]], PTS, r => !r.pass && r.det === '0'],
+  ['a term added to the third output', [F[0], F[1], F[2] + ' + z^2'], PTS, r => !r.pass && !r.detOk && r.constant === false && r.det === '' && r.detTerms > 1],
+  ['third output replaced by a copy of the second', [F[0], F[1], F[1]], PTS, r => !r.pass && !r.detOk && r.constant === true && r.det === '0'],
   ['an exponent in the second output changed (2 to 3)', [F[0], F[1].replace('(1+x*y)^2', '(1+x*y)^3'), F[2]], PTS, r => !r.pass],
   ['a sign in the third output changed', [F[0], F[1], '2*x + 3*x^2*y - x^3*z'], PTS, r => !r.pass],
 ];
@@ -82,7 +88,18 @@ test('jacobian: changing any one input number makes a check fail', () => {
   }
   return tried > 100 ? true : 'only ' + tried;
 });
-test('jacobian: unreadable recipe is refused with a message', () => { try { Core.jacobianCheck(['3xy', F[1], F[2]], PTS); return false; } catch (e) { return e.message.length > 10; } });
+function refusal(fn) { try { fn(); return 'accepted'; } catch (e) { return e.code; } }
+test('jacobian: each kind of unreadable recipe or input is refused, and the refusal says which kind', () => {
+  const recipes = { '3xy': 'extra', '3#x': 'bad-char', '3*': 'out-of-place', 'x^13': 'big-power', '(x': 'ends-early', '': 'out-of-place', 'x/2': 'bad-char' };
+  const inputs = { '1/0': 'zero-division', 'abc': 'bad-number', '': 'bad-number', '1e3': 'bad-number', '1/2/3': 'bad-number' };
+  for (const [s, code] of Object.entries(recipes)) { const got = refusal(() => Core.jacobianCheck([s, F[1], F[2]], PTS)); if (got !== code) return 'recipe ' + JSON.stringify(s) + ': ' + got; }
+  for (const [s, code] of Object.entries(inputs)) { const got = refusal(() => Core.jacobianCheck(F, [[s, '0', '0'], PTS[1], PTS[2]])); if (got !== code) return 'input ' + JSON.stringify(s) + ': ' + got; }
+  return true;
+});
+test('jacobian: the result reports the inputs it read, the outputs, and a determinant only when there is one', () => {
+  const r = Core.jacobianCheck(F, PTS);
+  return eq(r.points, PTS) && r.constant === true && r.detOk === true && r.detTerms === 1 && eq(Object.keys(r).sort(), ['constant', 'degrees', 'det', 'detOk', 'detTerms', 'distinct', 'images', 'pass', 'points', 'same']) ? true : JSON.stringify(Object.keys(r));
+});
 
 // ---------- rung 2 ----------
 const H = Core.buildH(DATA.hadamard);
@@ -127,6 +144,16 @@ function towards(i, j, count) { // damage word i only in cells where it differs 
 }
 test('code: 166 damaged cells chosen in the worst way are still recovered', () => [[0, 1], [412, 5], [667, 900], [1000, 3]].every(([i, j]) => { const g = towards(i, j, 166); return g.index === i && !g.tie; }));
 test('code: at 167 worst-case damaged cells the guarantee is gone, and the page says so (a tie)', () => [[0, 1], [412, 5]].every(([i, j]) => { const g = towards(i, j, 167); return g.tie; }));
+test('code: with 300 worst-case damaged cells the wrong message is recovered, and the result says which', () => [[0, 1], [412, 5], [667, 900], [1000, 3]].every(([i, j]) => { const g = towards(i, j, 300); return g.index === j && g.distance === 34 && !g.tie; }));
+test('code: the cells to damage are all different, in range, as many as asked, and follow the dice', () => {
+  for (const [n, count, seed] of [[668, 166, 1], [668, 300, 2], [668, 0, 3], [668, 668, 4], [10, 4, 5]]) {
+    const cells = Core.pickCells(n, count, rng(seed));
+    if (cells.length !== count || new Set(cells).size !== count || cells.some(c => !Number.isInteger(c) || c < 0 || c >= n)) return 'bad pick for ' + [n, count];
+  }
+  const a = Core.pickCells(668, 166, rng(7)), b = Core.pickCells(668, 166, rng(7)), c = Core.pickCells(668, 166, rng(8));
+  const spread = new Set(); for (let s = 0; s < 40; s++) Core.pickCells(668, 20, rng(100 + s)).forEach(x => spread.add(x));
+  return eq(a, b) && !eq(a, c) && spread.size > 400 ? true : 'the pick does not follow the dice, or does not cover the row (' + spread.size + ' cells reached)';
+});
 
 // ---------- rung 3 ----------
 test('robin: the exceptions up to 5040 are exactly the known 26, none above up to one million', () => { const s = Core.robinScan(1000000); return eq(s.exceptions, K['robin.exceptions']) && s.exceptions.length === 26 && s.countAbove === 0 && s.countAbove === K['robin.count_above'] && s.maxAbove[0] === K['robin.max_above'][0] && s.maxAbove[1].toFixed(5) === K['robin.max_above'][1]; });
@@ -139,12 +166,115 @@ test('robin: single-number test agrees with the sieve on 3 to 20000', () => {
 });
 // reference values computed separately in Python by trial division
 test('robin: divisor sums of large numbers are exact', () => Core.robin(999999999999989).sigma === '999999999999990' && Core.robin(1000000000000000).sigma === '2499961853010960' && Core.robin(720720).sigma === '3249792');
-test('robin: out-of-range input is refused', () => [2, 0, 1e15 + 2, 5040.5].every(n => { try { Core.robin(n); return false; } catch (e) { return true; } }));
+test('robin: out-of-range input is refused', () => [2, 0, 1e15 + 2, 5040.5].every(n => refusal(() => Core.robin(n)) === 'range'));
+
+// ---- the checks of rung 3 must be able to fail. The test's own sums, written here, say what must fail. ----
+const GAMMA = 0.5772156649015329;
+const ownLimit = n => Math.exp(GAMMA) * n * Math.log(Math.log(n));
+const TOP = 1000000;
+const ownSigma = new Float64Array(TOP + 1);
+for (let d = 1; d <= TOP; d++) for (let m = d; m <= TOP; m += d) ownSigma[m] += d;
+function ownScan(scale) {
+  const small = [], above = []; let best = [0, 0];
+  for (let n = 3; n <= TOP; n++) { const r = ownSigma[n] / (ownLimit(n) * scale); if (r >= 1) (n <= 5040 ? small : above).push(n); if (n > 5040 && r > best[1]) best = [n, r]; }
+  return { small, above, best };
+}
+test('robin, able to fail: with the limit tightened, the million-number test counts exactly the numbers above 5040 that then reach it', () => {
+  for (const scale of [0.98, 0.95, 0.9]) {
+    const own = ownScan(scale), s = Core.robinScan(TOP, scale);
+    if (own.above.length === 0) return 'the test is too weak: nothing fails at ' + scale;
+    if (s.countAbove !== own.above.length || !eq(s.exceptions, own.small) || s.maxAbove[0] !== own.best[0] || Math.abs(s.maxAbove[1] - own.best[1]) > 1e-9) return 'at ' + scale + ': the page counts ' + s.countAbove + ' above 5040, the test counts ' + own.above.length;
+  }
+  return true;
+});
+test('robin, able to fail: with the limit tightened, the single-number test reports each number above 5040 that then reaches it', () => {
+  for (const scale of [0.98, 0.9]) {
+    const own = ownScan(scale), set = new Set(own.above);
+    for (const n of own.above.slice(0, 300)) if (Core.robin(n, scale).breaks !== true) return 'no break reported for ' + n + ' at ' + scale;
+    for (let n = 5041; n <= 30000; n++) if (Core.robin(n, scale).breaks !== set.has(n)) return 'wrong at ' + n + ' with the limit at ' + scale;
+    const top = own.above[own.above.length - 1]; if (Core.robin(top, scale).breaks !== true) return 'no break reported for ' + top;
+  }
+  const r = Core.robin(10080, 0.98);
+  return r.breaks === true && Math.abs(r.ratio - ownSigma[10080] / (ownLimit(10080) * 0.98)) < 1e-12 && Math.abs(r.limit - ownLimit(10080) * 0.98) < 1e-6 ? true : 'the tightened limit is not the one reported';
+});
+test('robin: the limit can only be tightened, never loosened', () => [1.01, 2, 0, -1, NaN, Infinity].every(s => refusal(() => Core.robin(10080, s)) === 'unknown' && refusal(() => Core.robinScan(100, s)) === 'unknown' && refusal(() => Core.psiCheck(100, s)) === 'unknown')
+  && Core.robin(10080, 1).breaks === false && Core.robinScan(20000, 1).countAbove === 0);
 test('primes fence: holds for 74 to 1000000 with the maximum the checkers found', () => { const r = Core.psiCheck(1000000); return r.holds === K['psi.holds'] && r.holds === true && r.max[0] === K['psi.max'][0] && r.max[1].toFixed(4) === K['psi.max'][1]; });
+// the weighted prime count, summed here separately: add log p at every power of every prime p
+const ownPsi = (() => {
+  const add = new Float64Array(TOP + 1), sieve = new Uint8Array(TOP + 1);
+  for (let p = 2; p <= TOP; p++) { if (sieve[p]) continue; for (let m = p * 2; m <= TOP; m += p) sieve[m] = 1; for (let q = p; q <= TOP; q *= p) add[q] = Math.log(p); }
+  const psi = new Float64Array(TOP + 1); for (let x = 1; x <= TOP; x++) psi[x] = psi[x - 1] + add[x];
+  return psi;
+})();
+function ownFence(N, scale) {
+  let fails = 0, firstFail = 0, best = [0, 0];
+  for (let x = 74; x <= N; x++) { const l = Math.log(x), r = Math.max(Math.abs(ownPsi[x] - x), Math.abs(ownPsi[x] - (x + 1))) / (Math.sqrt(x) * l * l / (8 * Math.PI) * scale); if (!(r < 1)) { fails++; if (!firstFail) firstFail = x; } if (r > best[1]) best = [x, r]; }
+  return { fails, firstFail, best };
+}
+test('primes fence, able to fail: with the limit tightened below the closest approach, the check fails; just above it, it holds', () => {
+  for (const [N, scale] of [[1000000, 0.9], [100000, 0.9], [1000000, 0.5], [1000000, 0.93], [100000, 0.95], [1000000, 0.92], [5000, 0.6]]) {
+    const own = ownFence(N, scale), r = Core.psiCheck(N, scale);
+    if (r.holds !== (own.fails === 0) || r.max[0] !== own.best[0] || Math.abs(r.max[1] - own.best[1]) > 1e-9) return 'at ' + scale + ' up to ' + N + ': the page says ' + (r.holds ? 'holds' : 'fails') + ', the test counts ' + own.fails + ' failures';
+  }
+  return ownFence(1000000, 0.9).fails > 0 && ownFence(1000000, 0.93).fails === 0 ? true : 'the test is too weak';
+});
+test('primes fence: the page\'s table of counts is the test\'s own, entry for entry', () => {
+  const table = Core.psiTable(TOP);
+  for (let x = 1; x <= TOP; x++) if (Math.abs(table[x] - ownPsi[x]) > 1e-6) return 'the count differs from the test\'s own at ' + x;
+  return true;
+});
+test('primes fence, able to fail: one wrong count anywhere in the range, above or below the fence, makes the check fail and is named', () => {
+  // The true counts never leave the fence, so the test hands the check a table with a single entry pushed just outside it.
+  const table = Core.psiTable(TOP), limit = x => { const l = Math.log(x); return Math.sqrt(x) * l * l / (8 * Math.PI); };
+  if (Core.fenceCheck(table, TOP, 1).holds !== true) return 'the true table does not pass';
+  for (const x of [74, 75, 96, 97, 500, 999, 1000, 1001, 5000, 65536, 123456, 500000, 999999, 1000000]) for (const side of [1, -1]) {
+    const bad = Float64Array.from(table); bad[x] = x + side * 1.02 * limit(x) + (side < 0 ? 1 : 0);
+    const r = Core.fenceCheck(bad, TOP, 1);
+    if (r.holds !== false || r.max[0] !== x) return 'a count ' + (side > 0 ? 'above' : 'below') + ' the fence at ' + x + ' was not reported';
+    const near = Float64Array.from(table); near[x] = x + side * 0.9999 * limit(x) + (side < 0 ? 1 : 0);
+    if (Core.fenceCheck(near, TOP, 1).holds !== true) return 'a count just inside the fence at ' + x + ' was reported as outside';
+  }
+  return true;
+});
 const samples = ['561', '3215031751', '2305843009213693951', '4951760154835678088235319297', '3825123056546413051', '318665857834031151167461', '3317044064679887385961981', '618970019642690137449562111', '170141183460469231731687303715884105727'];
 test('prime test: the nine reference numbers get the verdicts the checkers found', () => eq(samples.map(s => Core.miller(BigInt(s)).verdict), K['miller.samples']));
 test('prime test: agrees with trial division for every number from 2 to 30000', () => {
   for (let n = 2; n <= 30000; n++) { let prime = n > 1; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; } if ((Core.miller(BigInt(n)).verdict === 'prime') !== prime) return 'disagrees at ' + n; }
+  return true;
+});
+// Large composites. The factors were found by a separate program (trial bases in Python); this test multiplies them
+// itself, so each number is composite whatever the factors are.
+const FACTORS = [['3000000151', '7000000261'], ['30000000169', '70000000243'], ['300000000211', '700000000277'], ['3000000000187', '7000000000297'],
+  ['30000000000253', '70000000000313'], ['300000000000241', '700000000000333'], ['3000000000000239', '7000000000000367'], ['30000000000000281', '70000000000000387'],
+  ['300000000000000299', '700000000000000429'], ['3000000000000000323', '7000000000000000453'], ['30000000000000000437', '70000000000000000493'],
+  ['31415926535897932429', '27182818284590452387'], ['99999999999999999023', '10000000000000000051'],
+  ['50000000021', '50000000021'], ['500000000000057', '500000000000057'], ['50000000000000000059', '50000000000000000059'],
+  // Carmichael numbers of Chernick's form (6k+1)(12k+1)(18k+1): they fool the simpler Fermat test for every base
+  ['60661', '121321', '181981'], ['60000877', '120001753', '180002629'], ['6000003067', '12000006133', '18000009199'],
+  ['600000000571', '1200000001141', '1800000001711'], ['18000000004117', '36000000008233', '54000000012349']];
+function strongFails(n, a) {   // true if a is a witness that n is composite, worked out here separately
+  let d = n - 1n, s = 0; while (d % 2n === 0n) { d /= 2n; s++; }
+  let x = 1n, b = a % n, e = d; while (e > 0n) { if (e & 1n) x = x * b % n; b = b * b % n; e >>= 1n; }
+  if (x === 1n || x === n - 1n) return false;
+  for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) return false; }
+  return true;
+}
+test('prime test, able to fail: products of large primes, squares of primes and Carmichael numbers of 16 to 41 digits are all reported composite, each with a witness that really fails', () => {
+  const lengths = new Set();
+  for (const fs of FACTORS) {
+    const n = fs.map(BigInt).reduce((a, b) => a * b, 1n), r = Core.miller(n);
+    if (fs.some(f => BigInt(f) < 2n) || n % BigInt(fs[0]) !== 0n) return 'bad test data';
+    if (r.verdict !== 'composite' || r.even) return n + ' (' + String(n).length + ' digits) is reported ' + r.verdict;
+    if (!strongFails(n, BigInt(r.witness))) return 'the witness ' + r.witness + ' does not fail for ' + n;
+    lengths.add(String(n).length);
+  }
+  return lengths.size >= 12 && Math.max(...lengths) >= 40 ? true : 'too few sizes tested';
+});
+test('prime test, able to fail: every even number, of any size, is reported composite', () => ['4', '1000', '170141183460469231731687303715884105726', '9'.repeat(39) + '8'].every(s => { const r = Core.miller(BigInt(s)); return r.verdict === 'composite' && r.even === true; }));
+test('prime test: numbers below 2 are refused', () => [0n, 1n, -7n].every(n => refusal(() => Core.miller(n)) === 'small'));
+test('prime test: a prime is tested with every starting number up to twice the square of its logarithm', () => {
+  for (const s of ['97', '2305843009213693951', '618970019642690137449562111']) { const r = Core.miller(BigInt(s)), ln = Math.log(Number(s)); if (r.verdict !== 'prime' || r.top < Math.min(Number(s) - 2, Math.floor(2 * ln * ln))) return 'too few starting numbers for ' + s + ': ' + r.top; }
   return true;
 });
 test('prime test: 2 and 3 are prime without the test', () => Core.miller(2n).verdict === 'prime' && Core.miller(2n).small === true && Core.miller(3n).small === true);
@@ -156,7 +286,12 @@ test('prime test: a composite verdict names a base that really fails', () => {
   for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) return false; }
   return r.verdict === 'composite';
 });
+test('refusals carry a code, not a sentence: the words a visitor reads live in the page\'s table of printed lines', () => {
+  const e = Core.problem('range');
+  const said = [refusal(() => Core.robin(1)), refusal(() => Core.miller(1n)), refusal(() => Core.jacobianCheck(['3xy', F[1], F[2]], PTS))];
+  return e.code === 'range' && !/\s/.test(e.message) && eq(said, ['range', 'small', 'extra']) ? true : 'a refusal carries words: ' + said.join(', ');
+});
 
 const ok = tests.every(t => t.ok);
 process.stdout.write(JSON.stringify({ ok, count: tests.length, tests }, null, 1) + '\n');
-process.exit(ok ? 0 : 1);
+process.exitCode = ok ? 0 : 1;   // not process.exit: that can cut the report short when it is piped

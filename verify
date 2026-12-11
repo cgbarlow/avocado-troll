@@ -3,21 +3,33 @@
 
 Needs python3 and node (version 20 or later). No packages.
 
-    ./verify              run everything, print the summary
-    ./verify --ledger     also print every leaf of the ledger
-    ./verify --json       print the result as JSON
+    ./verify                            run everything, print the summary
+    ./verify --ledger                   also print every leaf of the ledger
+    ./verify --json                     print the result as JSON
+    ./verify --allow-unchecked-quotes   let A3 pass on a machine with no fetched sources; the verdict line says so
 
-What it decides is defined in docs/02-success-criteria.md. Exit status 0 means every A criterion passed
-and the five statements about people are still honestly marked; it does not mean the hypothesis is
+Exit status:
+    0   the verdict is "constructive part proved": every A criterion passes, the statements about people
+        are honestly marked (C), and the latest independent review reports no critical finding (B1)
+    2   A and C pass, but the review is open (B1 fails)
+    1   an A criterion or C fails
+
+What it decides is defined in docs/02-success-criteria.md. Exit status 0 does not mean the hypothesis is
 proved (see the verdict line).
 
-What this program can and cannot do. It can show that the page says exactly what the ledger records,
-that every number on the page is computed or quoted, that every quotation is in its source, and that
-the page's code behaves. It cannot judge whether a quotation supports the sentence that leans on it.
-That reading is the job of the independent reviewer (criterion B1).
+What this program can and cannot do. It can show that the page's markup, its attribute texts and the
+table of lines its scripts print say exactly what the ledger records, that every number is computed or
+quoted, that every quotation is in its source, that nothing in the markup or the styles hides that
+text, and that the page's code behaves in a stand-in for a browser. It reads the page's source. It does
+not run a real browser, so it cannot see a rendered pixel, and a static scan of a programming language
+is never complete: the scans and the tests are two nets, not a proof. It cannot judge whether a
+quotation supports the sentence that leans on it. That reading is the job of the independent reviewer
+(criterion B1).
 """
 import hashlib
 import html as html_lib
+import importlib.machinery
+import importlib.util
 import json
 import math
 import os
@@ -26,6 +38,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -43,17 +56,151 @@ JARGON = {  # term -> pattern that finds it in prose
     "Lean": r"\bLean\b", "Hadamard matrix": r"\bHadamard matri(x|ces)\b", "L-function": r"\bL-functions?\b",
     "divisor": r"\bdivisors?\b", "logarithm": r"\blogarithms?\b",
 }
-SCRIPT_BANNED = [r"fetch", r"xmlhttprequest", r"websocket", r"sendbeacon", r"eventsource", r"importscripts",
-                 r"\bimport\b", r"worker", r"localstorage", r"sessionstorage", r"indexeddb", r"cookie",
-                 r"\beval\b", r"new\s+function", r"\bfunction\s*\(\s*['\"]", r"\.open\s*\(", r"location",
-                 r"(self|window|globalthis|top|parent)\s*\[", r"postmessage", r"\.src\b", r"https?:", r"//\w+\.\w+/"]
-TAGS_BANNED = {"img", "iframe", "frame", "object", "embed", "link", "video", "audio", "source", "track", "picture",
-               "base", "form", "svg", "math", "applet", "portal", "template"}
-ATTRS_BANNED = {"src", "srcset", "poster", "ping", "background", "action", "formaction", "data", "manifest", "srcdoc", "integrity"}
-ATTRS_FAKE_CONTROL = {"tabindex", "contenteditable", "draggable"}
-NATIVE = {"button", "input", "select", "textarea", "summary", "details", "a", "label", "option"}
 NUMERAL = re.compile(r"(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?(?![A-Za-z])")  # a number, not a digit inside a name such as lean4lean
-CHECKS_BY_CRITERION = {"A3", "A4", "A5", "A8"}
+
+# ---- which criterion tests a leaf that is marked checked by name. A leaf may name only its own row. ----
+CHECK_TABLE = {
+    "page.noai": "A4", "page.head": "A4",          # no AI inside, nothing sent: the self-containment scans
+    "jac.recipe": "A3", "page.traceable": "A3",    # the printed recipe is the data; every sentence is in the ledger
+    "jac.fail": "A5",                              # changing any one number makes a check fail
+    "out.jac": "A5", "out.grid": "A5", "out.code": "A5", "out.robin": "A5",   # the lines each receipt can print:
+    "out.scan": "A5", "out.psi": "A5", "out.prime": "A5",                     # the tests require each line exactly when it is true
+}
+
+# ---- elements left out of the reading-grade check: fixed here, and they may hold no sentence prose ----
+NOFK_IDS = {"jac-recipe"}   # the recipe, written in mathematical notation
+
+# ---- what the head may contain, and nothing else ----
+HEAD_META_NAMES = {"viewport", "description", "claude:search"}
+TEXT_META_NAMES = {"description", "claude:search"}
+
+# ---- markup that loads, submits, hides or fakes ----
+TAGS_BANNED = {"img", "iframe", "frame", "object", "embed", "link", "video", "audio", "source", "track", "picture",
+               "base", "form", "svg", "math", "applet", "portal", "template", "noscript", "dialog", "bdo", "slot",
+               "map", "area", "marquee", "frameset", "datalist", "menu", "plaintext", "xmp", "listing", "noembed", "noframes"}
+ATTRS_BANNED = {"src", "srcset", "poster", "ping", "background", "action", "formaction", "data", "manifest", "srcdoc",
+                "integrity", "target", "download", "rel", "nonce"}
+ATTRS_HIDING = {"hidden", "style", "aria-hidden", "inert", "popover", "dir", "slot", "is"}
+ATTRS_FAKE_CONTROL = {"tabindex", "contenteditable", "draggable", "accesskey"}
+NATIVE = {"button", "input", "select", "textarea", "summary", "details", "a", "label", "option"}
+# The elements and attributes the page may use. Anything else fails: old presentational markup (font, del,
+# bgcolor ...) can hide or strike out a sentence as surely as a style can. To use a new one, add it here
+# with care: an element that hides, strikes, loads or reorders its content does not belong on this list.
+TAGS_ALLOWED = {"html", "head", "meta", "title", "style", "script", "body", "main", "header", "footer", "section", "nav", "div", "p", "span",
+                "h1", "h2", "h3", "h4", "ul", "ol", "li", "dl", "dt", "dd", "strong", "em", "b", "i", "code", "pre", "blockquote", "figure",
+                "figcaption", "hr", "br", "sup", "sub", "a", "table", "thead", "tbody", "tr", "th", "td", "details", "summary", "fieldset",
+                "legend", "label", "input", "select", "option", "optgroup", "textarea", "button", "canvas"}
+ATTRS_ALLOWED = {"lang", "charset", "http-equiv", "content", "name", "id", "class", "role", "href", "type", "value", "for", "min", "max", "step",
+                 "rows", "readonly", "spellcheck", "inputmode", "scope", "data-claim", "data-define", "data-recipe", "data-nofk", "data-robin",
+                 "data-piece", "aria-label", "aria-labelledby", "aria-live", "aria-controls", "aria-pressed", "aria-busy", "aria-valuenow", "data-state",
+                 "title", "placeholder", "label", "alt"}   # the last four are read by the visitor, so they must also be pinned in the ledger
+ATTRS_CANVAS_ONLY = {"width", "height"}
+INPUT_TYPES = {"text", "number", "radio", "range", "checkbox"}
+VIEWPORT = "width=device-width, initial-scale=1"
+# attributes whose value a visitor can read or hear
+TEXT_ATTRS = ("title", "aria-label", "placeholder", "alt", "label", "aria-description", "aria-roledescription",
+              "aria-valuetext", "aria-placeholder")
+# a required limit or a habit sentence may not sit inside any of these: their content is folded away or is not prose
+FOLDING = {"details", "summary", "select", "option", "optgroup", "textarea", "button", "canvas", "label", "legend"}
+
+# ---- the page's scripts ----
+# The one block of code allowed to put words on the page. It prints only entries of the table in the
+# data block, found through the leaf ids on the element, and fills their gaps only with figures.
+PRINT_BLOCK = r"""  /* PRINT-START: the only code that puts words on the page. ./verify holds this block word for word. */
+  var STRINGS = DATA.strings;
+  function fill(el, key, args) {
+    var ids = el.getAttribute('data-claim').split(' '), text = null, i;
+    for (i = 0; i < ids.length && text === null; i++) if (STRINGS[ids[i]] && typeof STRINGS[ids[i]][key] === 'string') text = STRINGS[ids[i]][key];
+    if (text === null) throw new Error('unlisted');
+    return text.replace(/\{([a-z]+)\}/g, function (whole, name) {
+      var value = String(args ? args[name] : undefined);
+      if (!/^[0-9 ,.\/^()x%+-]*$/.test(value)) throw new Error('unlisted');
+      return value;
+    });
+  }
+  function say(el, lines) {
+    var out = [], i, text;
+    for (i = 0; i < lines.length; i++) {
+      text = lines[i][1] === '' ? '' : fill(el, lines[i][1], lines[i][2]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      out.push(lines[i][0] === 'pass' || lines[i][0] === 'fail' ? '<span class="' + lines[i][0] + '">' + text + '</span>' : text);
+    }
+    el.innerHTML = out.join('\n');
+  }
+  function label(ctx, el, key, args, x, y) { ctx.fillText(fill(el, key, args), x, y); }
+  /* PRINT-END */
+"""
+DATA_READ = "  var DATA = JSON.parse($('data').textContent);\n"   # the one place the scripts read text from the page: their own data
+FIGURE = r"[0-9 ,./^()x%+-]*"   # what the print block lets into a gap; the tests use the same pattern
+# Ways to put text on the page. Outside the print block none may appear.
+SCRIPT_SINKS = [r"innerhtml", r"outerhtml", r"textcontent", r"innertext", r"outertext", r"insertadjacent", r"filltext",
+                r"stroketext", r"createtextnode", r"nodevalue", r"\bstrings\b", r"print-start", r"print-end"]
+# Features the scripts may not name. The policy in the head stops loads and fetches; it does not stop
+# navigation or WebRTC, so those are scanned for here, with everything else that sends, stores, runs
+# built-up code, rewrites the page, or wires a control by a side door.
+SCRIPT_BANNED = [
+    # network, storage, dynamic code
+    r"fetch", r"xmlhttprequest", r"websocket", r"sendbeacon", r"eventsource", r"importscripts", r"\bimport\b", r"worker",
+    r"worklet", r"localstorage", r"sessionstorage", r"indexeddb", r"cookie", r"\beval\b", r"new\s+function",
+    r"\bfunction\s*\(\s*['\"]", r"\bopen\b", r"\bclose\s*\(", r"location", r"['\"]\s*//", r"\bwss?:", r"\b(?:image|audio|option)\s*\(", r"(self|window|globalthis|top|parent)\s*\[", r"postmessage",
+    r"\.src\b", r"https?:", r"//\w+\.\w+/", r"settimeout", r"setinterval", r"setimmediate", r"\bconstructor\b",
+    r"\bprototype\b", r"__proto__", r"\breflect\b", r"\bproxy\b", r"definepropert", r"setprototypeof", r"object\.assign",
+    r"fromcharcode", r"fromcodepoint", r"\batob\b", r"\bbtoa\b", r"unescape", r"decodeuri", r"encodeuri", r"\bescape\s*\(",
+    r"\.raw\b", r"\bwith\s*\(", r"\bwindow\b", r"\bglobalthis\b", r"\bself\b", r"\bframes\b",
+    # ways to build a name or an address out of pieces
+    r"\.join\(\s*(?:''|\"\")\s*\)",
+    # WebRTC and navigation, which the policy does not stop
+    r"rtcpeer", r"webkitrtc", r"mozrtc", r"peerconnection", r"datachannel", r"\.links\b", r"\.anchors\b", r"\.forms\b",
+    r"\.embeds\b", r"\.scripts\b", r"\bdocument\b(?!\s*\.)", r"\.click\s*\(", r"\.submit\s*\(", r"requestsubmit", r"dispatchevent",
+    r"\.(href|search|hash|pathname|host|hostname|port|protocol|username|password|origin|action|formaction|target|ping"
+    r"|srcdoc|srcset|referrer|domain|baseuri|documenturi|url)\b",
+    r"navigator\.(?!clipboard\b)", r"clipboard\.(?!writetext\b)", r"serviceworker", r"\bhistory\b",
+    r"createelement(?!\s*\(\s*'canvas'\s*\))", r"document\.(?!getelementbyid\b|queryselector\b|queryselectorall\b|documentelement\b|createelement\b)",
+    # other ways to speak to the visitor
+    r"\balert\s*\(", r"\bconfirm\s*\(", r"\bprompt\s*\(", r"\bprint\s*\(", r"speechsynthesis", r"notification",
+    # hiding, removing or rewriting what is on the page
+    r"\.style\b", r"classlist", r"classname", r"\.hidden\b", r"removeattribute", r"toggleattribute", r"setattributen",
+    r"\.attributes\b", r"createattribute", r"setattribute(?!\s*\(\s*'(aria-pressed|aria-busy|aria-valuenow|data-state)'\s*,)",
+    r"\.remove\s*\(", r"removechild", r"replacechild", r"replacewith", r"replacechildren", r"appendchild", r"insertbefore",
+    r"\.append\s*\(", r"\.prepend\s*\(", r"\.before\s*\(", r"\.after\s*\(", r"clonenode", r"importnode", r"adoptnode",
+    r"domparser", r"createcontextualfragment", r"createrange", r"sethtml", r"attachshadow", r"shadowroot", r"stylesheets",
+    r"insertrule", r"cssstylesheet", r"\.sheet\b", r"execcommand", r"designmode", r"contenteditable", r"showmodal",
+    r"showpopover", r"requestfullscreen", r"\.title\b", r"\.alt\b", r"\.placeholder\b", r"\.label\b", r"\.aria[a-z]+\b",
+    r"\.text\b", r"\.content\b", r"\.data\s*=[^=]", r"\.lang\b", r"\.dir\b", r"\.open\b", r"\.id\s*=[^=]",
+    # a control wired by a property, or a property reached by a quoted name
+    r"\.on[a-z]+\s*=[^=]", r"['\"]on[a-z]+['\"]",
+    r"\bon(?:click|dblclick|mouse[a-z]+|pointer[a-z]+|key[a-z]+|touch[a-z]+|load|error|resize|scroll|wheel|focus|blur|input|change|submit"
+    r"|message|hashchange|popstate|beforeunload|unload|pagehide|pageshow|visibilitychange|toggle|copy|cut|paste|contextmenu)\s*=[^=]",
+    # a listener of a kind the page has no use for
+    r"addeventlistener(?!\s*\(\s*'(click|change|input|pointerdown|pointermove|pointerup|pointercancel|wheel)'\s*,)",
+]
+CORE_BANNED = [r"\bdocument\b", r"\bnavigator\b", r"getelementby", r"queryselector", r"addeventlistener", r"getcontext",
+               r"\bperformance\b", r"requestanimationframe", r"matchmedia", r"math\.random"]
+# the only strings of two or more words the scripts may hold outside the table: none is shown to the visitor
+JS_LITERALS_ALLOWED = {"use strict", "(prefers-reduced-motion: reduce)", "(prefers-color-scheme: dark)"}
+
+# ---- the styles ----
+# (selector, declaration) pairs that would otherwise be refused, each with its reason. None may match
+# an element that carries a data-claim.
+CSS_ALLOWED = {
+    ("canvas", "background: #fff"): "a canvas holds no page text; the script paints every pixel of it",
+    (".gridbtn", "background: #fff"): "the button holds only the grid's canvas, behind which this colour never shows text",
+}
+CSS_BANNED_PROPS = {"visibility", "opacity", "clip", "clip-path", "mask", "mask-image", "transform", "translate", "scale",
+                    "rotate", "zoom", "filter", "backdrop-filter", "mix-blend-mode", "text-fill-color", "text-stroke",
+                    "text-stroke-color", "text-stroke-width", "text-shadow", "text-decoration", "text-decoration-line", "content", "content-visibility", "text-indent", "font",
+                    "font-size-adjust", "pointer-events", "direction", "unicode-bidi", "writing-mode", "order", "z-index",
+                    "animation", "animation-name", "grid-area", "grid-row", "grid-column", "grid-template-areas",
+                    "-webkit-line-clamp", "line-clamp", "max-lines", "text-security", "-webkit-text-security", "quotes",
+                    "counter-reset", "counter-increment", "all", "contain", "float", "inset", "top", "left", "right",
+                    "bottom", "inset-block", "inset-inline"}
+CSS_SIZE_PROPS = {"width", "max-width", "inline-size", "max-inline-size"}                 # may be a readable length of at least MIN_SIZE_PX
+CSS_HEIGHT_PROPS = {"height", "max-height", "block-size", "max-block-size"}                # may only be left to the content
+CSS_GAP_PROPS = ("margin", "padding", "min-height", "min-width", "min-block-size", "min-inline-size", "gap", "row-gap", "column-gap")
+MAX_GAP_PX = 320   # no margin, padding or minimum size may push what follows further away than this
+CSS_DISPLAY_OK = {"block", "flex", "inline", "inline-block", "inline-flex", "grid", "inline-grid", "list-item", "table",
+                  "table-row", "table-cell", "flow-root"}
+CSS_VAR_PROPS = ("color", "background", "background-color", "border", "outline", "font-family", "accent-color", "caret-color")
+MIN_FONT_PX, MIN_SIZE_PX, MIN_CONTRAST = 12, 48, 3.0
 
 
 def read(path):
@@ -64,8 +211,8 @@ def read(path):
 def norm(text):
     """Normalise text for comparison: Unicode form, punctuation variants, citation markers, spacing."""
     text = unicodedata.normalize("NFC", text)
-    for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), ("−", "-"),
-                 ("–", "-"), ("—", "-"), (" ", " "), ("​", ""), ("ﬁ", "fi"), ("ﬂ", "fl")):
+    for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"'), ("\u2212", "-"),
+                 ("\u2013", "-"), ("\u2014", "-"), ("\u00a0", " "), ("\u200b", ""), ("\ufb01", "fi"), ("\ufb02", "fl")):
         text = text.replace(a, b)
     text = re.sub(r"\[\s*\d+\s*\]", " ", text)
     text = re.sub(r"\s+", " ", text)
@@ -93,24 +240,34 @@ def source_text(path):
 
 
 class Page(HTMLParser):
-    """Reads the page. Records every piece of visible text with the tags that cover it, every tagged
-    element with its whole text, every element and attribute, and the order of sections."""
+    """Reads the page's source. Records every piece of text with the tags that cover it, every tagged
+    element with its whole text, every attribute a visitor can read, every element, and the order of
+    sections. It reads markup, not a rendered page: check_visibility() is what stands between the two."""
     VOID = {"meta", "link", "br", "input", "img", "hr", "source", "wbr", "area", "base", "col", "embed", "track"}
-    CAPTION = {"button", "label", "option", "legend", "summary", "th", "td"}
+    BLOCK = {"p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "summary", "button", "label", "option", "legend", "th", "td",
+             "tr", "table", "div", "section", "header", "footer", "ul", "ol", "select", "fieldset", "details", "textarea",
+             "blockquote", "br", "main", "title", "canvas", "dt", "dd"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack = []       # dicts: tag, attrs, text, section
-        self.pieces = []      # dict(text, claims, section, nofk, caption, recipe)
+        self.pieces = []      # dict(text, claims, section, nofk, head, recipe, brk)
         self.tags = []        # every element: (tag, attrs)
-        self.tagged = []      # (claims, text, section) for every element that carries data-claim
+        self.tagged = []      # (claims, text, section, tags it sits inside) for every element that carries data-claim
+        self.attr_texts = []  # dict(text, claims (of the nearest tagged element), attr, tag)
         self.defines = []     # (term, section, text)
         self.recipes = {}     # index -> text with ^ for superscripts
         self.sections = []    # ids in order
         self.head = []        # tags inside <head>, in order
+        self.untagged = []    # text no tagged element covers, anywhere in the document
+        self.unseen = []      # text inside an element that does not show its content
+        self.doubled = []     # attributes given twice on one element (browsers keep the first, this parser the last)
+        self.nofk = []        # (id, text) of each element marked data-nofk
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
+    def handle_starttag(self, tag, attr_list):
+        attrs = dict(attr_list)
+        if len(attrs) != len(attr_list):
+            self.doubled.append(tag)
         self.tags.append((tag, attrs))
         names = [e["tag"] for e in self.stack]
         if "head" in names:
@@ -125,21 +282,45 @@ class Page(HTMLParser):
         if tag not in self.VOID:
             self.stack.append(entry)
         entry["section"] = self.section()
-        if attrs.get("aria-label") and "main" in names:
-            claims = self.claims() + (attrs.get("data-claim", "").split() if tag in self.VOID else [])
-            self.pieces.append({"text": attrs["aria-label"], "claims": claims, "section": self.section(),
-                                "nofk": True, "caption": True, "recipe": False})
+        if tag in self.BLOCK:
+            self.pieces.append({"text": "", "brk": True})
+            for e in self.stack[:-1] if tag not in self.VOID else self.stack:
+                e["text"] += " "   # so that two blocks do not run together in the recorded text
+        # attribute text: what a visitor reads in a tooltip, hears from a screen reader, or sees in a box
+        readable = [a for a in TEXT_ATTRS if attrs.get(a)]
+        if tag == "input" and attrs.get("value") and attrs.get("type", "text") not in ("radio", "checkbox", "hidden", "range"):
+            readable.append("value")
+        if tag == "meta" and attrs.get("name") in TEXT_META_NAMES and attrs.get("content"):
+            readable.append("content")
+        own = attrs.get("data-claim", "").split()
+        nearest = own or self.nearest_claims()
+        covering = self.claims() + (own if tag in self.VOID else [])
+        for a in readable:
+            self.attr_texts.append({"text": squash(attrs[a]), "claims": nearest, "attr": a, "tag": tag})
+            # a caption is graded for reading level like any other sentence; a prefilled value is not prose
+            self.pieces.append({"text": "", "brk": True})
+            self.pieces.append({"text": attrs[a], "claims": covering, "section": entry["section"], "nofk": a == "value",
+                                "head": "head" in names, "recipe": False, "attr": True})
+            self.pieces.append({"text": "", "brk": True})
 
     def handle_endtag(self, tag):
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i]["tag"] == tag:
-                for e in self.stack[i:]:
+                for k in range(i, len(self.stack)):
+                    e = self.stack[k]
+                    inside = {x["tag"] for x in self.stack[:k + 1]}
                     if "data-claim" in e["attrs"]:
-                        self.tagged.append((e["attrs"]["data-claim"].split(), squash(e["text"]), e["section"]))
+                        self.tagged.append((e["attrs"]["data-claim"].split(), squash(e["text"]), e["section"], inside))
                     if "data-define" in e["attrs"]:
                         self.defines.append((e["attrs"]["data-define"], e["section"], squash(e["text"])))
+                    if "data-nofk" in e["attrs"]:
+                        self.nofk.append((e["attrs"].get("id", ""), squash(e["text"])))
                 del self.stack[i:]
                 break
+        if tag in self.BLOCK:
+            self.pieces.append({"text": "", "brk": True})
+            for e in self.stack:
+                e["text"] += " "
 
     def section(self):
         for e in self.stack:
@@ -153,6 +334,12 @@ class Page(HTMLParser):
             out += e["attrs"].get("data-claim", "").split()
         return out
 
+    def nearest_claims(self):
+        for e in reversed(self.stack):
+            if e["attrs"].get("data-claim"):
+                return e["attrs"]["data-claim"].split()
+        return []
+
     def in_recipe(self):
         for e in self.stack:
             if "data-recipe" in e["attrs"]:
@@ -161,16 +348,23 @@ class Page(HTMLParser):
 
     def handle_data(self, data):
         names = [e["tag"] for e in self.stack]
-        if "script" in names or "style" in names or "title" in names or "main" not in names:
+        if "script" in names or "style" in names:
             return
         for e in self.stack:
             e["text"] += data
+        if not data.strip():
+            return
+        claims = self.claims()
+        if not claims:
+            self.untagged.append(data.strip()[:50])
+        if "canvas" in names:
+            self.unseen.append(data.strip()[:50])
         if self.in_recipe() is not None:
             self.recipes[self.in_recipe()] += data
         self.pieces.append({
-            "text": data, "claims": self.claims(), "section": self.section(),
+            "text": data, "claims": claims, "section": self.section(),
             "nofk": any("data-nofk" in e["attrs"] for e in self.stack),
-            "caption": any(t in self.CAPTION for t in names),
+            "head": "head" in names,
             "recipe": self.in_recipe() is not None,
         })
 
@@ -192,11 +386,291 @@ def fk_grade(text):
     return 0.39 * len(words) / len(sentences) + 11.8 * syl / len(words) - 15.59, len(words), len(sentences)
 
 
+def as_sentence(block):
+    """A heading, a caption or a printed line is graded as a sentence of its own."""
+    block = squash(block)
+    if not re.search(r"[A-Za-z]", block):
+        return ""
+    return block if re.search(r"[.!?][\"')]*$", block) else block + "."
+
+
+# ---------------------------------------------------------------- styles
+
+def css_rules(css, problems, context=""):
+    """Every rule of a style sheet as (context, selector, [(property, value), ...]); rules inside @media included."""
+    out, i = [], 0
+    while True:
+        j = css.find("{", i)
+        if j < 0:
+            if css[i:].strip():
+                problems.append(f"stray text in the styles: {css[i:].strip()[:30]}")
+            return out
+        prelude = css[i:j].strip()
+        depth, k = 1, j + 1
+        while k < len(css) and depth:
+            depth += {"{": 1, "}": -1}.get(css[k], 0)
+            k += 1
+        body = css[j + 1:k - 1]
+        if prelude.startswith("@"):
+            if prelude.startswith("@media"):
+                out += css_rules(body, problems, prelude)
+            else:
+                problems.append(f"{prelude.split()[0]} is not allowed in the styles")
+        else:
+            decls = []
+            for d in body.split(";"):
+                if not d.strip():
+                    continue
+                if ":" not in d or "{" in d:
+                    problems.append(f"{prelude}: cannot read “{d.strip()[:30]}”")
+                    continue
+                prop, value = d.split(":", 1)
+                decls.append((prop.strip().lower(), squash(value)))
+            out.append((context, squash(prelude), decls))
+        i = k
+
+
+def css_px(value):
+    """A length in pixels, or None if this program cannot read it. rem is 16 px. clamp() is as small as its ends."""
+    value = value.replace("!important", "").strip()
+    m = re.fullmatch(r"clamp\(\s*([^,]+),[^,]+,\s*([^,]+)\)", value)
+    if m:
+        a, b = css_px(m.group(1)), css_px(m.group(2))
+        return None if a is None or b is None else min(a, b)
+    m = re.fullmatch(r"(-?\d*\.?\d+)(rem|px)", value)
+    if not m:
+        return None
+    return float(m.group(1)) * (16 if m.group(2) == "rem" else 1)
+
+
+def luminance(colour):
+    colour = colour.lstrip("#")
+    if len(colour) == 3:
+        colour = "".join(c * 2 for c in colour)
+    parts = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    parts = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def contrast(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def check_styles(css, page):
+    """Returns the reasons the styles could hide or fake what the page says. An empty list means none found."""
+    problems = []
+    if "\\" in css:
+        problems.append("a backslash escape in the styles")
+    css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
+    rules = css_rules(css, problems)
+    allowed_used = set()
+
+    def allowed(selector, prop, value):
+        key = (selector, f"{prop}: {value}")
+        if key in CSS_ALLOWED:
+            allowed_used.add(key)
+            return True
+        return False
+
+    # the palette: custom properties, defined only on :root, one set per colour scheme
+    base, dark_media, dark_attr = {}, {}, {}
+    for context, selector, decls in rules:
+        for prop, value in decls:
+            if prop.startswith("--"):
+                if not selector.startswith(":root"):
+                    problems.append(f"{selector}: a custom property defined away from :root ({prop})")
+                elif "dark" in context:
+                    dark_media[prop] = value
+                elif "dark" in selector:
+                    dark_attr[prop] = value
+                else:
+                    base[prop] = value
+    themes = [base, {**base, **dark_media}, {**base, **dark_attr}]
+
+    def colour(value, theme):
+        value = value.replace("!important", "").strip()
+        m = re.fullmatch(r"var\((--[a-z0-9-]+)\)", value)
+        if m:
+            value = theme.get(m.group(1), "")
+        return value if re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", value) else None
+
+    fg_default, bg_default, coloured = set(), set(), []
+    for context, selector, decls in rules:
+        d = dict(decls)
+        for prop, value in decls:
+            v = value.replace("!important", "").strip()
+            where = f"{selector} {{ {prop}: {value} }}"
+            if prop.startswith("--"):
+                continue
+            if allowed(selector, prop, value):
+                continue
+            prop = re.sub(r"^-(?:webkit|moz|ms|o)-", "", prop)   # a prefixed property does what the plain one does
+            if prop == "text-size-adjust":
+                if v != "100%":
+                    problems.append(f"{where}: lets a phone shrink or swell the text")
+                continue
+            if prop == "font-size" and re.fullmatch(r"(?::root|html)\b.*", selector):
+                problems.append(f"{where}: changes the size every other size is measured in")
+            if prop.startswith(CSS_GAP_PROPS):
+                lengths = [css_px(x) if x not in ("0", "auto") else 0 for x in v.split()]
+                if any(x is None or x > MAX_GAP_PX for x in lengths):
+                    problems.append(f"{where}: a gap this program cannot read, or one big enough to push text out of sight")
+            if "var(" in v and not prop.startswith(CSS_VAR_PROPS):
+                problems.append(f"{where}: a value this program cannot read")
+            if prop in CSS_BANNED_PROPS:
+                problems.append(f"{where}: this property can hide, move or add to what the page says")
+            elif prop == "display" and v not in CSS_DISPLAY_OK:
+                problems.append(f"{where}: hides the element or is not a plain display value")
+            elif prop == "position" and v not in ("static", "relative"):
+                problems.append(f"{where}: can move text off the screen or cover it")
+            elif prop == "font-size" and (css_px(v) is None or css_px(v) < MIN_FONT_PX):
+                problems.append(f"{where}: text smaller than {MIN_FONT_PX} px, or a size this program cannot read")
+            elif prop in CSS_SIZE_PROPS and not (v in ("auto", "100%") or (css_px(v) or 0) >= MIN_SIZE_PX):
+                problems.append(f"{where}: a box too small to show its text, or a size this program cannot read")
+            elif prop in CSS_HEIGHT_PROPS and v not in ("auto", "100%"):
+                problems.append(f"{where}: a fixed height can cut off or scroll away the text inside")
+            elif prop == "line-height" and not (re.fullmatch(r"\d*\.?\d+", v) and float(v) >= 1):
+                problems.append(f"{where}: lines squeezed on top of one another")
+            elif prop in ("letter-spacing", "word-spacing") and not (re.fullmatch(r"-?\d*\.?\d+em", v) and float(v[:-2]) >= -0.05):
+                problems.append(f"{where}: letters pulled on top of one another")
+            elif prop.startswith(("margin", "padding")) and re.search(r"-\s*\.?\d", v):
+                problems.append(f"{where}: a negative margin can pull text off the screen")
+            elif prop.startswith("overflow") and prop != "overflow-wrap" and v not in ("auto", "visible", "scroll"):
+                problems.append(f"{where}: cuts off whatever does not fit")
+            elif prop == "text-overflow":
+                problems.append(f"{where}: cuts off whatever does not fit")
+            elif prop in ("flex-direction", "flex-wrap", "flex-flow") and "reverse" in v:
+                problems.append(f"{where}: shows things in another order than the source")
+            elif prop.startswith("transition") and v != "none":
+                problems.append(f"{where}: an animated change the checks cannot follow")
+            elif prop in ("color", "background", "background-color") and v != "transparent" and any(colour(v, t) is None for t in themes):
+                problems.append(f"{where}: a colour this program cannot read")
+            elif prop == "color" and v == "transparent":
+                problems.append(f"{where}: invisible text")
+        fg = d.get("color")
+        bg = d.get("background", d.get("background-color"))
+        if bg is not None and (bg == "transparent" or allowed(selector, "background", bg) or allowed(selector, "background-color", bg)):
+            bg = None
+        if fg is not None and (bg is None or selector == "body"):
+            fg_default.add(fg)
+        if bg is not None and (fg is None or selector == "body"):
+            bg_default.add(bg)
+        if fg is not None or bg is not None:
+            coloured.append((selector, fg, bg))
+    for selector, fg, bg in coloured:
+        for f in ([fg] if fg is not None else sorted(fg_default)):
+            for b in ([bg] if bg is not None else sorted(bg_default)):
+                for t in themes:
+                    cf, cb = colour(f, t), colour(b, t)
+                    if cf and cb and contrast(cf, cb) < MIN_CONTRAST:
+                        problems.append(f"{selector}: text colour {f} on {b} is too close to its background to read")
+                        break
+    # an allowed pair may not touch an element that carries a claim
+    for (selector, decl), reason in CSS_ALLOWED.items():
+        if not re.fullmatch(r"[a-z]*(?:[.#][A-Za-z0-9_-]+)?", selector):
+            problems.append(f"allow-list entry {selector}: not a plain selector")
+            continue
+        tag, _, rest = selector.partition("#") if "#" in selector else selector.partition(".")
+        for t, a in page.tags:
+            hit = (not tag or t == tag) and (not rest or (a.get("id") == rest if "#" in selector else rest in a.get("class", "").split()))
+            if hit and "data-claim" in a:
+                problems.append(f"allow-list entry {selector} matches an element that carries a claim")
+    return sorted(set(problems))
+
+
+# ---------------------------------------------------------------- scripts
+
+def js_strings(code, problems):
+    """Every string literal in a piece of JavaScript. Comments and regular expressions are skipped."""
+    out, i, n, prev, word, opened_after = [], 0, len(code), "", "", ""
+    while i < n:
+        c = code[i]
+        if c.isspace():
+            i += 1
+            continue
+        if code.startswith("//", i):
+            j = code.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if code.startswith("/*", i):
+            j = code.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        if c == "`":
+            problems.append("a template literal (backticks)")
+            return out
+        if c in "'\"":
+            if prev == "[" and opened_after == "value":
+                problems.append("a property reached by a quoted name")
+            j, buf = i + 1, []
+            while j < n and code[j] != c and code[j] != "\n":
+                if code[j] == "\\":
+                    buf.append(code[j:j + 2])
+                    j += 2
+                else:
+                    buf.append(code[j])
+                    j += 1
+            out.append("".join(buf))
+            if re.match(r"\s*\+\s*['\"]", code[j + 1:j + 40]):
+                problems.append("two pieces of text joined into one in the code")
+            i, prev, word = j + 1, "x", ""
+            continue
+        if c == "/" and (prev == "" or prev in "(,=:[!&|?{};+-*%<>~^" or word in ("return", "typeof", "case", "in", "of")):
+            j, in_class = i + 1, False
+            while j < n and (code[j] != "/" or in_class) and code[j] != "\n":
+                if code[j] == "\\":
+                    j += 1
+                elif code[j] == "[":
+                    in_class = True
+                elif code[j] == "]":
+                    in_class = False
+                j += 1
+            i, prev, word = j + 1, "x", ""
+            continue
+        if c == "[":   # after a name, a closing bracket or a string this opens a property; otherwise a list
+            opened_after = "value" if (prev.isalnum() or prev in "_$)]x") and word not in ("return", "typeof", "case", "in", "of") else "list"
+        word = word + c if (c.isalnum() or c in "_$") else ""
+        prev = c
+        i += 1
+    return out
+
+
+def check_scripts(core, ui):
+    """Returns (reasons the scripts could send, store, run built-up code or rewire the page,
+                reasons they could put words on the page that the ledger does not hold)."""
+    net, words = [], []
+    if ui.count(PRINT_BLOCK) != 1:
+        words.append("the print block is missing or altered")
+    rest = ui.replace(PRINT_BLOCK, "\n", 1)
+    if rest.count(DATA_READ) != 1:
+        words.append("the line that reads the page's data block is missing or altered")
+    rest = rest.replace(DATA_READ, "\n", 1)
+    code = core + "\n" + rest
+    low = code.lower()
+    net += [pat for pat in SCRIPT_BANNED if re.search(pat, low)]
+    net += [f"core: {pat}" for pat in CORE_BANNED if re.search(pat, core.lower())]
+    words += [f"text written outside the print block ({pat})" for pat in SCRIPT_SINKS if re.search(pat, low)]
+    problems = []
+    for lit in js_strings(code, problems):
+        runs = re.findall(r"[A-Za-z]+", lit)
+        if re.search(r"\s", lit.strip()) and len(runs) >= 2 and lit not in JS_LITERALS_ALLOWED:
+            words.append(f"words in the code, not in the table: “{lit[:40]}”")
+        if re.search(r"\\(?:[xu0-9])", lit):
+            words.append(f"a character spelled as a code: “{lit[:20]}”")
+    words += problems
+    net += problems
+    return net, words
+
+
+# ---------------------------------------------------------------- results
+
 class Result:
     def __init__(self):
         self.criteria = {}
         self.notes = []
         self.deferred = []  # (criterion that must pass, leaf id)
+        self.unchecked_quotes = False
 
     def check(self, criterion, name, ok, detail=""):
         self.criteria.setdefault(criterion, []).append({"name": name, "ok": bool(ok), "detail": detail})
@@ -207,8 +681,10 @@ class Result:
 
 
 def run_kernels(res):
-    a = subprocess.run([sys.executable, os.path.join(ROOT, "kernel/kernel_a.py")], capture_output=True, text=True)
-    b = subprocess.run(["node", os.path.join(ROOT, "kernel/kernel_b.mjs")], capture_output=True, text=True)
+    with ThreadPoolExecutor(max_workers=2) as pool:   # two separate programs; run side by side only to save time
+        fa = pool.submit(subprocess.run, [sys.executable, os.path.join(ROOT, "kernel/kernel_a.py")], capture_output=True, text=True)
+        fb = pool.submit(subprocess.run, ["node", os.path.join(ROOT, "kernel/kernel_b.mjs")], capture_output=True, text=True)
+        a, b = fa.result(), fb.result()
     res.check("A2", "checker A (Python) runs", a.returncode == 0, a.stderr.strip()[-300:])
     res.check("A2", "checker B (Node, written independently) runs", b.returncode == 0, b.stderr.strip()[-300:])
     if a.returncode or b.returncode:
@@ -228,10 +704,43 @@ def evaluate(expr, K, L, quoted):
             raise ValueError(f"{literal} is not in the quoted source text")
         return float(str(literal).replace(",", ""))
     return eval(expr, {"__builtins__": {}}, {"K": K, "L": L, "q": q, "abs": abs, "round": round, "len": len, "all": all,
-                                              "any": any, "sorted": sorted, "math": math, "str": str, "int": int})
+                                              "any": any, "sorted": sorted, "math": math, "str": str, "int": int,
+                                              "float": float, "sum": sum, "range": range})
 
 
-def check_ledger(res, K, ledger, sources, page):
+def rests_on_results(expr):
+    """True if an expression draws on the checkers' results, the ledger's statuses or a quoted number.
+    A bare literal, or arithmetic on literals, decides nothing."""
+    return bool(re.search(r"\bK\[|\bL\[|\bq\(", expr))
+
+
+def page_strings(html):
+    m = re.search(r"<script id=\"data\"[^>]*>(.*?)</script>", html, flags=re.S)
+    try:
+        table = json.loads(m.group(1)).get("strings", {})
+    except (AttributeError, ValueError):
+        return None
+    ok = isinstance(table, dict) and all(isinstance(v, dict) and all(isinstance(s, str) for s in v.values()) for v in table.values())
+    return table if ok else None
+
+
+def own_hashes():
+    """SHA-256 of every file in this repository: a 'source' with one of these is the project citing itself."""
+    out = set()
+    for folder, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__")]
+        for f in files:
+            p = os.path.join(folder, f)
+            try:
+                if os.path.getsize(p) < 50_000_000:
+                    with open(p, "rb") as fh:
+                        out.add(hashlib.sha256(fh.read()).hexdigest())
+            except OSError:
+                pass
+    return out
+
+
+def check_ledger(res, K, ledger, sources, page, html, allow_unchecked):
     leaves = {l["id"]: l for l in ledger["leaves"]}
     statuses = {l["id"]: l["status"] for l in ledger["leaves"]}
     src = {s["id"]: s for s in sources}
@@ -249,14 +758,20 @@ def check_ledger(res, K, ledger, sources, page):
         return cache_text[sid]
 
     # sources: every one is an outside source with URL, date and hash
+    own = own_hashes()
+    cited = {q["src"] for l in ledger["leaves"] for q in l.get("sources", [])} | {s for ex in ledger["exhibits"] for s in ex["sources"]}
     for s in sources:
-        ok = bool(s.get("url")) and bool(s.get("retrieved")) and re.fullmatch(r"[0-9a-f]{64}", s.get("sha256", "")) is not None
-        res.check("A1", f"source {s['id']}: URL, retrieval date and SHA-256 recorded", ok)
+        ok = str(s.get("url", "")).startswith("https://") and bool(s.get("retrieved")) and re.fullmatch(r"[0-9a-f]{64}", s.get("sha256", "")) is not None
+        res.check("A1", f"source {s['id']}: https address, retrieval date and SHA-256 recorded", ok)
+        mine = "avocado-troll" in str(s.get("url", "")).lower() or s.get("sha256") in own
+        res.check("A1", f"source {s['id']}: an outside source, not one of this project's own files", not mine)
         p = os.path.join(SOURCE_CACHE, s.get("file", "-"))
-        if ok and cache_ok and os.path.exists(p):
+        if ok and cache_ok and os.path.isfile(p):
             with open(p, "rb") as fh:
                 digest = hashlib.sha256(fh.read()).hexdigest()
             res.check("A1", f"source {s['id']}: cached copy matches the recorded SHA-256", digest == s["sha256"])
+        elif cache_ok and s["id"] in cited:
+            res.check("A3", f"source {s['id']}: its fetched copy is in the source cache", False, f"{s.get('file', 'no file named')} is missing, so its quotations cannot be checked")
 
     for leaf in ledger["leaves"]:
         lid, status, kind = leaf["id"], leaf["status"], leaf["kind"]
@@ -269,9 +784,11 @@ def check_ledger(res, K, ledger, sources, page):
         joined = norm(" ".join(q["quote"] for q in quotes)).replace(",", "")
         computed = False
         if kind == "illustration":
-            # an example, an instruction, a heading, or the page speaking about itself: pinned, not sourced
-            if status != "checked":
-                problems.append("an illustration can only be marked checked (its text is pinned)")
+            # an example, an instruction, a heading, or the page speaking about itself: pinned, not sourced, not checked
+            if status != "pinned":
+                problems.append("an illustration can only be marked pinned (its wording is recorded; nothing is checked)")
+            if leaf.get("check") or leaf.get("asserts"):
+                problems.append("an illustration cannot carry a check")
         else:
             if status not in ("checked", "cited"):
                 problems.append(f"status {status}")
@@ -280,6 +797,8 @@ def check_ledger(res, K, ledger, sources, page):
                 if expr == "quote":
                     if plain not in joined:
                         problems.append(f"value {shown} is not in the quoted source text")
+                elif not rests_on_results(expr):
+                    problems.append(f"value {shown} is a bare figure: it must come from the checkers' results (K), a quoted number (q) or the ledger (L)")
                 elif K is None:
                     problems.append("checkers did not run")
                 else:
@@ -291,6 +810,9 @@ def check_ledger(res, K, ledger, sources, page):
                     except Exception as e:  # noqa: BLE001
                         problems.append(f"value {shown}: {e}")
             for expr in leaf.get("asserts", []):
+                if not rests_on_results(expr):
+                    problems.append(f"assertion decides nothing about the checkers' results: {expr}")
+                    continue
                 computed = True
                 try:
                     if K is None or evaluate(expr, K, statuses, joined) is not True:
@@ -298,11 +820,11 @@ def check_ledger(res, K, ledger, sources, page):
                 except Exception as e:  # noqa: BLE001
                     problems.append(f"assertion {expr}: {e}")
             if leaf.get("check"):
-                if leaf["check"] in CHECKS_BY_CRITERION:
+                if CHECK_TABLE.get(lid) == leaf["check"]:
                     computed = True
                     res.deferred.append((leaf["check"], lid))
                 else:
-                    problems.append(f"check {leaf['check']} is not a criterion this program decides")
+                    problems.append(f"check {leaf['check']} is not the criterion that tests this leaf (see CHECK_TABLE in verify)")
             if status == "checked" and not computed:
                 problems.append("marked checked but nothing is computed")
             if status == "cited" and not quotes:
@@ -322,35 +844,69 @@ def check_ledger(res, K, ledger, sources, page):
 
     res.notes.append(f"quotations confirmed against fetched copies: {counts['checked']}; not re-checked because no fetched copy is on this machine: {counts['skipped']}"
                      + ("" if cache_ok else " (tools/fetch_sources.py fetches them)"))
+    res.unchecked_quotes = counts["skipped"] > 0
+    if counts["skipped"]:
+        res.check("A3", "every quotation was re-checked against the fetched copy of its source", allow_unchecked,
+                  f"{counts['skipped']} quotations NOT re-checked on this machine" + ("; allowed by --allow-unchecked-quotes" if allow_unchecked else "; fetch the sources, or pass --allow-unchecked-quotes to say so in the verdict"))
+    else:
+        res.check("A3", "every quotation was re-checked against the fetched copy of its source", True)
 
     # ---- the page says exactly what the ledger records ----
     used = set()
-    for claims, _, _ in page.tagged:
+    for claims, _, _, _ in page.tagged:
         used.update(claims)
+    for t, a in page.tags:
+        used.update(a.get("data-claim", "").split())
     unknown = sorted(c for c in used if c not in leaves)
     res.check("A3", "every tag on the page names a ledger leaf", not unknown, ", ".join(unknown))
-    bad = sorted(c for c in used if c in leaves and (leaves[c]["kind"] == "human" or leaves[c]["status"] not in ("checked", "cited")))
-    res.check("A3", "every tagged statement is checked or cited", not bad, ", ".join(bad))
-    untagged = [p["text"].strip()[:50] for p in page.pieces if p["text"].strip() and not p["claims"]]
-    res.check("A3", "no text on the page is outside a tagged element", not untagged, " | ".join(untagged[:5]))
+    bad = sorted(c for c in used if c in leaves and (leaves[c]["kind"] == "human" or leaves[c]["status"] not in ("checked", "cited", "pinned")))
+    res.check("A3", "every tagged statement is checked, cited or (for headings, instructions and examples) pinned", not bad, ", ".join(bad))
+    res.check("A3", "no text anywhere in the document is outside a tagged element", not page.untagged, " | ".join(page.untagged[:5]))
+    res.check("A3", "no element gives an attribute twice", not page.doubled, ", ".join(page.doubled))
     unpinned = []
-    for claims, text, _ in page.tagged:
+    for claims, text, _, _ in page.tagged:
         for c in claims:
-            if c in leaves and norm(text) not in [norm(s) for s in leaves[c].get("says", [])]:
+            if text and c in leaves and norm(text) not in [norm(s) for s in leaves[c].get("says", [])]:
                 unpinned.append(f"{c}: “{text[:45]}”")
     res.check("A3", "every tagged element's text is recorded word for word in its leaf", not unpinned, " | ".join(unpinned[:4]))
+    loose_attrs = []
+    for a in page.attr_texts:
+        if not a["claims"]:
+            loose_attrs.append(f"{a['tag']}[{a['attr']}] under no tag: “{a['text'][:40]}”")
+        for c in a["claims"]:
+            if c in leaves and norm(a["text"]) not in [norm(s) for s in leaves[c].get("says", [])]:
+                loose_attrs.append(f"{c}: {a['tag']}[{a['attr']}] “{a['text'][:40]}”")
+    res.check("A3", "every title, description, label, tooltip and prefilled value is recorded word for word in its leaf", not loose_attrs, " | ".join(loose_attrs[:4]))
     on_page = {}
-    for claims, text, _ in page.tagged:
+    for claims, text, _, _ in page.tagged:
         for c in claims:
             on_page.setdefault(c, set()).add(norm(text))
+    for a in page.attr_texts:
+        for c in a["claims"]:
+            on_page.setdefault(c, set()).add(norm(a["text"]))
     stale = [f"{l['id']}: “{s[:40]}”" for l in ledger["leaves"] for s in l.get("says", []) if norm(s) not in on_page.get(l["id"], set())]
     res.check("A3", "every sentence recorded in the ledger is on the page", not stale, " | ".join(stale[:4]))
     silent = sorted(l["id"] for l in ledger["leaves"] if l["kind"] != "human" and l["id"] not in used)
     res.check("A3", "every leaf that is not about people is used on the page", not silent, ", ".join(silent))
 
+    # the table of lines the scripts can print is the table the ledger records
+    table = page_strings(html)
+    recorded = {l["id"]: l["prints"] for l in ledger["leaves"] if l.get("prints")}
+    differing = []
+    if table is None:
+        differing.append("the page has no readable table of printed lines")
+    else:
+        for lid in sorted(set(table) | set(recorded)):
+            a, b = table.get(lid, {}), recorded.get(lid, {})
+            differing += [f"{lid}/{k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        differing += [f"{lid} is not tagged on the page" for lid in table if lid not in used]
+    res.check("A3", "every line the page's scripts can print is recorded word for word in its leaf", not differing, ", ".join(differing[:6]))
+    holes = [f"{lid}/{k}" for lid, lines in (table or {}).items() for k, s in lines.items() if re.sub(r"\{[a-z]+\}", "", s).count("{") or "}" in re.sub(r"\{[a-z]+\}", "", s)]
+    res.check("A3", "gaps in printed lines are named in lower-case letters only", not holes, ", ".join(holes))
+
     loose = []
     for p in page.pieces:
-        if p["recipe"]:
+        if p.get("brk") or p["recipe"]:
             continue
         allowed = set()
         for c in p["claims"]:
@@ -359,6 +915,12 @@ def check_ledger(res, K, ledger, sources, page):
             number = m.group(0).rstrip(",.").replace(",", "")
             if number not in allowed:
                 loose.append(f"{m.group(0)} in “{p['text'].strip()[:40]}”")
+    for lid, lines in (table or {}).items():
+        allowed = {v.replace(",", "") for v in leaves.get(lid, {}).get("values", {})}
+        for k, s in lines.items():
+            for m in NUMERAL.finditer(s):
+                if m.group(0).rstrip(",.").replace(",", "") not in allowed:
+                    loose.append(f"{m.group(0)} in printed line {lid}/{k}")
     res.check("A3", "every number on the page, of any size, is listed by the leaf that covers it", not loose, "; ".join(loose[:6]))
 
     # the recipe shown is the recipe in the data file
@@ -370,37 +932,82 @@ def check_ledger(res, K, ledger, sources, page):
     res.check("A3", "the recipe printed on the page is the recipe in data/jacobian.json", not wrong and len(page.recipes) == 3, f"lines {wrong}")
 
     # A1: exhibits
-    full_text = norm(" ".join(p["text"] for p in page.pieces))
+    full_text = norm(" ".join(p["text"] for p in page.pieces if not p.get("brk") and not p["head"] and not p.get("attr")))
     for ex in ledger["exhibits"]:
         ok = ex.get("first_obtained") == 2026 and all(s in src for s in ex["sources"])
         res.check("A1", f"exhibit {ex['id']}: first obtained in 2026, sources recorded", ok)
         missing = [n for n in ex["credited"] if n not in full_text]
         res.check("A1", f"exhibit {ex['id']}: everyone credited is named on the page", not missing, ", ".join(missing))
 
+    # ---- nothing the ledger records is hidden ----
+    hiding = check_visibility(page, html)
+    res.check("A3", "what the ledger records can be seen: nothing in the markup or the styles hides, shrinks, moves or fades it", not hiding, " | ".join(hiding[:5]))
+
+    def folded(leaf_id):
+        return sorted({t for claims, _, _, inside in page.tagged if leaf_id in claims for t in inside & FOLDING})
+
+    # A stated limit, or the habit, counts only as text in the body of the page: not as a tooltip, a spoken
+    # label, a placeholder, or a description in the head, which most visitors never see.
+    in_body = {}
+    for claims, text, _, inside in page.tagged:
+        if text and "main" in inside and "head" not in inside:
+            for c in claims:
+                in_body.setdefault(c, set()).add(norm(text))
+
+    def stated(leaf_id):
+        said = [norm(s) for s in leaves.get(leaf_id, {}).get("says", [])]
+        return bool(said) and all(s in in_body.get(leaf_id, set()) for s in said)
+
     # A6
     for d in DISCLOSURES:
-        ok = d in leaves and leaves[d]["kind"] == "limit" and d in used and all(len(s) > 40 for s in leaves[d].get("says", [""]))
-        res.check("A6", f"disclosure {d} is on the page, word for word as the ledger records it", ok)
+        ok = d in leaves and leaves[d]["kind"] == "limit" and d in used and all(len(s) > 40 for s in leaves[d].get("says", [""])) and stated(d)
+        res.check("A6", f"disclosure {d} is in the text of the page, word for word as the ledger records it", ok)
+    aside = sorted(l["id"] for l in ledger["leaves"] if l["kind"] == "limit" and not stated(l["id"]))
+    res.check("A6", "every stated limit is text in the body of the page, not a tooltip, a label or a description", not aside, ", ".join(aside))
+    tucked = [f"{l['id']} inside <{', '.join(folded(l['id']))}>" for l in ledger["leaves"] if l["kind"] == "limit" and folded(l["id"])]
+    res.check("A6", "no stated limit is folded away inside a closed or collapsing element", not tucked, "; ".join(tucked))
+    res.check("A6", "no stated limit is hidden by an attribute or a style", not hiding, " | ".join(hiding[:3]))
 
     # A8
     def where(leaf_id):
-        return [sec for claims, _, sec in page.tagged if leaf_id in claims]
-    start = [t for claims, t, _ in page.tagged if "habit.start" in claims]
-    end = [t for claims, t, _ in page.tagged if "habit.end" in claims]
+        return [sec for claims, _, sec, _ in page.tagged if leaf_id in claims]
+    start = [t for claims, t, _, _ in page.tagged if "habit.start" in claims]
+    end = [t for claims, t, _, _ in page.tagged if "habit.end" in claims]
     order = page.sections
     after_exhibits = all(s in order for s in EXHIBIT_SECTIONS) and all(
         sec in order and order.index(sec) > max(order.index(s) for s in EXHIBIT_SECTIONS) for sec in where("habit.end"))
     res.check("A8", "the habit is stated near the start", len(start) == 1 and HABIT in start[0].lower() and where("habit.start") == ["header"])
     res.check("A8", "the habit is stated again after the last exhibit", len(end) == 1 and HABIT in end[0].lower() and after_exhibits)
+    shown = not hiding and not folded("habit.start") and not folded("habit.end") and stated("habit.start") and stated("habit.end")
+    res.check("A8", "both statements of the habit can be seen: not hidden, not folded away", shown, " | ".join(hiding[:3] + folded("habit.start") + folded("habit.end")))
     examples = [l for l in ledger["leaves"] if l["id"].startswith("ex.") and l["kind"] == "illustration" and l["id"] in used]
     named = [l["id"] for l in examples if all(re.search(r"\bThen\b", s) and re.search(r"\bAsk\b", s) for s in l.get("says", [""]))]
     res.check("A8", "three everyday examples each say what to ask for and what the check is", len(named) >= 3, ", ".join(named))
     return leaves
 
 
+def check_visibility(page, html):
+    """Reasons a visitor might not see what the markup holds. Reads the source; it does not render it."""
+    out = []
+    for t, a in page.tags:
+        out += [f"<{t} {k}>: an attribute that hides or restyles" for k in a if k in ATTRS_HIDING]
+        if t == "input" and a.get("type") == "hidden":
+            out.append("<input type=hidden>")
+    out += [f"text inside an element that does not show it: “{t}”" for t in page.unseen]
+    styles = re.findall(r"<style[^>]*>(.*?)</style>", html, flags=re.S | re.I)
+    in_head = [t for t, _ in page.head].count("style")
+    if len(styles) != 1 or in_head != 1 or [t for t, _ in page.tags].count("style") != 1:
+        out.append("the page must have exactly one style block, in the head")
+    for css in styles:
+        out += check_styles(css, page)
+    return out
+
+
 def check_people(res, ledger):
-    """The five statements about people. They may be 'sorry', or 'measured' with a published data file."""
+    """The five statements about people. Each is 'sorry', or 'measured' from a published file of answers
+    that this program scores itself, by the rules of tools/study_analyze.py, against the fixed threshold."""
     leaves = {l["id"]: l for l in ledger["leaves"]}
+    analyse = None
     for cid in HUMAN:
         leaf = leaves.get(cid)
         if leaf is None or leaf.get("kind") != "human":
@@ -409,52 +1016,149 @@ def check_people(res, ledger):
         if leaf["status"] == "sorry":
             res.check("C", f"{cid} is an open sorry with a stated way to settle it", bool(leaf.get("discharge")))
         elif leaf["status"] == "measured":
-            path = os.path.join(ROOT, leaf.get("data", "missing"))
-            ok = os.path.isfile(path) and hashlib.sha256(open(path, "rb").read()).hexdigest() == leaf.get("data_sha256")
-            res.check("C", f"{cid} is measured, with its answers file present and matching its hash", ok)
+            name = f"{cid} is measured: its answers file is present, matches its hash, holds an adequate sample and meets the threshold"
+            path = os.path.normpath(os.path.join(ROOT, str(leaf.get("data", "missing"))))
+            if not (path.startswith(ROOT + os.sep) and os.path.isfile(path)):
+                res.check("C", name, False, "no answers file")
+                continue
+            with open(path, "rb") as fh:
+                raw = fh.read()
+            if hashlib.sha256(raw).hexdigest() != leaf.get("data_sha256"):
+                res.check("C", name, False, "the answers file does not match its recorded hash")
+                continue
+            try:
+                rows = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
+                if not rows or not all(isinstance(r, dict) for r in rows):
+                    raise ValueError("not a file of answers, one person per line")
+                if analyse is None:
+                    sys.dont_write_bytecode = True
+                    loader = importlib.machinery.SourceFileLoader("study_analyze", os.path.join(ROOT, "tools/study_analyze.py"))
+                    spec = importlib.util.spec_from_loader("study_analyze", loader)
+                    module = importlib.util.module_from_spec(spec)
+                    loader.exec_module(module)
+                    analyse = module.analyse
+                score = analyse(rows)[cid]
+            except Exception as e:  # noqa: BLE001
+                res.check("C", name, False, f"the answers file could not be scored: {e}")
+                continue
+            ok = score.get("adequate") is True and score.get("met") is True
+            res.check("C", name, ok, "" if ok else ("the sample is too small" if not score.get("adequate") else "the threshold was not met") + ": the leaf must stay sorry")
         else:
             res.check("C", f"{cid} is marked '{leaf['status']}': a statement about people can only be sorry or measured", False)
     extra = [l["id"] for l in ledger["leaves"] if l.get("kind") == "human" and l["id"] not in HUMAN]
     res.check("C", "no other leaf is filed as a statement about people", not extra, ", ".join(extra))
 
 
-def check_page_static(res, html, page):
+def check_page_static(res, html, page, ledger):
     # A4
     files = sorted(f for f in os.listdir(os.path.join(ROOT, "site")) if not f.startswith("."))
     res.check("A4", "the artifact is one file", files == ["index.html"], ", ".join(files))
     csp_first = len(page.head) >= 2 and "charset" in page.head[0][1] and page.head[1][1].get("http-equiv") == "Content-Security-Policy"
-    res.check("A4", "the page itself forbids all network use (Content-Security-Policy, first in the head, exact text)",
+    res.check("A4", "the page carries the exact Content-Security-Policy, first in the head. It stops the page loading or fetching "
+                    "anything. It does not stop a link being followed or WebRTC: the scans below cover those",
               CSP in html and csp_first and html.lower().count("content-security-policy") == 1)
+    # the head: an allow-list
+    head_bad, seen = [], []
+    for t, a in page.head:
+        if t == "meta" and "charset" in a and set(a) == {"charset"}:
+            kind = "charset"
+        elif t == "meta" and a.get("http-equiv") == "Content-Security-Policy" and set(a) == {"http-equiv", "content"}:
+            kind = "csp"
+        elif t == "meta" and a.get("name") in HEAD_META_NAMES and "http-equiv" not in a and set(a) <= {"name", "content", "data-claim"}:
+            kind = "meta " + a["name"]
+        elif t in ("title", "style") and set(a) <= {"data-claim"}:
+            kind = t
+        else:
+            kind = None
+        if kind is None or kind in seen:
+            head_bad.append(f"<{t} {' '.join(a)}>".replace(" >", ">"))
+        seen.append(kind)
+    all_tags = [t for t, _ in page.tags]
+    for t in ("html", "head", "body", "title", "main"):
+        if all_tags.count(t) != 1:
+            head_bad.append(f"{all_tags.count(t)} <{t}> elements")
+    metas = [a for t, a in page.tags if t == "meta"]
+    if len(metas) != len([1 for t, _ in page.head if t == "meta"]):
+        head_bad.append("a meta element outside the head")
+    head_bad += [f"meta http-equiv={a['http-equiv']}" for a in metas if "http-equiv" in a and a["http-equiv"] != "Content-Security-Policy"]
+    res.check("A4", "the head holds only the charset, the policy, the viewport, the title, a described meta and the styles; no other http-equiv anywhere",
+              not head_bad, "; ".join(head_bad[:4]))
     banned_tags = sorted({t for t, _ in page.tags if t in TAGS_BANNED})
-    res.check("A4", "no element that can load a resource is present", not banned_tags, ", ".join(banned_tags))
+    res.check("A4", "no element that can load a resource, or that hides its content, is present", not banned_tags, ", ".join(banned_tags))
+    odd = sorted({f"<{t}>" for t, _ in page.tags if t not in TAGS_ALLOWED and t not in TAGS_BANNED})
+    odd += sorted({f"{t}[{a}]" for t, attrs in page.tags for a in attrs if a not in ATTRS_ALLOWED and not (a in ATTRS_CANVAS_ONLY and t == "canvas")
+                   and a not in ATTRS_BANNED and a not in ATTRS_HIDING and a not in ATTRS_FAKE_CONTROL and not a.startswith("on")})
+    odd += sorted({f"input[type={a.get('type')}]" for t, a in page.tags if t == "input" and a.get("type", "text") not in INPUT_TYPES})
+    odd += sorted({f"button[type={a.get('type')}]" for t, a in page.tags if t == "button" and a.get("type") != "button"})
+    res.check("A4", "the markup uses only the elements and attributes on this program's list", not odd, ", ".join(odd))
     banned_attrs = sorted({f"{t}[{a}]" for t, attrs in page.tags for a in attrs
-                           if a in ATTRS_BANNED or (a == "href" and t != "a")})
+                           if a in ATTRS_BANNED or (a == "href" and t != "a") or (a == "http-equiv" and t != "meta")})
     res.check("A4", "no attribute that loads or submits is present", not banned_attrs, ", ".join(banned_attrs))
     scripts = [(a.get("id"), a.get("type")) for t, a in page.tags if t == "script"]
-    res.check("A4", "the only scripts are the three inline blocks", scripts == [("data", "application/json"), ("core", None), ("ui", None)], str(scripts))
-    code = " ".join(re.findall(r"<script id=\"(?:core|ui)\">(.*?)</script>", html, flags=re.S)).lower()
-    hits = [pat for pat in SCRIPT_BANNED if re.search(pat, code)]
-    res.check("A4", "the page's code names no network, storage or dynamic-code feature", not hits, ", ".join(hits))
-    css = (" ".join(re.findall(r"<style>(.*?)</style>", html, flags=re.S)) + " ".join(a.get("style") or "" for _, a in page.tags)).lower()
-    css_hits = [w for w in ("url(", "image-set(", "@import", "@font-face", "src:", "http") if w in css]
+    plain = all(set(a) <= {"id", "type"} for t, a in page.tags if t == "script")
+    res.check("A4", "the only scripts are the three inline blocks", scripts == [("data", "application/json"), ("core", None), ("ui", None)] and plain, str(scripts))
+    blocks = {i: (re.findall(r"<script id=\"%s\">(.*?)</script>" % i, html, flags=re.S) + [""])[0] for i in ("core", "ui")}
+    net, words = check_scripts(blocks["core"], blocks["ui"])
+    res.check("A4", "the page's code names no network, navigation, WebRTC, storage or dynamic-code feature, and no way to rewire or rewrite the page", not net, ", ".join(net[:8]))
+    res.check("A3", "the page's code puts words on the page only through the table of printed lines", not words, " | ".join(words[:5]))
+    css = (" ".join(re.findall(r"<style[^>]*>(.*?)</style>", html, flags=re.S | re.I)) + " ".join(a.get("style") or "" for _, a in page.tags)).lower()
+    css_hits = [w for w in ("url(", "image-set(", "@import", "@font-face", "src:", "http", "\\", "expression(", "@namespace") if w in css]
     res.check("A4", "the styles load nothing", not css_hits, ", ".join(css_hits))
     links = [a for t, a in page.tags if t == "a"]
-    res.check("A4", "links are plain links to sources", all((a.get("href") or "").startswith("https://") and set(a) == {"href"} for a in links))
+    pinned = ledger.get("links", {})
+    hrefs = [a.get("href") or "" for a in links]
+    off_list = sorted(h for h in hrefs if h not in pinned)
+    plain_links = all(h.startswith("https://") and set(a) == {"href"} for h, a in zip(hrefs, links)) and all(str(h).startswith("https://") for h in pinned)
+    unused = sorted(h for h in pinned if h not in hrefs)
+    res.check("A4", "links are plain https links, each on the list of link targets the ledger records", plain_links and not off_list and not unused,
+              ", ".join(["not on the list: " + h for h in off_list] + ["listed but not on the page: " + h for h in unused]))
+    # canvases that respond to the pointer must also have a keyboard control
+    lone = []
+    ranges = {a.get("aria-controls") for t, a in page.tags if t == "input" and a.get("type") == "range"}
+    for t, a in page.tags:
+        if "data-piece" in a and (t != "canvas" or not a.get("id") or a.get("id") not in ranges):
+            lone.append(a.get("id") or t)
+    res.check("A7", "every canvas that responds to the pointer has a slider that does the same job", not lone, ", ".join(lone))
+    ids = [a["id"] for _, a in page.tags if a.get("id")]
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    res.check("A7", "no id is used twice", not twice, ", ".join(twice))
 
     # A7
-    prose = " ".join(p["text"] for p in page.pieces if not p["nofk"] and not p["caption"])
-    prose = re.sub(r"\s+", " ", prose)
+    table = page_strings(html) or {}
+    sections_of = {}
+    for claims, _, sec, _ in page.tagged:
+        for c in claims:
+            sections_of.setdefault(c, set()).add(sec)
+    blocks, current = [], []
+    for p in page.pieces:
+        if p.get("brk"):
+            blocks.append(" ".join(current))
+            current = []
+        elif not p["nofk"] and not p["head"]:
+            current.append(p["text"])
+    blocks.append(" ".join(current))
+    printed = [re.sub(r"\{[a-z]+\}", "7", s) for lines in table.values() for s in lines.values()]
+    prose = " ".join(s for s in (as_sentence(b) for b in blocks + printed) if s)
     grade, words, sentences = fk_grade(prose)
-    res.check("A7", "reading grade of the prose is 9 or lower", grade <= 9, f"Flesch-Kincaid grade {grade:.1f} over {words} words in {sentences} sentences")
+    res.check("A7", "reading grade of everything a visitor can read (prose, captions and printed lines) is 9 or lower", grade <= 9,
+              f"Flesch-Kincaid grade {grade:.1f} over {words} words in {sentences} sentences")
+    odd = [i or "an element with no id" for i, _ in page.nofk if i not in NOFK_IDS]
+    odd += [f"{i} holds sentences" for i, text in page.nofk if re.search(r"(?:\b[A-Za-z]{2,}[,;:]?\s+){4}[A-Za-z]{2,}", text)]
+    res.check("A7", "only the listed notation is left out of the reading-grade check, and it holds no sentences", not odd, ", ".join(odd))
     by_section = {}
     for p in page.pieces:
-        if not p["nofk"]:
+        if not p.get("brk") and not p["nofk"] and not p["head"]:
             by_section.setdefault(p["section"], []).append(p["text"])
+    for lid, lines in table.items():
+        for sec in sections_of.get(lid, {""}):
+            by_section.setdefault(sec, []).extend(lines.values())
     defined, thin = {}, []
     for term, sec, text in page.defines:
         term_words = re.findall(r"[a-z]+", term.lower())
         extra_words = [w for w in re.findall(r"[A-Za-z]+", text) if w.lower().rstrip("s") not in [t.rstrip("s") for t in term_words]]
-        if len(extra_words) >= 5:
+        # an explanation needs some words of substance: this cannot judge whether it is right, only that it is not filler
+        solid = {w.lower() for w in extra_words if len(w) >= 4}
+        if len(extra_words) >= 5 and len(solid) >= 3:
             defined.setdefault(sec, set()).add(term)
         else:
             thin.append(f"{term} has no explanation")
@@ -465,7 +1169,8 @@ def check_page_static(res, html, page):
             if re.search(pat, text) and term not in defined.get(sec, set()):
                 undefined.append(f"{term} in {sec or 'page'}")
     res.check("A7", "every jargon term is explained, in words, in the exhibit that uses it", not undefined and not thin, "; ".join(undefined + thin))
-    res.check("A7", "the page declares a phone-width viewport", any(t == "meta" and a.get("name") == "viewport" and "width=device-width" in a.get("content", "") for t, a in page.tags))
+    views = [a.get("content") for t, a in page.tags if t == "meta" and a.get("name") == "viewport"]
+    res.check("A7", "the page declares a phone-width viewport at its natural size, and nothing else", views == [VIEWPORT], str(views))
     ids_with_label = {a.get("for") for t, a in page.tags if t == "label"}
     in_label = re.findall(r"<label[^>]*>(?:(?!</label>).)*?<(?:input|select|textarea)[^>]*\bid=\"([^\"]+)\"", html, flags=re.S)
     unlabeled = [a.get("id", "?") for t, a in page.tags if t in ("input", "select", "textarea")
@@ -476,61 +1181,88 @@ def check_page_static(res, html, page):
     res.check("A7", "no element pretends to be a control", not fake, ", ".join(fake))
 
 
-def run_node_test(res, criterion, script, K, what):
+def run_node_tests(res, criterion, K, scripts):
+    """Runs the page's code outside a browser. scripts: [(file, what it shows)]. Side by side, to save time."""
     if K is None:
-        res.check(criterion, what, False, "checkers did not run")
+        for _, what in scripts:
+            res.check(criterion, what, False, "checkers did not run")
         return
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
         json.dump(K, fh)
         kpath = fh.name
     try:
-        out = subprocess.run(["node", os.path.join(ROOT, script), kpath], capture_output=True, text=True)
+        with ThreadPoolExecutor(max_workers=len(scripts)) as pool:
+            outs = list(pool.map(lambda s: subprocess.run(["node", os.path.join(ROOT, s[0]), kpath], capture_output=True, text=True), scripts))
     finally:
         os.unlink(kpath)
-    try:
-        report = json.loads(out.stdout)
-    except json.JSONDecodeError:
-        res.check(criterion, what, False, (out.stderr or out.stdout)[-400:])
-        return
-    res.check(criterion, what, len(report["tests"]) > 0)
-    for t in report["tests"]:
-        res.check(t.get("criterion", criterion), t["name"], t["ok"], t["detail"])
+    for (script, what), out in zip(scripts, outs):
+        try:
+            report = json.loads(out.stdout)
+            tests = report["tests"]
+        except (ValueError, KeyError, TypeError):
+            res.check(criterion, what, False, (out.stderr or out.stdout)[-400:])
+            continue
+        res.check(criterion, what, len(tests) > 0 and out.returncode == (0 if all(t.get("ok") is True for t in tests) else 1))
+        for t in tests:
+            res.check(t.get("criterion", criterion), t["name"], t.get("ok") is True, t.get("detail", ""))
 
 
 def check_reviews(res):
+    """B1 is read from the reviewer's own reports in proof/reviews/, kept verbatim. The builder's file of
+    dispositions (proof/findings.json) is used for one thing only: that every finding has an answer."""
     council = read("docs/03-council.md")
     rows = [r for r in council.splitlines() if re.match(r"\|\s*\d+\s*\|", r)]
     res.check("B2", "every Council objection is logged with a disposition", len(rows) > 0 and all(len(r.split("|")) >= 6 and r.split("|")[4].strip() for r in rows), f"{len(rows)} objections")
-    path = os.path.join(ROOT, "proof/findings.json")
-    if not os.path.exists(path):
-        res.check("B1", "the Dragon has reviewed the work", False, "no review recorded yet")
+    folder = os.path.join(ROOT, "proof/reviews")
+    reports = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        m = re.fullmatch(r"dragon-round-(\d+)\.json", name)
+        if m:
+            try:
+                reports.append((int(m.group(1)), json.loads(read("proof/reviews/" + name))))
+            except ValueError:
+                reports.append((int(m.group(1)), {}))
+    reports.sort(key=lambda r: r[0])
+    res.check("B1", "the Dragon has reviewed the work", len(reports) > 0, f"{len(reports)} round(s)")
+    if not reports:
         return
-    data = json.loads(read("proof/findings.json"))
-    rounds = data.get("rounds", [])
-    res.check("B1", "the Dragon has reviewed the work", len(rounds) > 0, f"{len(rounds)} round(s)")
-    undisposed = [f"{r['round']}:{f['id']}" for r in rounds for f in r["findings"] if not f.get("disposition")]
-    res.check("B1", "every finding is logged with what was done about it", not undisposed, ", ".join(undisposed))
-    open_critical = [f"{r['round']}:{f['id']}" for r in rounds for f in r["findings"] if f["severity"] == "critical" and f["open"]]
-    res.check("B1", "no critical finding is open", not open_critical, ", ".join(open_critical))
-    last = rounds[-1] if rounds else {}
-    current = hashlib.sha256(read("site/index.html").encode("utf-8")).hexdigest()
+    answered = {}
+    try:
+        for r in json.loads(read("proof/findings.json")).get("rounds", []):
+            for f in r.get("findings", []):
+                answered[(r.get("round"), f.get("id"))] = bool(str(f.get("disposition") or "").strip())
+    except (OSError, ValueError):
+        pass
+    silent = [f"{n}:{f.get('id')}" for n, rep in reports for f in rep.get("findings", []) if not answered.get((n, f.get("id")))]
+    res.check("B1", "every finding in every report is logged with what was done about it", not silent, ", ".join(silent))
+    n, last = reports[-1]
+    said = last.get("verdict_on_B1")
+    criticals = [f.get("id") for f in last.get("findings", []) if f.get("severity") == "critical"]
+    criticals += [p.get("id") for p in last.get("prior", []) if p.get("state") != "resolved" and p.get("id") in
+                  {f.get("id") for m, rep in reports[:-1] for f in rep.get("findings", []) if f.get("severity") == "critical"}]
+    res.check("B1", "the latest report, in the reviewer's own words, finds no critical finding", said == "no critical finding" and not criticals,
+              f"round {n} says: {said}" + (f"; critical or unresolved: {', '.join(map(str, criticals))}" if criticals else ""))
+    with open(os.path.join(ROOT, "site/index.html"), "rb") as fh:
+        current = hashlib.sha256(fh.read()).hexdigest()
     covered = last.get("artifact_sha256") == current
     res.check("B1", "the latest review covers the page as it is now", covered, "" if covered else "the page changed after the last review")
 
 
 def main():
+    allow_unchecked = "--allow-unchecked-quotes" in sys.argv
     res = Result()
     K = run_kernels(res)
     html = read("site/index.html")
     page = Page()
     page.feed(html)
+    page.close()
     ledger = json.loads(read("proof/ledger.json"))
     sources = json.loads(read("proof/sources.json"))
-    check_ledger(res, K, ledger, sources, page)
+    check_ledger(res, K, ledger, sources, page, html, allow_unchecked)
     check_people(res, ledger)
-    check_page_static(res, html, page)
-    run_node_test(res, "A5", "tools/page_core_test.mjs", K, "the page's own checking code was run outside a browser")
-    run_node_test(res, "A5", "tools/page_ui_test.mjs", K, "the page's buttons and inputs were driven outside a browser")
+    check_page_static(res, html, page, ledger)
+    run_node_tests(res, "A5", K, [("tools/page_core_test.mjs", "the page's own checking code was run outside a browser"),
+                                  ("tools/page_ui_test.mjs", "the page's buttons and inputs were driven outside a browser")])
     for criterion, leaf_id in res.deferred:
         res.check("A3", f"leaf {leaf_id} rests on criterion {criterion}, which passes", res.passed(criterion))
     check_reviews(res)
@@ -543,16 +1275,24 @@ def main():
     counts = {}
     for l in ledger["leaves"]:
         counts[l["status"]] = counts.get(l["status"], 0) + 1
-    if not (a_ok and b1 and c_ok):
-        verdict = "incomplete"
-    elif sorries:
-        verdict = "constructive_proved"
+    if not (a_ok and c_ok):
+        verdict, code = "incomplete", 1
+    elif not b1:
+        verdict, code = "review_open", 2
     else:
-        verdict = "needs_study_scoring"
-    summary = {"verdict": verdict, "A": {c: res.passed(c) for c in A}, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
-               "sorries": [l["id"] for l in sorries], "leaves": counts, "notes": res.notes,
+        verdict, code = "constructive_proved", 0
+    unchecked = " Quotations not re-checked on this machine." if res.unchecked_quotes else ""
+    verdict_line = {
+        "incomplete": "incomplete. An A criterion, or the marking of the statements about people (C), has not passed.",
+        "review_open": "incomplete. Every A criterion and C pass, but the independent review (B1) has not passed: "
+                       "the constructive part is NOT yet proved.",
+        "constructive_proved": "constructive part proved. The hypothesis itself is NOT proved: "
+                               + (f"{len(sorries)} statements about people remain open (docs/05-study-protocol.md)." if sorries else
+                                  "no sorry remains, and whether the measured answers support it is for the final report (docs/02-success-criteria.md)."),
+    }[verdict] + unchecked
+    summary = {"verdict": verdict, "verdict_line": verdict_line, "exit": code, "A": {c: res.passed(c) for c in A}, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
+               "sorries": [l["id"] for l in sorries], "leaves": counts, "quotations_unchecked": res.unchecked_quotes, "notes": res.notes,
                "failures": [{"criterion": c, **i} for c, items in res.criteria.items() for i in items if not i["ok"]]}
-    code = 0 if (a_ok and c_ok) else 1
 
     if "--json" in sys.argv:
         print(json.dumps({"summary": summary, "criteria": res.criteria}, indent=1))
@@ -570,9 +1310,12 @@ def main():
         for i in items:
             if not i["ok"]:
                 print(f"          x {i['name']}" + (f": {i['detail']}" if i["detail"] else ""))
-            elif i["detail"] and c in ("A7", "B1", "B2") and "--ledger" not in sys.argv:
+            elif i["detail"] and (c in ("A7", "B1", "B2") or "NOT re-checked" in i["detail"]) and "--ledger" not in sys.argv:
                 print(f"          . {i['name']}: {i['detail']}")
-    print("\n  Ledger: " + ", ".join(f"{n} {s}" for s, n in sorted(counts.items())))
+    labels = {"checked": "checked (a program decides it)", "cited": "cited (an outside source says it)",
+              "pinned": "pinned, not checked (headings, instructions, examples)", "sorry": "sorry", "measured": "measured"}
+    print("\n  Ledger: " + "; ".join(f"{counts[s]} {labels.get(s, s)}" for s in ("checked", "cited", "pinned", "measured", "sorry") if s in counts)
+          + "".join(f"; {n} {s}" for s, n in sorted(counts.items()) if s not in labels))
     print(f"\n  sorry count: {len(sorries)}   (statements only people can settle)")
     for l in sorries:
         print(f"    sorry  {l['id']}  {l['text']}")
@@ -582,12 +1325,7 @@ def main():
             print(f"    {l['status']:8} {l['kind']:12} {l['id']:20} {l['text']}")
     for n in res.notes:
         print(f"\n  note: {n}")
-    print("\n  VERDICT: " + {
-        "incomplete": "incomplete. A criterion or the Dragon's review has not passed.",
-        "constructive_proved": "constructive part proved. The hypothesis itself is NOT proved: "
-                               f"{len(sorries)} statements about people remain open (docs/05-study-protocol.md).",
-        "needs_study_scoring": "no sorry remains. Score the study with tools/study_analyze.py to see whether the hypothesis is supported.",
-    }[verdict])
+    print("\n  VERDICT: " + verdict_line + f"  (exit {code})")
     return code
 
 
