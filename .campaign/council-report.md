@@ -5,91 +5,69 @@ council-type: standalone
 
 # Council Report
 
-Third Council, reconvened by the owner. The brief this time was creative: what should be made? The owner's words: "better but this just sounds like you're improving the audit. i accept if we can't significantly help humanity. instead leads into creating wonder based on these findings. something visually strikign that's never been seen before."
+Fourth Council: review of the second edition of the success criteria and the build plan, before the final page is built.
 
 ## Animal Perspectives
 
 ### Bear — Vision & Direction
-1. **Make one piece, and make it out of the fold.** Of the three results, one is a shape. The recipe Alpöge posted on 19 July 2026 moves every point of space to a new place. It never creases space anywhere, and yet three different places land on one. For 87 years a famous conjecture said that could not happen. Nobody could have drawn it before July because it did not exist. That is the piece.
+1. **Three pieces need one sentence that holds them, or it is a list again.** The first page failed as three exhibits and a moral. Each of these three shows the same thing in a different material: something exact hiding inside something that looks wild. Three places that are one. Four ragged layers that end dead level. A million numbers that all stay under one line. Say that once, at the top, and give the page one name.
 
-2. **The first five seconds: darkness, lines of light, three white lights.** No headline to read first. A black screen filled with fine glowing lines that bend like a cathedral window, already moving, and three bright points in it. Then one line of words: "Three lights. One place."
+2. **Three Lights opens the page and nothing goes in front of it.** It is the one the owner has seen and liked, and it is the only one that is a new object and not a new view of numbers. W1 should name it as the opening.
 
-3. **It is a piece, not a page.** The last two versions explained and then showed. This one shows and barely explains. If a sentence does not make the picture stranger or truer, it goes in the drawer.
+3. **The new verdict names are right.** "Pieces built and checked" says what was done. Keep W5 as the only judge of "satisfactory".
 
 ### Cat — Risk & Scope
-1. **I tested the obvious idea and it fails.** The natural picture is "one ball over there is three bubbles here". We rendered it. There are no bubbles. What comes back are razor-thin curtains of light running off the edge of space ([sketch](../docs/img/curtains-sketch.png)). That is not a bug. The map can only do what it does because pieces of it escape to infinity. So do not promise bubbles. The curtains may be worth a second look later, as an aurora.
+1. **The pictures are approximate and the words must not say otherwise.** The graphics chip works in single-precision numbers. The readout in Four Voices prints "668.000" from a floating-point sum. The exact fact is a whole-number one, that the four strings' self-overlaps add to −4 at every shift, and only the checkers establish it. W2 must say: no word on a piece's face claims the picture is exact, and every exact claim points to a check.
 
-2. **"Never been seen" is a claim, and we have not checked it.** Three earlier searches looked for interactive pages, not for pictures of this map. Search again before the piece says it. The safe true sentence is different and stronger: this thing did not exist before 19 July 2026.
+2. **Each piece bends its picture, and a bend nobody mentions is a small lie.** Three Lights draws heights at two fifths. The Ceiling switches to a log scale above the ring, and spreads numbers by square root. These belong in each piece's notes, in plain words, as pinned ledger text.
 
-3. **Pretty is not wonder.** A rainbow shader is a screensaver. What makes this picture impossible is one fact a person can see with their own eyes: everywhere you look, the lines cross cleanly. Nothing is pinched, nothing is folded. And still three places are the same place. The piece lives or dies on making that land.
-
-4. **Do not fake the proof.** We do not hold the 17 million lines, only their count. Anything about the Riemann proof can show its size and nothing that pretends to be its content.
+3. **W1's test proves the code runs, not that anyone sees a picture.** A stand-in for the graphics chip will happily "draw" a black screen. Say so in the criterion, and make the real check a real browser: the Dragon drives one, and each iteration's log records what was looked at and on what device. A phone has to be one of them before the word "final" is used.
 
 ### Owl — Process & Structure
-1. **Order it in time, not in sections.** Zero to five seconds: the picture, moving. Then one sentence. Then the visitor's finger: drag to steer the window through space. Then the reveal: tilt away and the three lights slide out of view, tilt back and they return. Then, for those who want it, the drawer.
+1. **Order of work, fixed now.** New facts go into `specs/facts.json` first. Checker A implements them. Checker B gets them through an isolated brief and nothing else. Only then is the page assembled, the ledger pinned, and `./verify` run. The repair agent finishes its work on the verifier before anyone else edits the page.
 
-2. **The honesty machinery goes in one closed drawer labelled "Is this real?"** Inside: the recipe, the two checks the visitor can run, the credits, the limits. It is the existing page, shortened. Closed by default. `./verify` keeps running underneath and nobody has to see it.
+2. **The owner has seen one of three.** The criteria say a piece joins only if the owner wants it. Four Voices and The Ceiling need to be in front of the owner as prototypes now, not as a finished page later.
 
-3. **One recipe, two uses.** The picture must be drawn from the same text in `data/jacobian.json` that the checkers read, turned into drawing code when the page opens. Then the picture cannot drift from the mathematics, and "your device is drawing the real thing" is simply true.
-
-4. **Picture first.** Build the moving picture and put it in front of the owner before touching the ledger, the verifier or the criteria.
+3. **Publishing needs a gate and a record.** GitHub Pages should publish the `site/` folder from a workflow that runs `./verify` first and refuses on a failing A or W. The published page should carry the commit it was built from, so a reader can match it to the ledger.
 
 ### Puppy — Opportunities & Momentum
-1. **We drew it and it is gorgeous!** A slice of space through the three points, with every point marked by where the recipe sends it ([sketch](../docs/img/three-lights-sketch.png)). It looks like a neon cathedral window: blue, pink and gold lines sweeping in arcs, and three white lights, two high and one low. Those three lights are the three places that share one address. Nobody designed that picture. It is what the recipe looks like.
+1. **Four Voices is the one that makes people gasp, and it should be louder about its trick!** Watching four messy layers land on a perfectly flat top is the moment. Slow the last layer down. Then hand over the bead: let people break it themselves and put it back.
 
-2. **Let people fly it.** The window is a flat cut through a solid thing. Drag and the cut moves, and the whole pattern flows. The three lights only line up on one special cut, so finding them feels like finding them.
+2. **The Ceiling needs its hero.** The gold rib of the multiples of 5040 and the white spire of the 26 that broke through are the story, and right now they hide in a blue cloud. Light the rib, label 5040, and let the camera start near it.
 
-3. **Second idea, from the grid of 668: four voices and a flat horizon.** We computed something hidden in the grid's data. It is built from four strings of 166 black and white beads. Take each string's spectrum, the strength of each rhythm in it. Each is ragged. The first swings between about 3 and 450. Add the four together and the total is exactly 668 at every one of the 165 rhythms. Dead level. Four jagged ribbons of colour that stack into a perfectly flat horizon. That is why the grid works, and it is a picture.
-
-4. **Third idea, for the proof nobody has read: the unread sky.** 17,374,215 points of light, one for each line. You can zoom forever and never reach a line a person has read. It is the sceptics' point and the enthusiasts' point in a single image, and it ends with an invitation: this sky has no map yet.
+3. **Build the fourth as a closing piece, small.** The unread proof as exactly 17,374,215 lights is a single quiet image to end on: here is the thing nobody has read. It needs no interaction and almost no words. It is also where the troubled mathematician's point gets a picture of its own.
 
 ### Rabbit — Resources & Stakeholders
-1. **Everything needed is already here.** The recipe is in `data/jacobian.json`. The page already has a parser for it. A phone's graphics chip should be able to work out the recipe for every pixel many times a second, and that needs testing on a real phone. The page's network ban does not block it. No library is needed.
+1. **The repository is already public and Pages is not switched on.** Turning it on is a settings change the owner has asked for. It needs a workflow file and one API call. Nothing else is missing.
 
-2. **What we lack is the owner's eyes.** Three sketches exist as of this morning. They should go to the owner now, before anyone writes another word about them.
+2. **Weak devices need an honest fallback.** A million points and a ray-marched surface will be too much for some phones. The pieces should lower their own resolution and point count, and the readout should say the count actually drawn. A device with no graphics support gets a still sentence and the checks, which need no graphics at all.
 
-3. **The people behind it belong on the face of the piece, small.** Keller asked the question in 1939. Alpöge posted the recipe, found with Claude. Gao wrote the formulas out. One quiet line, not a credits section.
-
-4. **Sound is available and optional.** The device can make sound with no files. Keep it for later. A picture that needs sound to work does not work.
+3. **The people behind each result go on the face, small.** One line per piece: who, when, and that an AI system was involved. The full credits stay below.
 
 ### Wolf — Cohesion & Balance
-1. **One hero, and the other two earn their place or wait.** Three exhibits of equal weight is how the last page became a list. The fold leads. The horizon of 668 and the unread sky join as second and third movements only if each is as strong to look at as the first. If not, they stay in the drawer as checks.
+1. **Three visual languages is one too many, but not three too many.** Glowing lines, solid blocks and points are each right for their material. What must be shared is everything around them: the dark ground, the blue, pink and gold, the type, the controls, the way words sit on the picture. Make that a rule of the build, not a criterion.
 
-2. **One visual language.** Darkness and light throughout. No panels, no receipts, no monospace boxes on the face of the piece.
+2. **Do not let the pieces crowd out the limits.** The second edition keeps all the disclosures visible after the pieces. Good. Put one honest line on each face as well: what this picture does not show. One line, not ten.
 
-3. **Keep the face under a hundred words.** The last page had 2,913. The limits stay true and stay available, inside the drawer. One honest line stays on the face: your device is drawing this from the recipe, and you can check it.
-
-4. **Both camps get something real.** The mathematician who welcomes AI gets a new object, shown beautifully. The one who is troubled gets the drawer, with everything checkable, and the unread sky, which says their point out loud.
+3. **Motion is not for everyone.** The page should honour a visitor's reduced-motion setting: pieces hold still until touched. That belongs in W3.
 
 ## Consensus
 
-**Where the Council agrees.** One piece, led by the fold. Picture before words, and picture before process. The machinery stays and goes out of sight. Cat's test changed the plan: the bubbles idea is dead, and the slice is the image.
+**Agreement.** Nobody objects to the direction, the three pieces, or the verdict names. Every objection sharpens a criterion or the order of work.
 
-**The one tension.** Puppy wants three movements. Wolf and Bear want one hero. Resolved this way: build the hero alone first. Add a movement only when it can stand beside it.
-
-**Pictures or full 3D?** The owner asked this while we sat. Full 3D, and live. The thing itself is a map of solid space, so a flat picture is one cut through it, the way a single X-ray is one cut through a body. Our sketches are stills of single cuts. The piece should let you move through the solid. A still is what you take home afterwards.
-
-**The recommended concept: "Three Lights".**
-
-The screen is dark and full. Fine lines of blue, pink and gold light sweep across it in long arcs, like the leading of a stained-glass window, and they are moving, slowly, because the window is drifting through a solid block of space. Every line is real: it marks the points that the 2026 recipe sends to the same height, the same width or the same depth. Three white lights burn in the pattern, two high and one low.
-
-One line of words fades in: *Three lights. One place.*
-
-You drag, and the window tilts and slides through space. The pattern flows like water. The lights drift apart and vanish, and you find them again. Pull back and you see where you are: the window is a sheet of glass hanging in a dark room, the three lights hang in the room with it, and you can move around them. Wherever you stop, look closely and the lines cross cleanly. Nothing is pinched or folded anywhere. A second line: *Nothing here is folded. For 87 years, a famous conjecture said that made this impossible.*
-
-Touch one light and the other two answer it. A last line: *This did not exist before 19 July 2026. Your device is drawing it from the recipe, right now.*
-
-Below, one closed drawer: *Is this real?* Inside are the recipe, the checks you can run, who found it, and what nobody knows yet.
-
-**Runner-up: "Four Voices".** The grid of 668 as four ragged ribbons of colour that stack into a perfectly level horizon at exactly 668, with the grid weaving itself beneath them.
+**The one tension.** Puppy wants a fourth piece; Bear and Wolf warn about lists. Resolved: the fourth is a closing image, not a fourth exhibit. It has no controls and under thirty words, it is built last, and it joins only if it holds up when seen and the owner wants it.
 
 ## Recommended Next Steps
 
-**The criteria for a piece of wonder. Four, and no more.**
+**Changes to make to the second edition before it is frozen.**
 
-1. **Five seconds.** On opening, the picture fills the screen and is already moving, with no more than one line of words.
-2. **Only the mathematics.** Every point of light is worked out on the visitor's device from the 2026 data. Nothing is decoration. Everything underneath still passes `./verify`.
-3. **True about being new.** The piece says only what can be sourced about its novelty, after a proper search for earlier pictures.
-4. **The owner looks at it.** Whether it is wonder is decided by the owner's eyes, and later by other people's. Nothing else can decide it.
+1. Add a line to "The pieces": the page has one name and one opening sentence that says what the three share. Three Lights opens.
+2. W1: say plainly that the test shows the code runs and draws, not what it looks like. Add that each iteration records a look in a real browser and names the device, and that a phone is required before the work is called final.
+3. W2: add that no word on a face claims the picture is exact; every exact claim points to a check. Add that each piece states its distortions (squeezed heights, log scales, square-root spacing) in pinned text.
+4. W3: add the reduced-motion rule and the honest fallback for weak devices, with the readout stating the count actually drawn.
+5. Add to each face: one line of credit and one line of what the picture does not show.
+6. Publishing: a workflow that runs `./verify` and refuses on failure, and the published page names the commit it was built from.
+7. Record the order of work (facts, checker A, isolated brief for checker B, page, ledger, verify, Dragon) in the plan.
+8. A shared visual language is a rule of the build and is not a criterion.
 
-**Next step.** Build "Three Lights" as a live prototype and put it in front of the owner.
+**On more pieces.** Yes to the two that exist, subject to the owner's eyes. Yes to a fourth as a closing image, built last and held to the same test: if it does not stand beside the others when seen, it is left out.

@@ -30,3 +30,33 @@ Held 2026-12-11, before building. The full report is in [`.campaign/council-repo
 | 24 | Wolf | The ledger serves the page; lead the README with the artifact. | Accepted. |
 
 No objection was rejected.
+
+
+---
+
+# Council on the second edition (2026-12-12)
+
+The owner asked for the new direction to go back through the original process. The Council reviewed the draft second edition of the criteria and the plan before the final page was built. The session is in `.campaign/conversations/2026-12-12-06-37-council.md`.
+
+| # | From | Objection or sharpening | Disposition |
+| --- | --- | --- | --- |
+| 25 | Bear | Three pieces need one sentence that holds them, and the page one name. | Accepted. Added to "The pieces" in the second edition. |
+| 26 | Bear | Three Lights opens the page and nothing goes in front of it. | Accepted. Written into W1. |
+| 27 | Bear | Keep the new verdict names and W5 as the only judge of "satisfactory". | Accepted. No change needed. |
+| 28 | Cat | The pictures are approximate; no word on a face may claim the picture is exact. | Accepted. Written into W2. The exact facts are the checkers'. |
+| 29 | Cat | Each piece bends its picture (squeezed heights, log scale, square-root spacing) and must say so. | Accepted. Written into W2 as pinned text in each piece's notes. |
+| 30 | Cat | W1's test shows the code runs, not that a picture appears. A real browser, and a phone, must be looked at. | Accepted. W1 now says what its test does not show, and requires a recorded look each iteration. A phone is required before "final". |
+| 31 | Owl | Fix the order of work: facts, checker A, isolated brief for checker B, page, ledger, verify, Dragon. | Accepted. Recorded in the second edition. |
+| 32 | Owl | The owner has seen one piece of three. | Accepted. The two new prototypes are published for the owner before the page is assembled. |
+| 33 | Owl | Publishing needs a gate and a record of the commit. | Accepted. Written into "Publishing". |
+| 34 | Puppy | Four Voices should slow its last layer and hand the bead to the visitor. | Accepted as a build note. |
+| 35 | Puppy | The Ceiling needs its hero: the rib of 5040 and the 26 that broke through. | Accepted as a build note. |
+| 36 | Puppy | Build the unread proof as a closing image. | Accepted with Simon's limits: built last, no controls, under thirty words, and left out if it does not hold up. |
+| 37 | Rabbit | The repository is public and Pages is off; switching it on is the owner's stated wish. | Accepted. Done by workflow. |
+| 38 | Rabbit | Weak devices need an honest fallback, and the readout must give the count actually drawn. | Accepted. Written into W3. |
+| 39 | Rabbit | One line of credit on each face. | Accepted. Written into W2. |
+| 40 | Wolf | A shared visual language around the three materials. | Accepted as a rule of the build, not a criterion. |
+| 41 | Wolf | One honest line on each face about what the picture does not show. | Accepted. Written into W2. |
+| 42 | Wolf | Honour the visitor's reduced-motion setting. | Accepted. Written into W3. |
+
+No objection was rejected.

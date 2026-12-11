@@ -150,7 +150,11 @@ A piece is one full-screen, moving, three-dimensional picture, drawn on the visi
 | Four Voices | The Hadamard matrix of order 668 (August 2026) | Four ragged layers that stack to a dead-level top at exactly 668, and break when one bead is flipped. |
 | The Ceiling | Robin's inequality, which holds because of the Riemann proof (November 2026) | A million numbers under a ring of glass that none above 5040 touches. |
 
+The page has one name and one opening sentence that says what the pieces share: something exact inside something that looks wild. Three Lights opens the page. A fourth, closing image (the unread proof as exactly 17,374,215 lights) may be added last, with no controls and under thirty words, if it holds up when seen.
+
 A piece joins the page only if the owner has looked at it and wants it there.
+
+Every piece's face carries one line of credit (who, when, and that an AI system was involved) and one line saying what the picture does not show.
 
 ## Criteria added in this edition
 
@@ -158,9 +162,9 @@ A piece joins the page only if the owner has looked at it and wants it there.
 
 | | Criterion | How it is decided |
 | --- | --- | --- |
-| W1 | **Picture first.** The page opens on a moving picture. Each piece starts by itself. | The first thing in the page's main content is a piece. No more than 40 words come before its picture. The face of each piece (the words laid over the picture) is at most 80 words. A test runs each piece's code with no input and requires it to draw. |
-| W2 | **Only the mathematics.** Every piece is drawn from the same data the two checkers read, and what it shows is true. | The data inside the page equals `data/*.json`. The drawing code for a formula is generated from the formula's text when the page opens, and a test compares it with the exact checking code at sample points. Every fact a piece's face states is a ledger leaf decided by both checkers or cited. Each piece has at least one fact, listed below, that both checkers decide. |
-| W3 | **In three dimensions, and moved by the visitor.** | Each piece has a canvas the visitor can turn by dragging, and native controls (range inputs or buttons) that do the same from a keyboard. |
+| W1 | **Picture first.** The page opens on a moving picture, Three Lights. Each piece starts by itself. | The first thing in the page's main content is the Three Lights piece. No more than 40 words come before its picture. The face of each piece (the words laid over the picture) is at most 80 words. A test runs each piece's code with no input and requires it to draw. That test shows the code runs and issues drawing commands; it cannot show what the picture looks like. So each iteration also records, in the iteration log, a look at every piece in a real browser and names the device, and the work is not called final until one of those devices is a phone. |
+| W2 | **Only the mathematics.** Every piece is drawn from the same data the two checkers read, and what it shows is true. | The data inside the page equals `data/*.json`. The drawing code for a formula is generated from the formula's text when the page opens, and a test compares it with the exact checking code at sample points. Every fact a piece's face states is a ledger leaf decided by both checkers or cited. Each piece has at least one fact, listed below, that both checkers decide. The pictures are drawn in approximate arithmetic, so no word on a face may say the picture is exact: every exact claim points to a check. Each piece states, in pinned text, how its picture is bent to fit (squeezed heights, log scales, spacing). |
+| W3 | **In three dimensions, and moved by the visitor.** | Each piece has a canvas the visitor can turn by dragging, and native controls (range inputs or buttons) that do the same from a keyboard. A visitor who has asked their device for reduced motion gets pieces that hold still until touched. A device that cannot keep up gets fewer pixels or fewer points, and any count the page prints is the count actually drawn. A device with no graphics support still gets the words and every check. |
 | W4 | **True about being new.** The page claims novelty only for what a source dates. | Any sentence on the page that says something is new, first, or never seen must be a cited leaf. The search for earlier pictures is recorded in the iteration log with what was searched and what was found, and the page does not say "never seen". |
 | W5 | **The owner looks at it.** | The owner's reaction to each iteration is recorded in their own words in the iteration log. The work is not called satisfactory while the latest reaction is negative. This is decided by the owner and nothing else. |
 
@@ -188,4 +192,12 @@ The final report states which applies and never rounds up.
 
 ## Publishing
 
-The page is published with GitHub Pages from the repository, by the owner's decision. `./verify` runs before each publish. A page that fails A or W is not published.
+The page is published with GitHub Pages from the repository, by the owner's decision. A workflow runs `./verify` before each publish and refuses to publish a page that fails A or W. The published page names the commit it was built from.
+
+## Order of work
+
+New facts go into `specs/facts.json` first. Checker A implements them. Checker B receives them through an isolated brief and sees nothing else. Then the page is assembled, the ledger pinned, `./verify` run, and the Dragon reviews in a fresh context. A shared look across the pieces (dark ground; blue, pink and gold; one typeface for words; the same controls) is a rule of the build and not a criterion.
+
+## Council review of this edition
+
+Eighteen objections, numbered 25 to 42 in [03-council.md](03-council.md). All accepted. Frozen under the tag `criteria-v2-frozen`.
