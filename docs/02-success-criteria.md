@@ -221,3 +221,195 @@ This amendment adds a requirement and loosens none. It was not put to the Counci
 While looking for sources for W6 I found that the Riemann proof's formalisation is disputed in print. A manuscript by J. L. Nielsen argues that it fails. A preprint by Eryk Schiller audits the archive, answers that one objection, and says of itself that "it is not a certification of the claimed proof". The page as reviewed by the Dragon did not mention this.
 
 A6 gains a tenth required disclosure, `d_disputed`: the page says that the proof's formalisation has been challenged, by whom, what an independent audit found, and that the audit did not certify the proof. It must be visible wherever the page says the proof has been checked. This tightens A6.
+
+### 3. How W6 is decided, made exact (2026-12-12)
+
+Two things in amendment 1 could not be applied as written.
+
+- **Where nothing was found.** "Every sentence in 'already in use' is a cited leaf" cannot hold for the one result with no use: nobody publishes a statement that a recipe is unused. For Three Lights that part says "Nothing. We looked for a use of this recipe and found none." It is the page reporting its own search, a pinned sentence, and it is the only uncited sentence allowed in an "in use today" part. The search itself is in the iteration log. `./verify` names that one leaf and refuses any other.
+- **The demonstration sits in "in use today".** Its instructions and receipt are checked leaves, tested under A5, not cited ones. `./verify` allows a checked leaf in that part only inside the demonstration.
+
+The middle part is headed "What the result changed" on the page, not "what 2026 changed". The accounts may not be folded into a closed panel. `./verify` decides W6 under its own name.
+
+### 4. Words under the pictures, not over them (2026-12-12)
+
+W1 speaks of "the words laid over the picture" and the pieces table of a "full-screen" picture. Neither is true of the page as built. After the Dragon's second review, `./verify` refuses every style that can lay one thing over another or move it (no positioning, no transforms, no layers), because each is a way to hide a sentence the ledger says is visible. I kept that rule and changed the layout: each picture is a full-width block, and its face is the block of words directly under it.
+
+So in W1, "face" means the words directly under a picture, and the limits are unchanged: at most 80 words, under 30 for the closing image, at most 40 words before the first picture. The words counted before the first picture are those a visitor meets without opening anything: the page's name, its opening sentence and the one-line label of the study panel. This loosens nothing that is counted. It does give up the full-screen look, and the owner has not yet seen the result.
+
+### 5. How W4 reads "cited" (2026-12-12)
+
+W4 says a sentence that calls something new "must be a cited leaf". Some such sentences are `checked` leaves that also carry outside quotations (the credit lines: a checker decides the number, a source dates the result). `./verify` therefore requires that the leaf carries at least one outside quotation, whatever its status. One first-edition sentence, "So the new grid is a small gain, not a new tool for daily life", used the word with no quotation behind it. It now reads "So this grid is a small gain, not a tool that changes daily life."
+
+### 6. The verdict names in `./verify` (2026-12-12)
+
+`./verify` now prints the second edition's names. Exit 0 reads "pieces built and checked" and needs every A criterion, W1 to W4, W6, C and B1. W5 is printed, with the owner's latest recorded words from `proof/owner.json`, and is never decided by the program.
+
+### 7. Why it matters (2026-12-12, by the owner's decision)
+
+The owner asked whether anything in the project or its criteria helps a regular person see the importance and meaning of these demonstrations. The honest answer was "partly": the page gave ages, one sentence of standing for one result, and what each result is used for, and no criterion required more. Asked whether to add one, the owner answered "yes".
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| W7 | **Why it matters.** Each picture's account opens with why people cared about the question: who, for how long, what rode on it. The page carries one short passage on what it means that a machine found these answers and a person can check them, built from named people's published words, at least one of them a worry or a criticism, and saying where the comfort of checking stops. | `./verify` requires a first part, "Why people cared", in each account, every sentence a cited leaf, and the passage with every sentence cited except its headings and one sentence marked as the page's own view. It cannot judge whether a worry is fairly stated: that is for the Dragon. The study gains one question, "In one sentence, why does it matter?". It adds no threshold: the answers are read and reported, never scored, and C1 to C5 are unchanged. |
+
+This adds a requirement and loosens none. Not yet built when this entry was written.
+
+---
+
+# Third edition (2026-12-12): the gallery
+
+Everything above stays in force except where this section says otherwise. This edition was drafted after the owner saw the four pictures on one scrolling page, and it is put to the Council before anything in it is built. It is frozen under the tag `criteria-v3-frozen` once the Council's objections are answered.
+
+## What changed, and who decided it
+
+Two messages from the owner, in full but for one clause about the owner's family, which is left out of this public copy and marked.
+
+> Ok based on everything so far my vision for this is getting clearer. what we are looking for is an interactive, full screen, guided experience, something you might expect to see in one of the top art and science galleries in the world in 2027. It will absolutely blow gallary patrons away, people will be talking about this for years to come. each of the visual experiments you've created will be one full screen experience, with a seamless transition from one to the next, when the user is ready. all of the rich detail and information and is available for the user to drill into and learn more if they wish. we can also learn more on human side of things, who the mathematicians are or were, what drove them, and the meaning behind their work. [a clause about a young person in the owner's family is left out of this public copy] we want to encourage the next generation and fill them with wonder and inspire them to learn. ensure the criteria reflects all this.
+
+> i know we have pivoted twice but i don't want to lose the spirit of the original brief, ultimately we do want all of this to benefit humanity in a practical sense
+
+Five decisions follow. All are the owner's.
+
+1. **The form is a guided experience, not a document.** One room at a time, each filling the screen, the visitor moving on when ready.
+2. **Depth is offered, never imposed.** Everything the first two editions put on the page stays, one step below the pictures.
+3. **The people come in.** Who asked these questions, who answered them, what drove them, and what their work means.
+4. **The visitor in mind is fourteen and likes mathematics.** The purpose is to fill the next generation with wonder and make them want to learn.
+5. **Practical benefit is the aim again.** The second edition recorded "helps humanity significantly" as released. That is reversed: it is what all of this is for.
+
+## What a visitor leaves with
+
+A fourteen-year-old leaves having checked something no person could find, knowing who asked the question, and holding one thing to try next. Every room serves that sentence, and the last room delivers it.
+
+## What can and cannot be decided here
+
+"Blow gallery patrons away", "talked about for years" and "a top gallery would show it" are claims about people and about the future. No program decides them and this project will not say them of itself. They are written below as statements only people can settle, each a `sorry` until real people answer. The page never describes itself in those words.
+
+The research finding still stands: none of the 2026 results is, today, a significant practical tool for a regular person. Decision 5 does not license the page to say otherwise. The practical benefit this edition aims at is of three kinds that a page can actually deliver, and that can be measured in people:
+
+- **A habit.** Ask a machine for an answer you can check. It is useful with any AI system, tomorrow, outside mathematics.
+- **Learning.** A young visitor leaves able to do something they could not do before, and wanting more.
+- **Something free to use.** One file that a parent, a teacher or a gallery can run with no network, no account and no cost, with a guide.
+
+Alongside those, the page keeps showing honestly what this mathematics is already used for (W6).
+
+## The rooms
+
+| Room | Picture | In the open | One step down |
+| --- | --- | --- | --- |
+| 1 | Three Lights | What you are looking at; why it mattered; who; an invitation to touch it | The people. Why people cared. What it is for. Try it yourself. Check it: the recipe by hand. How the picture is bent. Sources. |
+| 2 | Four Voices | The same | The same, with the grid check and the picture sent through noise. |
+| 3 | The Ceiling | The same, and that the proof is disputed | The same, with the limit, the scan to a million, the chart and the prime test. |
+| 4 | The Unread | Under thirty words, and that the proof is disputed | What checking by machine is for. What it means that a machine found these. The people who checked, and the people who object. |
+| 5 | What this does not show | Every required disclosure, in full | The ledger, the two checkers, the credits. |
+| 6 | Now you | The habit; what to try next; where to learn more | For parents, teachers and galleries. The study questions. |
+
+The order is fixed. The honest room comes before the last one, on the main path, so that nobody can leave by the front door without passing it, and the experience ends on the visitor. Rooms 5 and 6 need no new picture.
+
+## Criteria added in this edition
+
+### G. The gallery (decided by `./verify`, except where a row says otherwise)
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| G1 | **One room fills the screen.** Each picture is one room. The room fills the window, whatever its size, and the picture fills the room edge to edge. The face is a label over one corner of the picture: at most three sentences and a line of credit, at most 60 words, under 30 for The Unread. The invitation to touch the picture is a control, not part of the face. Each picture has a description in words for a visitor who cannot see it. Nothing from another room is in view while a room is at rest. | `./verify` requires the room structure, one picture to a room, the sentence and word limits, a description on every picture, and that the only thing ever laid over anything is a room's label over that room's own picture (see "Layout and the verifier"). Whether a room fills a real screen is a look by eye, recorded in `proof/looks.json` at three sizes: a phone held upright, a laptop, and a wall display (see "Looks by eye"). |
+| G2 | **The visitor leads.** Nothing moves on by itself. One native control goes on, one goes back, one starts again. The same works by swiping, by keyboard, with a screen reader and with a single button. The visitor can always tell where they are and how much is left. Going on never skips a room. | `./verify` requires the controls in every room and a test that presses through all rooms forward and back, and checks that every room is reached in order and that no room changes without a press. |
+| G3 | **Seamless.** Going from one room to the next is one continuous movement. No blank screen, no reload, no jump: both pictures are drawn throughout. A visitor who asked for reduced motion gets a plain change. A change may carry something across, a line or a light, but it is choreography: it may not suggest a link between two results that no source states. | A test presses "go on" and requires draw calls for both pictures on every frame of the change, and no navigation. What it looks like is recorded as a moving capture in the iteration log for each iteration. |
+| G4 | **Depth on request, and nothing lost.** From every room the visitor can go one step down into that room's layers, which have the same names in the same order in every room. The main path can be walked without going down. Every fact, check, button and disclosure of the first two editions is still on the page. | `./verify` requires the layers by name in each room, and that the main path's controls never depend on a layer. "Nothing lost" is decided against a list frozen from the scrolling page before the rebuild, `proof/carried.json`: every leaf, button and printed line on that list must still be there, or be removed by an amendment that names it. |
+| G5 | **The people.** Each of rooms 1 to 4 tells, one step down, who asked the question, who worked on it and who answered it. Each person is real and named, with dates where known. What drove them is given only in their own published words or a named biographer's, quoted. No motive is invented. Living people get only what they have published or a named source reports. For the living, that means their role, where they work as a source states it, and their own published words: no description of their character. Where an AI system did part of the work the page says which part, as the sources say it. The people who object to a result are among the people: each objection is attributed, and is followed by the reply to it where one has been published. A person or a text known to this project only through someone else's account is described that way. Those who asked and worked on a question in the decades before 2026 get at least as many words as the 2026 announcement. Each such layer repeats that the person who announced all three results works for the company that makes the AI system. There are no portraits. | Every sentence in a "people" layer is a cited leaf. Each such layer names at least two people from before 2026, and `./verify` counts the words given to each side. It cannot judge whether a life is told fairly: the Dragon reads each against its sources. |
+| G6 | **Written for a fourteen-year-old.** The words in the open read at Flesch–Kincaid grade 7 or below; one step down, grade 9 or below, as before. No term is used in the open without a plain definition in the same room. The page does not talk down: it does not call anything easy, simple or obvious. Each of rooms 1 to 3 has "Try it yourself": something to do in a few minutes with a pencil or on the page, whose answer the page checks, and which can come out wrong. It must take a real computation: an answer that can be had by pressing without thinking does not count. Each of rooms 1 to 3 also names one question that nobody has answered yet, as a cited leaf. Room 6 names what to learn next for each room, with a link to a free place to learn it. | `./verify` measures the grades, the definitions, the banned words, and tests each "Try it yourself" under A5: it must print FAIL for a wrong answer. Whether a task takes thought is for the Dragon. The links are listed in the ledger and fetched by `tools/fetch_sources.py`. |
+| G7 | **Of practical use.** Room 6 gives the habit as something to do tomorrow, with one worked example from schoolwork: asking an AI system for an answer together with a way to check it. The same room says where the habit runs out: what to do when an answer cannot be checked. Each of rooms 1 to 4 keeps its account of what the mathematics is for (W6). The whole experience is one file that runs with no network. The repository carries a guide for parents, teachers and galleries: how to run it, how long it takes, what to ask afterwards. It carries a licence that lets anyone use and show it for free. | `./verify` requires room 6's parts, the W6 accounts, the existing self-containment checks (A4), that the guide exists and names no feature the page lacks, and that a licence file exists. Which licence is the owner's decision, and this criterion cannot pass until it is made. That anyone benefits is decided only by C5 and C6. |
+| G8 | **Fit for a gallery.** It runs unattended on a wall display with touch or one button, and on a phone. A native control asks the browser for the full screen. It can be started again from any room. Where a device cannot keep up it draws less and says so (W3). The page may offer a gallery setting that returns to the first room after a long time untouched; it is off unless someone turns it on, and it is not required. | `./verify` requires the controls, and that nothing returns or advances by itself unless that setting is on. `proof/looks.json` records a run of at least thirty minutes in a real browser, with the device named and the memory in use at the start and the end. |
+
+The page may add sound if it is made only from the data, is silent until the visitor asks, and holds up when heard. It is not required.
+
+### Statements only people can settle, added in this edition
+
+Each starts as a `sorry`. The thresholds are fixed now, before anything is built.
+
+| | Claim | Measure | Threshold |
+| --- | --- | --- | --- |
+| C6 | Young people are drawn in, learn, and want more. | Visitors aged 12 to 16, each with a parent's or guardian's consent, go through unaided. The parent or guardian sends the answers. The answers hold an age band and never an age, no name, and no free text beyond the two one-sentence questions. | At least 10 visitors. At least 80% reach room 6. At least 60% get one "Try it yourself" right. The median answer to "This made me want to learn more mathematics" is 4 of 5 or more. |
+| C7 | People who choose what galleries show would show it. | People who select or build exhibits for a public gallery, museum or science centre see it running full screen. | At least 3 such people. The median answer to "I would show this to our visitors" is 4 of 5 or more. |
+
+"A top gallery in the world" and "talked about for years" are the owner's aim. This project has no way to test either, and says so here.
+
+### Changes to earlier criteria
+
+- **C5** is aimed at again. Its measure and threshold are unchanged.
+- **W1** is unchanged in what it requires: the experience opens on Three Lights, with at most 40 words before it. The face limit is now G1's.
+- **W5** gains a line. If the owner chooses to share a young reader's reaction, it is recorded in the owner's words, with no name and nothing that identifies the reader.
+- **W6 and W7** move one step down, into the layers. Amendment 3's rule that an account may not be folded away is withdrawn, by decision 2. In its place: each face keeps, in the open, one sentence of why the question mattered, and where a result is disputed or its gain is small, one sentence saying so.
+- **A6** is unchanged and still strict: every required disclosure is visible without opening anything. Room 5 is on the main path for that reason. For rooms that sit side by side, "without opening anything" means: reached by the go-on control alone, which cannot skip a room, and then in view or one scroll away. Each face also keeps its own caveat in the open, as W6 and W7 now require, for the visitor who leaves early.
+- **A7**'s reading grade now applies to the words one step down. G6 sets the grade for the words in the open.
+- **A8** is unchanged: the habit is stated in room 1 and again in room 6.
+- **Amendment 4** (words under the pictures) is withdrawn. G1 replaces it.
+
+## Layout and the verifier
+
+After the Dragon's second review `./verify` refuses every style that can lay one thing over another, because each is a way to hide a sentence the ledger says is visible. A full-screen picture with a label on it needs exactly one such thing. So this edition allows one stacking and no other: inside a room, the label may sit over that room's own picture. The picture comes first, so it is underneath. The label has its own ground, a solid colour with nothing showing through, so its contrast can still be checked. A picture holds no words. Nothing may be stacked over a label, and nothing may be stacked anywhere else. `./verify` enforces each part of that sentence, the self-test breaks each part, and the Dragon is asked to attack it by name.
+
+Rooms sit side by side and the visitor moves across. One step down is a set of full screens of words, turned a page at a time (see "The owner's notes on the first prototype"). So nothing is ever hidden behind a closed panel: a disclosure is reached by pressing on, never by opening.
+
+## The owner's notes on the first prototype (2026-12-12)
+
+The Council asked that the owner see rooms 1 and 2 before the edition was frozen. The owner saw a first prototype of all six rooms and said four things. Each changes the edition, and each is quoted in full.
+
+**1. "also the whole experience is meant to be full screen. i don't want any scrolling in the app"**
+
+- Nothing on the page scrolls. There is no scroll bar, and no wheel, drag or swipe moves the words. Every screen is exactly the size of the window.
+- The experience is a map of full screens. Rooms lie side by side. Under each picture lie that room's layers, as full screens of words. A native control turns one screen at a time. The page works out how many screens the words need for the window it is in: more on a phone, fewer on a wall.
+- The two rooms of words, "What this does not show" and "Now you", are the same kind of screens, and "go on" turns every one of them before it leaves the room. So every required disclosure is still met by a visitor who only ever presses "go on" (A6).
+- This replaces "one step down is a scroll within the room" and G4's "one step down" is read this way.
+- Decided by: `./verify` requires that no box on the page can be scrolled by the visitor, and that the test which presses "go on" meets every screen of rooms 5 and 6. Whether any word is cut off at the edge of a screen cannot be seen outside a browser. So a script in this repository, run in a real browser at each size G1 names, records for every statement on the page whether it was fully inside the window on some screen, and the result goes into `proof/looks.json`. `./verify` requires that record for the page as it stands and requires that it reports nothing cut off.
+
+**2. "i don't like how the additional controls are hiden under a drop down"**
+
+- Every control of a picture is in the open on that picture's screen: the sliders that turn, tilt and move it, and any buttons. No control and no words sit inside a panel that opens and closes. The page has no such panels at all.
+- Decided by: `./verify` refuses any `details` element, and requires each picture's controls inside its room's first screen.
+
+**3. "also better use of transparency to make it look more upmarket but still readable"**
+
+- A room's label and its rail of controls may be glass: a ground the picture shows through, softened. This reverses the Council's change 3, which asked for a solid ground so that contrast could be checked. Contrast can still be checked, by a harder test: the words must keep a contrast of at least 4.5 to 1 against the ground as it would look over a picture that was pure white, and over one that was pure black. A program can work that out from the ground's colour and how see-through it is.
+- So the one permitted stacking becomes two: a room's label, and its rail of controls, over that room's own picture. Nothing may be stacked over either, and nothing else may be stacked anywhere.
+- Decided by: `./verify` computes the worst-case contrast for every piece of text on glass, and allows a see-through colour and a softening of what lies behind only on those two grounds. Whether it looks "upmarket" is the owner's to say, under W5.
+
+**4. "how come three lights went back to a flat image instead of full 3d"**
+
+- Three Lights used to open as a flat cut, seen head-on, and unfold after nine seconds. Full screen, that read as a flat image. Every picture must now be seen in depth from its first frame: from one side, already moving. Coming back to a room does not fold a picture up again.
+- Decided by: the test that reads what each picture asks to be drawn requires, on the first frame, a view that is not head-on, and for Three Lights that the unfolding has begun within one second. That it reads as three dimensions is the owner's to say, under W5.
+
+## The verdict rule, third edition
+
+- **Built and checked**: every A, W1 to W4, W6, W7 and G1 to G8 passes as far as a program decides it, the looks by eye that G1, G3 and G8 call for are recorded for the page as it stands, one of them on a real phone, and B1 passes.
+- **Satisfactory to the owner**: the above, and W5's latest entry is positive.
+- **Hypothesis supported**: C1 to C5 meet their thresholds with real participants. C5 is required again.
+- **Vision met**: the above, and C6 and C7 meet theirs.
+
+The final report states which applies and never rounds up.
+
+## Looks by eye
+
+Some things a program cannot see: whether a room fills a screen, whether a change is seamless, whether the piece survives half an hour. Each such look is an entry in `proof/looks.json`: what was looked at, the device, the size, whether the device was real or a browser window set to that size, the date, a picture or a moving capture, and the hash of the page that was looked at. `./verify` requires the entries G1, G3 and G8 call for, for the page as it now stands, and requires that at least one is marked as a real phone before the verdict can be "built and checked". It does not judge what a look shows. A look at a window set to a size is recorded as that, never as the device.
+
+## Order of work
+
+1. The scrolling page with the four pictures is published now as the live version. It is what exists, and it passes every A and W check.
+2. The Council's objections are logged with dispositions and this edition is frozen.
+3. `proof/carried.json` is frozen from the scrolling page.
+4. Rooms 1 and 2 are built full screen with one "go on" between them, and shown to the owner before any other work, because the owner responds to what they see.
+5. Sources for the people, each read before it is quoted. The full build. `./verify`.
+6. The Dragon's third round, in a fresh context, on the gallery build, with the stacking exception named in its brief. It is not spent on the scrolling page, which is about to be replaced.
+
+## Publishing, as it now is
+
+The owner has turned GitHub Pages on, serving the root of the `main` branch, and asked that the live version be `index.html` at the root. So:
+
+- The root `index.html` is the published page. `./verify` requires it to be `site/index.html`, byte for byte (under A4). What is live is therefore always a page `./verify` has judged in that same commit.
+- GitHub publishes every push by itself. No workflow can hold back a page, as the second edition asked. In its place: no commit is pushed to `main` on which `./verify` exits 1. A pre-push hook in the repository (`tools/pre-push`) runs `./verify` and refuses the push; it works only where it has been installed, and the workflow runs `./verify` on every push and marks a commit that fails.
+- A page may be live while the independent review (B1) is open. The README says which review, if any, covers the live page.
+- The page cannot name its own commit without changing the bytes that were checked. The commit is the one GitHub shows for the root file. This replaces the second edition's sentence that the published page names its commit.
+
+## Council review of this edition
+
+Eighteen objections, numbered 43 to 60 in [03-council.md](03-council.md). All accepted; one (57) as an option and not a requirement. The owner then saw the first prototype, and the four notes above were written in. One of them reverses part of objection 46, and says so. Frozen under the tag `criteria-v3-frozen`.

@@ -60,3 +60,31 @@ The owner asked for the new direction to go back through the original process. T
 | 42 | Wolf | Honour the visitor's reduced-motion setting. | Accepted. Written into W3. |
 
 No objection was rejected.
+
+
+## Fifth Council: the third edition, "the gallery" (2026-12-12)
+
+The owner set a new form for the work: a full-screen, guided experience fit for a gallery, with depth to drill into, the people behind the mathematics, a fourteen-year-old in mind, and practical benefit as the aim again. The third edition of the criteria was drafted and put to the Council before anything in it was built. The report is in `.campaign/council-report.md`.
+
+| # | From | Objection | Disposition |
+| --- | --- | --- | --- |
+| 43 | Bear | Eight criteria and no sentence of what the visitor leaves with. | Accepted. "What a visitor leaves with" added. |
+| 44 | Bear | The worked example of the habit should be schoolwork, and say where checking is not possible. | Accepted. Written into G7. |
+| 45 | Bear | The experience ends on caveats. Put the honest room before the last one. | Accepted. Rooms 5 and 6 swapped. |
+| 46 | Cat | The stacking exception reopens the Dragon's hole; and "visible without opening" is undefined for rooms side by side. | Accepted. Opaque ground, no words in a picture, nothing else stacks; A6 defined for rooms; going on cannot skip a room (G2). |
+| 47 | Cat | Living people and critics need rules of fairness. | Accepted. Written into G5: role, affiliation and published words only; objections attributed and paired with replies; second-hand knowledge said to be so; no portraits. |
+| 48 | Cat | Minors need safeguards; "Try it yourself" can be made trivial to pass C6. | Accepted. Age band, guardian sends, no identifying text (C6); a real computation is required and the Dragon judges it (G6). |
+| 49 | Owl | Looks by eye are prose in a log. | Accepted. `proof/looks.json`, required by `./verify` for the page as it stands. |
+| 50 | Owl | The Dragon's third round is owed on a page about to be rebuilt. | Accepted. The scrolling page is published now; round 3 is spent on the gallery build. |
+| 51 | Owl | "Nothing lost" and "no failing commit is pushed" have no mechanism. | Accepted. `proof/carried.json` and a pre-push hook. The hook works only where installed, and the edition says so. |
+| 52 | Puppy | Transitions could carry something across. | Accepted as permitted, with the rule that a change may not suggest a link no source states (G3). |
+| 53 | Puppy | Name one question still open in each of rooms 1 to 3. | Accepted. Written into G6, as cited leaves. |
+| 54 | Puppy | Show the owner rooms 1 and 2 full screen first. | Accepted. Step 4 of the order of work. |
+| 55 | Rabbit | "Free to use" needs a licence, and the choice is the owner's. | Accepted. G7 requires a licence file and cannot pass until the owner chooses. |
+| 56 | Rabbit | Sizes will mostly be emulated; a real phone can only come from the owner. | Accepted. Emulated looks are marked as such; "built and checked" needs one real phone. |
+| 57 | Rabbit | Unattended galleries need a return to the start. | Accepted as an option: a setting, off by default, not required (G8). |
+| 58 | Wolf | Three results, one announcer, one company: balance the people. | Accepted. At least as many words for the decades before as for 2026; the disclosure repeated in each people layer (G5). |
+| 59 | Wolf | Visitors who cannot see the pictures. | Accepted. A description in words for each picture (G1); the main path by keyboard and screen reader (G2). |
+| 60 | Wolf | Sixty words doing five jobs will read like a compliance paragraph. | Accepted. Three sentences and a credit line; the invitation is a control (G1). |
+
+No objection was rejected.

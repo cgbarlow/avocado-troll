@@ -44,7 +44,9 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SOURCE_CACHE = os.environ.get("AVT_SOURCE_CACHE", "/mnt/data/avocado-troll-scratch/src")
 DISCLOSURES = ["d_phone", "d_unread", "d_scope", "d_understanding", "d_benefit", "d_unverified",
-               "d_feelings", "d_residual_trust", "d_closed_models"]
+               "d_feelings", "d_residual_trust", "d_closed_models", "d_disputed"]
+# leaves that say the Riemann proof has been checked: the dispute must be stated in the same section (A6, amended)
+SAYS_CHECKED = ["ceiling.credit", "unread.what", "rh.kernels", "sum.facts"]
 HUMAN = ["C1", "C2", "C3", "C4", "C5"]
 HABIT = "ask a machine for an answer you can check"
 EXHIBIT_SECTIONS = ["rung-1", "rung-2", "rung-3"]
@@ -65,6 +67,7 @@ CHECK_TABLE = {
     "jac.fail": "A5",                              # changing any one number makes a check fail
     "out.jac": "A5", "out.grid": "A5", "out.code": "A5", "out.robin": "A5",   # the lines each receipt can print:
     "out.scan": "A5", "out.psi": "A5", "out.prime": "A5",                     # the tests require each line exactly when it is true
+    "out.voices": "A5", "out.ceiling": "A5", "out.send": "A5",                # the lines under the pictures and the noise demonstration
 }
 
 # ---- elements left out of the reading-grade check: fixed here, and they may hold no sentence prose ----
@@ -92,7 +95,7 @@ TAGS_ALLOWED = {"html", "head", "meta", "title", "style", "script", "body", "mai
                 "legend", "label", "input", "select", "option", "optgroup", "textarea", "button", "canvas"}
 ATTRS_ALLOWED = {"lang", "charset", "http-equiv", "content", "name", "id", "class", "role", "href", "type", "value", "for", "min", "max", "step",
                  "rows", "readonly", "spellcheck", "inputmode", "scope", "data-claim", "data-define", "data-recipe", "data-nofk", "data-robin",
-                 "data-piece", "aria-label", "aria-labelledby", "aria-live", "aria-controls", "aria-pressed", "aria-busy", "aria-valuenow", "data-state",
+                 "data-piece", "data-closing", "data-part", "aria-label", "aria-labelledby", "aria-live", "aria-controls", "aria-pressed", "aria-busy", "aria-valuenow", "data-state",
                  "title", "placeholder", "label", "alt"}   # the last four are read by the visitor, so they must also be pinned in the ledger
 ATTRS_CANVAS_ONLY = {"width", "height"}
 INPUT_TYPES = {"text", "number", "radio", "range", "checkbox"}
@@ -141,7 +144,7 @@ SCRIPT_BANNED = [
     # network, storage, dynamic code
     r"fetch", r"xmlhttprequest", r"websocket", r"sendbeacon", r"eventsource", r"importscripts", r"\bimport\b", r"worker",
     r"worklet", r"localstorage", r"sessionstorage", r"indexeddb", r"cookie", r"\beval\b", r"new\s+function",
-    r"\bfunction\s*\(\s*['\"]", r"\bopen\b", r"\bclose\s*\(", r"location", r"['\"]\s*//", r"\bwss?:", r"\b(?:image|audio|option)\s*\(", r"(self|window|globalthis|top|parent)\s*\[", r"postmessage",
+    r"\bfunction\s*\(\s*['\"]", r"\bopen\b", r"\bclose\s*\(", r"(?<!\.getuniform)(?<!\.getattrib)location", r"['\"]\s*//", r"\bwss?:", r"\b(?:image|audio|option)\s*\(", r"(self|window|globalthis|top|parent)\s*\[", r"postmessage",
     r"\.src\b", r"https?:", r"//\w+\.\w+/", r"settimeout", r"setinterval", r"setimmediate", r"\bconstructor\b",
     r"\bprototype\b", r"__proto__", r"\breflect\b", r"\bproxy\b", r"definepropert", r"setprototypeof", r"object\.assign",
     r"fromcharcode", r"fromcodepoint", r"\batob\b", r"\bbtoa\b", r"unescape", r"decodeuri", r"encodeuri", r"\bescape\s*\(",
@@ -661,6 +664,208 @@ def check_scripts(core, ui):
     words += problems
     net += problems
     return net, words
+
+
+# ---------------------------------------------------------------- the pieces (second edition)
+PIECES = ["lights", "voices", "ceiling"]          # in page order; Three Lights opens the page
+CLOSING = "unread"
+FACE_WORDS, CLOSING_WORDS, WORDS_BEFORE = 80, 29, 40
+PARTS = ["now", "changed", "hoped"]               # what is in use, what the result changed, what is hoped for or not known
+NO_USE_FOUND = {"use.lights.now"}                 # the one "in use today" part that says nothing was found: an absence cannot be cited
+PIECE_FACTS = {                                   # what each face must rest on: results that both checkers decide
+    "lights.what": ["jac.det", "jac.distinct", "jac.strand_identity", "jac.axis_identity", "jac.wall_identity"],
+    "voices.what": ["had.paf_totals", "had.level", "had.flips_keeping_level"],
+    "ceiling.what": ["robin.exceptions", "robin.count_above"],
+}
+# Words that claim something is new. A sentence that uses one must rest on an outside quotation (W4),
+# unless the leaf is listed here because the word is used in another sense.
+NOVELTY = re.compile(r"\b(new|newly|novel|unprecedented|never before|for the first time|the first ever|never seen|never been seen)\b", re.I)
+NEVER_SEEN = re.compile(r"never (been )?seen", re.I)
+NOVELTY_OTHER_SENSE = {}
+
+
+class Layout(HTMLParser):
+    """Where each tagged element sits: its section, the piece it belongs to, whether it is on the piece's face,
+    in a trial the visitor runs, and in which part of the account of what the mathematics is for."""
+    VOID = Page.VOID
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.items, self.canvases, self.words_before = [], [], [], None
+        self.count, self.in_main = 0, False
+
+    def handle_starttag(self, tag, attr_list):
+        attrs = dict(attr_list)
+        if tag == "main":
+            self.in_main = True
+        if tag == "canvas":
+            if self.words_before is None and self.in_main:
+                self.words_before = self.count
+            self.canvases.append((attrs, self.place()))
+        entry = {"tag": tag, "attrs": attrs, "text": ""}
+        if tag not in self.VOID:
+            self.stack.append(entry)
+
+    def place(self):
+        out = {"section": "", "piece": "", "face": False, "trial": False, "part": "", "folded": False, "buttons": 0}
+        for e in self.stack:
+            a = e["attrs"]
+            classes = a.get("class", "").split()
+            if e["tag"] in ("section", "header", "footer") and not out["section"]:
+                out["section"] = a.get("id") or e["tag"]
+            if a.get("id", "").startswith("piece-"):
+                out["piece"] = a["id"][len("piece-"):]
+            if "face" in classes:
+                out["face"] = True
+            if "try" in classes:
+                out["trial"] = True
+            if a.get("data-part"):
+                out["part"] = a["data-part"]
+            if e["tag"] == "details":
+                out["folded"] = True
+        return out
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i]["tag"] == tag:
+                e = self.stack[i]
+                where = self.place()
+                if "data-claim" in e["attrs"] or tag == "button":
+                    self.items.append({"tag": tag, "claims": e["attrs"].get("data-claim", "").split(), "text": squash(e["text"]), **where})
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        names = [e["tag"] for e in self.stack]
+        if "script" in names or "style" in names or "head" in names:
+            return
+        for e in self.stack:
+            e["text"] += data
+        # words a visitor meets before the first picture; a closed panel's body is not met, its summary is
+        if self.in_main and self.words_before is None and ("details" not in names or "summary" in names):
+            self.count += len(data.split())
+
+
+def check_pieces(res, K, ledger, html, page):
+    leaves = {l["id"]: l for l in ledger["leaves"]}
+    lay = Layout()
+    lay.feed(html)
+    lay.close()
+    words = lambda s: len(s.split())
+    sourced = lambda lid: bool(leaves.get(lid, {}).get("sources"))
+
+    # ---- W1: picture first
+    views = [(a.get("data-piece") or a.get("data-closing"), a, where) for a, where in lay.canvases if "data-piece" in a or "data-closing" in a]
+    order = [name for name, _, _ in views]
+    res.check("W1", "the pictures are, in order, Three Lights, Four Voices, The Ceiling and the closing image, and Three Lights is the first canvas in the page",
+              order == PIECES + [CLOSING] and bool(lay.canvases) and lay.canvases[0][0].get("data-piece") == PIECES[0], ", ".join(str(o) for o in order))
+    res.check("W1", f"no more than {WORDS_BEFORE} words come before the first picture", lay.words_before is not None and lay.words_before <= WORDS_BEFORE, f"{lay.words_before} words")
+    homes = {name: where["piece"] for name, _, where in views}
+    res.check("W1", "each picture sits in its own part of the page", all(homes.get(n) == n for n in PIECES + [CLOSING]), str(homes))
+    for name in PIECES + [CLOSING]:
+        face = [i for i in lay.items if i["piece"] == name and i["face"] and i["claims"]]
+        n = sum(words(i["text"]) for i in face)
+        limit = CLOSING_WORDS if name == CLOSING else FACE_WORDS
+        res.check("W1", f"the face of {name} is at most {limit} words", 0 < n <= limit, f"{n} words")
+
+    # ---- W2: only the mathematics
+    for name in PIECES + [CLOSING]:
+        face = [i for i in lay.items if i["piece"] == name and i["face"] and i["claims"]]
+        loose = sorted({c for i in face for c in i["claims"] if leaves.get(c, {}).get("kind") == "illustration"
+                        and not (c == f"text.{name}" or c == f"{name}.notshown")})
+        res.check("W2", f"every statement on the face of {name} is a checked or cited leaf (its heading and its not-shown line apart)", not loose, ", ".join(loose))
+        said_exact = [i["text"][:40] for i in face if re.search(r"\bexact", i["text"], re.I)]
+        res.check("W2", f"no word on the face of {name} calls the picture exact", not said_exact, " | ".join(said_exact))
+        if name != CLOSING:
+            ids = {c for i in face for c in i["claims"]}
+            res.check("W2", f"the face of {name} has a line of credit and a line saying what is not shown", f"{name}.credit" in ids and f"{name}.notshown" in ids
+                      and sourced(f"{name}.credit"))
+    for lid, facts in PIECE_FACTS.items():
+        leaf = leaves.get(lid, {})
+        joined = " ".join(leaf.get("asserts", []) + list(leaf.get("values", {}).values()))
+        missing = [f for f in facts if f"K['{f}']" not in joined or K is None or f not in K]
+        res.check("W2", f"{lid} is checked against results both checkers decide: {', '.join(facts)}", leaf.get("status") == "checked" and not missing, ", ".join(missing))
+    bent = [i for i in lay.items if "text.bent" in i["claims"] and not i["folded"]]
+    res.check("W2", "the page says, in the open, how each picture is bent to fit", len(bent) >= 4 and leaves.get("text.bent", {}).get("status") == "pinned")
+    try:
+        pictures = json.loads(read("data/pictures.json"))
+        dims = [int(float(x)) for x in re.search(r"DIM = vec3\(([0-9.]+), ([0-9.]+), ([0-9.]+)\)", pictures["shaders"]["unreadFs"]).groups()]
+        lines_ok = K is not None and math.prod(dims) == math.prod(K["scale.lines_factors"]) and sorted(dims) == sorted(
+            [K["scale.lines_factors"][3], K["scale.lines_factors"][2], K["scale.lines_factors"][0] * K["scale.lines_factors"][1]])
+        recipe_free = all(f"RECIPE_{i}" in pictures["shaders"]["lightsFs"] for i in range(3)) and "p.x*p.y" not in pictures["shaders"]["lightsFs"].replace(" ", "")
+    except Exception as e:  # noqa: BLE001
+        dims, lines_ok, recipe_free = str(e), False, False
+    res.check("W2", "the closing image's block of lights multiplies out to the proof's line count, as the checkers factor it", lines_ok, str(dims))
+    res.check("W2", "the drawing program for Three Lights holds no formula of its own: the recipe is filled in from the data", recipe_free)
+
+    # ---- W3: moved by the visitor
+    ranges = {}
+    for t, a in page.tags:
+        if t == "input" and a.get("type") == "range" and a.get("aria-controls"):
+            ranges[a["aria-controls"]] = ranges.get(a["aria-controls"], 0) + 1
+    few = [a.get("id") for name, a, _ in views if "data-piece" in a and ranges.get(a.get("id"), 0) < 3]
+    res.check("W3", "each piece has sliders to turn, tilt and move the view without dragging", not few and len([1 for _, a, _ in views if "data-piece" in a]) == len(PIECES), ", ".join(str(f) for f in few))
+    res.check("W3", "the closing image has no controls", not any(a.get("aria-controls") == a2.get("id") for _, a2, _ in views if "data-closing" in a2 for t, a in page.tags))
+
+    # ---- W4: true about being new
+    claimed, never = [], []
+    for i in lay.items:
+        if not i["claims"] or not i["text"]:
+            continue
+        if NEVER_SEEN.search(i["text"]):
+            never.append(i["text"][:50])
+        if NOVELTY.search(i["text"]) and not all(sourced(c) or c in NOVELTY_OTHER_SENSE for c in i["claims"]):
+            claimed.append(f"{' '.join(i['claims'])}: “{NOVELTY.search(i['text']).group(0)}”")
+    table = page_strings(html) or {}
+    for lid, lines in table.items():
+        for k, s in lines.items():
+            if NOVELTY.search(s) and not sourced(lid):
+                claimed.append(f"{lid}/{k}")
+    res.check("W4", "every sentence that calls something new rests on an outside quotation", not claimed, "; ".join(sorted(set(claimed))[:6]))
+    res.check("W4", "the page does not say that anything has never been seen", not never, " | ".join(never))
+    log = read("docs/04-iterations.md")
+    res.check("W4", "the search for earlier pictures is recorded in the iteration log", "The search for earlier pictures" in log)
+
+    # ---- W6: what it is for
+    for name in PIECES + [CLOSING]:
+        account = [i for i in lay.items if i["piece"] == name and i["part"] and i["claims"]]
+        seen = []
+        for i in account:
+            if not seen or seen[-1] != i["part"]:
+                seen.append(i["part"])
+        res.check("W6", f"after {name}: what is in use today, what the result changed, and what is hoped for or not known, in that order", seen == PARTS, " > ".join(seen))
+        bad = []
+        for i in account:
+            if i["folded"]:
+                bad.append(f"{' '.join(i['claims'])} is folded away")
+            for c in i["claims"]:
+                leaf = leaves.get(c, {})
+                heading = c in ("text.use", "text.send")
+                if heading or leaf.get("kind") == "limit":
+                    continue
+                if i["part"] == "now" and not (sourced(c) or c in NO_USE_FOUND or (i["trial"] and leaf.get("status") == "checked")):
+                    bad.append(f"{c}: “in use today” needs an outside quotation")
+                if i["part"] == "changed" and not (sourced(c) or leaf.get("status") == "checked"):
+                    bad.append(f"{c}: “what the result changed” must be cited or checked")
+                if i["part"] == "hoped" and not (sourced(c) or leaf.get("kind") == "illustration"):
+                    bad.append(f"{c}: a hope must be someone's stated hope, quoted, or a plain statement that no use is known")
+        res.check("W6", f"after {name}: each sentence of the account is of the kind its part allows", not bad, "; ".join(bad[:4]))
+    trials = [i for i in lay.items if i["trial"]]
+    run = any(i["tag"] == "button" for i in trials) and any(CHECK_TABLE.get(c) == "A5" for i in trials for c in i["claims"])
+    res.check("W6", "one account is a demonstration the visitor runs, and its printed lines are tested under A5", run)
+    kept = {"voices": "d_benefit_code", "ceiling": "d_benefit_prime"}
+    missing = [f"{d} after {name}" for name, d in kept.items() if not any(d in i["claims"] and i["piece"] == name and i["part"] for i in lay.items)]
+    res.check("W6", "the accounts keep the statements that the gains are small", not missing and "d_benefit" in {c for i in lay.items for c in i["claims"]}, ", ".join(missing))
+
+    # ---- A6, as amended: the dispute is stated in every section that says the proof has been checked
+    by_section = {}
+    for i in lay.items:
+        for c in i["claims"]:
+            by_section.setdefault(i["section"], set()).add(c)
+    silent = sorted(sec for sec, ids in by_section.items() if ids & set(SAYS_CHECKED) and "d_disputed" not in ids)
+    there = [c for c in SAYS_CHECKED if any(c in ids for ids in by_section.values())]
+    res.check("A6", "wherever the page says the Riemann proof has been checked, the same section says that it is disputed", not silent and len(there) == len(SAYS_CHECKED),
+              ", ".join(silent) or "a leaf that says so is missing from the page")
 
 
 # ---------------------------------------------------------------- results
@@ -1261,6 +1466,15 @@ def main():
     check_ledger(res, K, ledger, sources, page, html, allow_unchecked)
     check_people(res, ledger)
     check_page_static(res, html, page, ledger)
+    check_pieces(res, K, ledger, html, page)
+    # GitHub Pages serves the repository's root. What it serves must be the page this program has just judged.
+    try:
+        with open(os.path.join(ROOT, "index.html"), "rb") as a, open(os.path.join(ROOT, "site/index.html"), "rb") as b:
+            same = a.read() == b.read()
+    except OSError:
+        same = False
+    res.check("A4", "the published copy at the repository's root (index.html) is this page, byte for byte", same and os.path.exists(os.path.join(ROOT, ".nojekyll")),
+              "" if same else "run: cp site/index.html index.html")
     run_node_tests(res, "A5", K, [("tools/page_core_test.mjs", "the page's own checking code was run outside a browser"),
                                   ("tools/page_ui_test.mjs", "the page's buttons and inputs were driven outside a browser")])
     for criterion, leaf_id in res.deferred:
@@ -1268,7 +1482,8 @@ def main():
     check_reviews(res)
 
     A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
-    a_ok = all(res.passed(c) for c in A)
+    W = ["W1", "W2", "W3", "W4", "W6"]      # W5 is the owner's alone and is never decided here
+    a_ok = all(res.passed(c) for c in A + W)
     c_ok = res.passed("C")
     b1 = res.passed("B1")
     sorries = [l for l in ledger["leaves"] if l["status"] == "sorry"]
@@ -1283,14 +1498,14 @@ def main():
         verdict, code = "constructive_proved", 0
     unchecked = " Quotations not re-checked on this machine." if res.unchecked_quotes else ""
     verdict_line = {
-        "incomplete": "incomplete. An A criterion, or the marking of the statements about people (C), has not passed.",
-        "review_open": "incomplete. Every A criterion and C pass, but the independent review (B1) has not passed: "
-                       "the constructive part is NOT yet proved.",
-        "constructive_proved": "constructive part proved. The hypothesis itself is NOT proved: "
+        "incomplete": "incomplete. An A or W criterion, or the marking of the statements about people (C), has not passed.",
+        "review_open": "incomplete. Every A and W criterion and C pass, but the independent review (B1) has not passed: "
+                       "the pieces are NOT yet built and checked.",
+        "constructive_proved": "pieces built and checked. The hypothesis itself is NOT proved: "
                                + (f"{len(sorries)} statements about people remain open (docs/05-study-protocol.md)." if sorries else
                                   "no sorry remains, and whether the measured answers support it is for the final report (docs/02-success-criteria.md)."),
     }[verdict] + unchecked
-    summary = {"verdict": verdict, "verdict_line": verdict_line, "exit": code, "A": {c: res.passed(c) for c in A}, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
+    summary = {"verdict": verdict, "verdict_line": verdict_line, "exit": code, "A": {c: res.passed(c) for c in A}, "W": {c: res.passed(c) for c in W}, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
                "sorries": [l["id"] for l in sorries], "leaves": counts, "quotations_unchecked": res.unchecked_quotes, "notes": res.notes,
                "failures": [{"criterion": c, **i} for c, items in res.criteria.items() for i in items if not i["ok"]]}
 
@@ -1301,9 +1516,11 @@ def main():
     titles = {"A1": "Real and credited", "A2": "True (two independent checkers agree)", "A3": "Traceable",
               "A4": "Self-contained", "A5": "Checkable by the visitor, and able to fail", "A6": "Honest about limits",
               "A7": "Plain and usable", "A8": "Carries over", "B1": "Survives attack (the Dragon)", "B2": "Plan reviewed (the Council)",
+              "W1": "Picture first", "W2": "Only the mathematics", "W3": "In three dimensions, moved by the visitor", "W4": "True about being new",
+              "W6": "Says what it is for",
               "C": "Statements about people are honestly marked"}
     print("avocado-troll: replaying the ledger\n")
-    for c in A + ["C", "B1", "B2"]:
+    for c in A + W + ["C", "B1", "B2"]:
         items = res.criteria.get(c, [])
         ok = res.passed(c)
         print(f"  {'PASS' if ok else 'FAIL'}  {c:2}  {titles[c]}  ({sum(i['ok'] for i in items)}/{len(items)} checks)")
@@ -1316,6 +1533,13 @@ def main():
               "pinned": "pinned, not checked (headings, instructions, examples)", "sorry": "sorry", "measured": "measured"}
     print("\n  Ledger: " + "; ".join(f"{counts[s]} {labels.get(s, s)}" for s in ("checked", "cited", "pinned", "measured", "sorry") if s in counts)
           + "".join(f"; {n} {s}" for s, n in sorted(counts.items()) if s not in labels))
+    try:
+        own = json.loads(read("proof/owner.json"))
+        said = own["reactions"][-1]
+        print(f"\n  W5  The owner looks at it: decided by the owner alone, never here.\n      Latest recorded reaction ({said['date']}, to {said['seen']}): “{said['words']}”"
+              + (f"\n      {own['not_yet_seen']}" if own.get("not_yet_seen") else ""))
+    except Exception:  # noqa: BLE001
+        print("\n  W5  The owner looks at it: decided by the owner alone, never here. No reaction is recorded in proof/owner.json.")
     print(f"\n  sorry count: {len(sorries)}   (statements only people can settle)")
     for l in sorries:
         print(f"    sorry  {l['id']}  {l['text']}")

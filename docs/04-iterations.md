@@ -202,3 +202,43 @@ That became criterion W6 (see the amendments to the second edition). What the so
 It also found something the page was missing. **The Riemann proof's formalisation is disputed in print.** J. L. Nielsen's manuscript says the archive "does not contain a proof of the Riemann Hypothesis" (as quoted in Eryk Schiller's audit, arXiv:2611.37492). Schiller's audit finds that the objection does "not, by themselves, invalidate a theorem accepted by a sound verification chain", and adds that "it is not a certification of the claimed proof". I have not read Nielsen's manuscript itself; no address for it was given. This becomes a tenth required disclosure. It also changes one sentence planned for The Ceiling: "the proof that none ever will" is too flat while the proof is contested.
 
 Two slips of mine caught before they reached the page: I had written that the 668 grid was "missing for 167 years" (that is the Riemann hypothesis's age), and that The Ceiling shows 26 lights reaching "the ring" when the picture has five rings.
+
+## The final page, assembled (2026-12-12)
+
+The page is now four pictures, each with its face and an account of what that mathematics is for, and the evidence from the first edition underneath. It is named "Wild, and exact".
+
+**What a visitor meets, in order.** The name and one sentence (27 words), a one-line study panel (12 words), then Three Lights. Under each picture: its face, a line the page works out (the level of the towers; how many lights are drawn and how many reach the rings), sliders that do what dragging does, and "What is it for?" in three parts. Then the closing image, an account of what checking by machine is for, and the three rungs of evidence as before.
+
+**The demonstration (W6).** Under Four Voices the visitor sends a small picture (64 by 40 dots, 32 shades) through noise twice: plainly, five cells a dot, and with the grid, where each pair of dots picks one of the grid's 1,336 rows and opposites. The receipt counts dots that arrived wrong. Tried in Node with the page's own code and a seeded generator before it went on the page:
+
+| Cells flipped in every hundred | Wrong, sent plainly (of 2,560) | Wrong, sent with the grid |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 10 | 1,037 | 0 |
+| 25 | 1,943 | 0 |
+| 33 | 2,198 | 0 |
+| 38 | 2,311 | 7 |
+| 42 | 2,379 | 491 |
+| 45 | 2,417 | 1,845 |
+| 50 | 2,468 | 2,493 |
+
+The guarantee is 166 flipped cells in a row of 668. At 33 in a hundred the worst row took 267 flips and still decoded, so the page says plainly that past 166 "there is no promise" and invites the visitor to raise the noise until it gives way. The price is on the page too: 668 cells for a message that fits in 11. The demonstration is fair in one respect I checked and unfair in one I state: both copies meet the same share of flipped cells, and the grid copy spends about 67 times as many cells. The page does not call this a benefit shown; it shows what this kind of code does.
+
+**What the hardened verifier forced.** The repair after the Dragon's second review made `./verify` refuse anything that can hide a sentence. Four things in the prototypes did not survive that, and I changed the page, not the rules:
+
+- *Words over the pictures.* The prototypes laid each face over its picture. No positioning, layers or transforms are allowed now. Each picture is a full-width block and its face is the block of words under it (amendment 4 to the second edition).
+- *Drawing programs in their own script blocks.* Only three script blocks are allowed. The drawing programs moved into the data block as `data/pictures.json`, and a test requires the page's copy to equal the file.
+- *`window`, reading text from the page, sentences in strings.* The picture code was rewritten without them. Every word under a picture comes from the page's one table of printed lines, as every receipt does.
+- *The word `location`.* Banned outright, because it is how a page navigates. WebGL has two calls with that word in their names, `getUniformLocation` and `getAttribLocation`, and there is no drawing without them. The ban now excepts exactly those two property names. The self-test has a case that reads the page's address beside a drawing call and requires it to be caught.
+
+**What moved.** `habit.start` now follows the first picture inside the header, so the page still opens on the picture and A8 still finds the habit before the rungs. The first edition's opening ("Found with a machine. Tested by you.") is now the heading of the evidence section.
+
+**Wording tightened against the sources before pinning.** "A question from 1939 got its answer" became "got an answer, for recipes with three or more inputs". The demonstration's promise past 166 flips ("very often") became "Past that there is no promise." "Early report" became "It is one report, accepted at one workshop." The face of The Ceiling had "The proof that none ever will"; while the proof is contested it reads "posted a proof that none ever will … Not everyone accepts it." Two sentences that were the page speaking about itself sat inside "What the result changed", which must be cited or checked; they moved out of the labelled parts.
+
+**The dispute.** `d_disputed` appears in three places: under The Ceiling, under the closing image, and in the evidence, in every section that says the proof was checked. `./verify` enforces that. I have not read Nielsen's manuscript, only Schiller's account of it, and the page attributes accordingly.
+
+**A disclosure from the second checker's author.** The isolated agent that added the fifteen new facts to `kernel_b.mjs` reported that, after its values were final, it listed the shared scratch folder and saw the names and sizes of files there, including `a.json` and `b.json` (the two checkers' outputs). It opened none, and did not change `kernel_b.mjs` afterwards. I record it because the independence of the two checkers is a rule of this project. Its values matched checker A's on first comparison.
+
+**Looked at in a real browser.** Chrome on a Linux desktop, window 1416 by 763 CSS pixels at two device pixels each, and a 390-pixel-wide frame in the same browser. All four pictures drew. Four Voices printed "Every tower: exactly 668." The Ceiling printed "Drawing 999,998 of 999,998 numbers. 26 reach the rings. The last is 5040." The demonstration at its opening setting printed a PASS with the worst row at 235 flips. No console errors. In the narrow frame the three small pictures of the demonstration wrapped unevenly, two and one; they now stay three across.
+
+**Not yet done, and so not final.** No real phone has shown this page. The owner has not seen it. The Dragon has not reviewed it.

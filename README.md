@@ -1,24 +1,27 @@
 # avocado-troll
 
-**Found with a machine. Checked by you.**
+**Wild, and exact.** Four live pictures drawn from mathematics that people found with AI systems in 2026, with what each is for, and the means to check them yourself.
 
-One web page, [`site/index.html`](site/index.html), on which anyone can test three mathematical results that AI systems helped find in 2026. Download the file and open it in a browser. It has no AI inside, sends nothing over the network, and runs every check on your own device.
+**Live: https://cgbarlow.github.io/avocado-troll/** (the file [`index.html`](index.html), which `./verify` requires to be [`site/index.html`](site/index.html) byte for byte). One file. No AI inside, nothing sent over the network, every check runs on your own device.
 
-| | What you do | What it shows |
+| Picture | Made from | Under it |
 | --- | --- | --- |
-| 1 | Feed three different inputs into a formula and get the same output; watch the determinant come out as −2. Then change a number and watch both checks fail. | The Jacobian conjecture, open since 1939, is false (Levent Alpöge with Claude, July 2026). |
-| 2 | Check all 222,778 pairs of rows of a 668 by 668 grid. Flip one cell out of 446,224 and watch the check find it. | A Hadamard matrix of order 668 exists (Alpöge, Voinov and Reynolds-Haertle with Claude, August 2026). |
-| 3 | Try to find a number above 5040 that breaks Robin's inequality, then have your device test every number up to one million. One such number would refute the Riemann hypothesis. | A consequence of the 17-million-line Lean proof of the Riemann hypothesis (Alpöge with Claude, November 2026), with an account of who checked that proof and what is still not understood. |
+| **Three Lights** | The counterexample to the Jacobian conjecture, open since 1939 (Levent Alpöge with Claude, July 2026) | Three different points that one recipe sends to the same place. Check it by hand; change a number and watch the check fail. |
+| **Four Voices** | The Hadamard matrix of order 668 (Alpöge, Voinov and Reynolds-Haertle with Claude, August 2026) | Four ragged strings that stack to a level line. Send a picture through noise with and without the grid. Check all 222,778 pairs of rows. |
+| **The Ceiling** | Robin's inequality, which holds if the Riemann hypothesis does (proof posted by Alpöge with Claude, November 2026) | A million numbers under a limit set in 1984. Have your device test every one. |
+| **The Unread** | That proof: 17,374,215 lines of Lean | One light for each line. Machines accept every line. No mathematician has read it through, and not everyone accepts it. |
 
 The idea the page teaches is one sentence: **ask a machine for an answer you can check.**
 
 ## Status
 
-**Changing direction.** The owner, the first real reader, found no delight or wonder in the iteration-2 checking page, and has set a new goal: wonder, made from these findings, visually striking and new. "Helps humanity significantly" is no longer required. A third Council proposed one piece, ["Three Lights"](docs/07-council-wonder.md), and a first live 3D prototype is in [`prototypes/three-lights.html`](prototypes/three-lights.html). The checking page below still passes all eight machine-decided criteria and becomes the evidence underneath the piece.
+**What is live** is the scrolling page above. `./verify` passes every criterion a program decides (A1 to A8, W1 to W4, W6) and the honest marking of the claims about people. **The independent review (B1) is open**: the Dragon's second round left findings that have been repaired but not re-judged, and no review covers the live page. So the verdict is "incomplete", and `./verify` says so.
 
-![Three curved sheets of light, drawn from the 2026 recipe](docs/img/three-lights-curved.jpg)
+**What is being built** is the third edition: the same four pictures as a guided, full-screen experience fit for a gallery. One room fills the screen at a time, the visitor goes on when ready, and everything else is one step down: why people cared, who the mathematicians were and what drove them, what the mathematics is for, something to try yourself, and the checks. It is written with a fourteen-year-old who likes mathematics in mind, and its aim is practical: a habit to use with any AI system, something learned, and something free for a parent, a teacher or a gallery to run. The criteria for it were reviewed by the Council and frozen before building ([third edition](docs/02-success-criteria.md)). A first prototype of the form is [`prototypes/gallery.html`](prototypes/gallery.html).
 
-Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
+Nothing here shows yet that anyone is moved, taught or helped. Those are claims about people, each recorded as a `sorry` until real people answer.
+
+Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 25 seconds.
 
 ## What this project is
 
@@ -35,13 +38,15 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 
 **Established, and checkable by you:**
 
-- The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 26 facts.
-- Every sentence on the page is recorded word for word in the ledger: 68 entries, each either checked by program or cited to an outside source with the exact supporting sentence (95 quotations, each found in the fetched copy of its source).
-- The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (81 checks).
-- The verifier itself can fail: 59 deliberate faults were introduced one at a time, most of them first used against it by an independent reviewer, and it catches all 59.
+- The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 41 facts.
+- Every sentence on the page is recorded word for word in the ledger. Of its 120 statements that are not about people, 40 are checked by program, 50 are cited to an outside source with the exact supporting sentence (182 quotations, each found in the fetched copy of its source), and 30 are headings, instructions and the page speaking about itself, recorded but not checked.
+- The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (152 checks). The pictures are tested for what they ask to be drawn, not for how they look: looks are recorded by eye.
+- The verifier itself can fail: 257 deliberate faults were introduced one at a time, most of them first used against it by an independent reviewer, and it catches every one.
 - The page carries a Content-Security-Policy that stops it loading anything. A reviewer showed this does not stop navigation or WebRTC, so it is a partial guarantee.
 
-**Not established (5 sorries):**
+- The Riemann proof is disputed in print, and the page says so wherever it says the proof was checked.
+
+**Not established (5 sorries, with two more to come in the third edition):**
 
 | | Claim from the prompt | What would settle it |
 | --- | --- | --- |
@@ -50,6 +55,8 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 | C3 | It calms people who fear AI and gives them hope | Worry falls and hope rises by half a point or more, beating a comparison group; a rise in worry counts against |
 | C4 | It unifies mathematicians | 10 or more who welcome AI and 10 or more who are troubled by it both rate their agreement at 4 out of 5 or higher |
 | C5 | It helps | Two weeks later, 30% say they have since asked an AI for an answer they could check |
+| C6 | Young people are drawn in, learn and want more (third edition) | 10 or more visitors aged 12 to 16, with a guardian's consent: 80% reach the last room, 60% get one "Try it yourself" right, and the median wish to learn more is 4 of 5 |
+| C7 | People who choose what galleries show would show it (third edition) | 3 or more such people; median 4 of 5 |
 
 The thresholds were fixed before anything was built. [The study protocol](docs/05-study-protocol.md) has the messages to send, and `tools/study_analyze.py` scores the answers. The page carries the questionnaire and a "Copy my answers" button, so a study needs nothing but the page and a way to reply.
 
@@ -72,7 +79,7 @@ The prompt asked for the working methods described by the Claude Code team in la
 | Loops with a machine-checked exit | Build, verify, attack, log; stop only when the verifier passes and no critical finding is open |
 | Keep agent-ready knowledge in the repository | [`CLAUDE.md`](CLAUDE.md) |
 
-Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work, found five critical faults in its first round, and in its second confirmed eleven repairs, found six incomplete and raised five new critical faults in the verifier ([findings](proof/findings.json), [iteration log](docs/04-iterations.md)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
+Also used, as the prompt suggested: the Campaign Mode **Council** reviewed each edition of the criteria before building and has raised 60 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work, found five critical faults in its first round, and in its second confirmed eleven repairs, found six incomplete and raised five new critical faults in the verifier ([findings](proof/findings.json), [iteration log](docs/04-iterations.md)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
 
 Whether this has been done before: three searches found no earlier page that lets non-specialists check these results, and no earlier ledger-and-verifier treatment of a claim like this one. That is "no precedent found", not proof that there is none.
 
@@ -81,12 +88,15 @@ Whether this has been done before: three searches found no earlier page that let
 | Path | What it is |
 | --- | --- |
 | [`site/index.html`](site/index.html) | The page. One file. |
+| [`index.html`](index.html) | The published copy that GitHub Pages serves. Identical to the page, and `./verify` checks that it is. |
+| [`proof/owner.json`](proof/owner.json) | The owner's reaction to each thing shown, word for word. |
+| [`prototypes/`](prototypes/) | Pictures and forms tried before they were built in. Not checked by `./verify`. |
 | [`verify`](verify) | Replays the ledger and prints the verdict. |
 | [`proof/ledger.json`](proof/ledger.json) | Every statement, with its status and its evidence. |
 | [`proof/sources.json`](proof/sources.json) | The sources, with retrieval date and SHA-256. |
 | [`proof/findings.json`](proof/findings.json) | The Dragon's findings and what was done about each. |
 | [`kernel/`](kernel/) | The two independent checkers (Python and Node). |
-| [`data/`](data/) | The counterexample's formulas and the grid's construction. |
+| [`data/`](data/) | The counterexample's formulas, the grid's construction, and the pictures' drawing programs. |
 | [`tools/`](tools/) | The page-code and button tests, the verifier's self-test, the wording recorder, the source re-fetcher, the study scorer. |
 | [`specs/`](specs/) | Criteria and agent briefs in AISP; the list of facts to compute. |
 | [`docs/00-prompt.md`](docs/00-prompt.md) | The original prompt. |

@@ -4,41 +4,35 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-claim="page.head">Check it yourself</title>
-<meta name="claude:search" data-claim="page.head" content="An interactive page where you test three real mathematical results that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a new Hadamard matrix of order 668, and consequences of the Riemann hypothesis proof. You press buttons, type numbers and try to make each check fail. It looks like a printed audit with receipt-style results. No AI runs inside the page and nothing leaves your device.">
+<title data-claim="page.head">Wild, and exact</title>
+<meta name="claude:search" data-claim="page.head" content="Four live 3D pictures drawn from mathematics that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a Hadamard matrix of order 668, and a proof of the Riemann hypothesis. Under each picture is a plain account of what that mathematics is used for, with a picture you send through noise. Further down you test each result yourself: press buttons, type numbers and try to make each check fail. A dark page with glowing pictures and receipt-style results. No AI runs inside the page and nothing leaves your device.">
 <style>
 :root {
-  /* Layout idea: one reading column, three numbered rungs, every check prints a receipt. */
-  --paper: #eef1f4;
-  --sheet: #ffffff;
-  --ink: #13202c;
-  --muted: #55636f;
-  --line: #c3ccd4;
-  --accent: #1b3fb8;
-  --pass: #0b6a3a;
-  --fail: #b0271f;
+  /* Layout idea: a dark room. Four wide pictures, each with a plain account under it; then the checks, which print receipts. */
+  --paper: #05070c;
+  --sheet: #0e141c;
+  --ink: #e6ebf0;
+  --muted: #9aa8b4;
+  --line: #2a3642;
+  --accent: #8fb0ff;
+  --pass: #5fd08f;
+  --fail: #ff8b80;
   --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #10161c; --sheet: #18212a; --ink: #e6ebf0; --muted: #9aa8b4; --line: #33404c;
-    --accent: #8fa8ff; --pass: #5fd08f; --fail: #ff8b80; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #10161c; --sheet: #18212a; --ink: #e6ebf0; --muted: #9aa8b4; --line: #33404c;
-  --accent: #8fa8ff; --pass: #5fd08f; --fail: #ff8b80; color-scheme: dark;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; }
-main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+main { max-width: 100%; margin: 0 auto; padding: 0 0 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+main > section, main > footer { width: 100%; max-width: 44rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+main > header, main > .piece { width: 100%; max-width: 100%; padding-left: 0; padding-right: 0; }
+main > .piece { border-top: 0; padding-top: 0; margin-top: 2.5rem; }
 h1, h2, h3, .label, .receipt, button, input, select, textarea, .formula { font-family: var(--font-mono); }
 h1 { font-size: clamp(1.9rem, 6.5vw, 3.1rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
 h3 { font-size: 1rem; margin: 0.5rem 0 0; text-transform: uppercase; letter-spacing: 0.06em; }
+h4 { font-family: var(--font-mono); font-size: 0.85rem; margin: 0; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
 p, ul, ol { margin: 0; }
 ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
 a { color: var(--accent); }
@@ -84,7 +78,25 @@ legend { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; pad
 blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--ink); }
 .sources { font-size: 0.95rem; }
 footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; }
-@media (max-width: 420px) { body { font-size: 1.05rem; } main { padding: 2rem 0.75rem 4rem; } .panel { padding: 0.75rem; } input.pt { width: 3.4rem; } .formula { white-space: normal; overflow-wrap: anywhere; } }
+.piece { display: flex; flex-direction: column; gap: 1rem; }
+.top, .face, .desk, .use { width: 100%; max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.top { padding-top: 2rem; }
+.use { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 0.5rem; }
+.part { display: flex; flex-direction: column; gap: 0.7rem; }
+.try { background: var(--sheet); border: 1px solid var(--line); padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.shots { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.shot { flex: 1 1 5rem; display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.shot canvas { width: 100%; }
+.sliders { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; padding: 0 1rem 1rem; }
+.sliders label { flex: 1 1 9rem; }
+.status { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); min-height: 1.5rem; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+canvas.view { width: 100%; height: auto; aspect-ratio: 2 / 1; border: 0; background: var(--paper); image-rendering: auto; touch-action: pan-y; cursor: grab; }
+@media (max-aspect-ratio: 3/4) { canvas.view { aspect-ratio: 4 / 5; } }
+@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 5/4) { canvas.view { aspect-ratio: 4 / 3; } }
+@media (min-aspect-ratio: 7/4) and (max-aspect-ratio: 9/4) { canvas.view { aspect-ratio: 5 / 2; } }
+@media (min-aspect-ratio: 9/4) { canvas.view { aspect-ratio: 3 / 1; } }
+@media (max-width: 420px) { body { font-size: 1.05rem; } main > section, main > footer, .top, .face, .desk, .use { padding-left: 0.75rem; padding-right: 0.75rem; } .panel { padding: 0.75rem; } input.pt { width: 3.4rem; } .formula { white-space: normal; overflow-wrap: anywhere; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 </style>
 </head>
@@ -92,30 +104,198 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
 <main>
 
 <header>
-  <p class="label" data-claim="intro.years">Three results from 2026 that you can test</p>
-  <h1 data-claim="intro.claim">Found with a machine. Tested by you.</h1>
-  <p class="lead" data-claim="intro.years">In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. On this page you check two of those results in full, on your own device. The third is too big for that, so you test what follows from it. Who found each result is taken from the people who announced it.</p>
-  <p class="habit" data-claim="habit.start">The idea to keep: ask a machine for an answer you can check.</p>
-  <p class="note" data-claim="page.noai">This page has no AI inside it. It sends nothing over the network. Every check runs on your own device.</p>
+  <div class="top">
+    <h1 data-claim="page.name">Wild, and exact</h1>
+    <p class="lead" data-claim="page.opening">Four pictures from the mathematics of 2026, drawn on your device. Each looks wild and hides something exact. Under each: what it is for.</p>
+    <details id="before" data-claim="text.study">
+      <summary>Taking part in a study of this page? Answer four questions first.</summary>
+      <div class="details-body">
+      <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
+      <div class="q"><span id="q-group-l">Which describes you best?</span>
+        <select id="q-group" aria-labelledby="q-group-l">
+          <option value="">Choose one</option>
+          <option value="reader">I am not a mathematician</option>
+          <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
+          <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
+          <option value="math-other">I am a mathematician and neither fits</option>
+        </select></div>
+      <div class="q"><span id="pre-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="pre-worry-q"><label><input type="radio" name="pre-worry" id="pre-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-worry" id="pre-worry-2" value="2">2</label><label><input type="radio" name="pre-worry" id="pre-worry-3" value="3">3</label><label><input type="radio" name="pre-worry" id="pre-worry-4" value="4">4</label><label><input type="radio" name="pre-worry" id="pre-worry-5" value="5">5 strongly agree</label></div></div>
+      <div class="q"><span id="pre-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="pre-hope-q"><label><input type="radio" name="pre-hope" id="pre-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-hope" id="pre-hope-2" value="2">2</label><label><input type="radio" name="pre-hope" id="pre-hope-3" value="3">3</label><label><input type="radio" name="pre-hope" id="pre-hope-4" value="4">4</label><label><input type="radio" name="pre-hope" id="pre-hope-5" value="5">5 strongly agree</label></div></div>
+      <div class="q"><span id="pre-overall-q">Overall, AI makes me feel</span><div class="scale" role="radiogroup" aria-labelledby="pre-overall-q"><label><input type="radio" name="pre-overall" id="pre-overall-1" value="1">1 mostly afraid</label><label><input type="radio" name="pre-overall" id="pre-overall-2" value="2">2</label><label><input type="radio" name="pre-overall" id="pre-overall-3" value="3">3</label><label><input type="radio" name="pre-overall" id="pre-overall-4" value="4">4</label><label><input type="radio" name="pre-overall" id="pre-overall-5" value="5">5 mostly hopeful</label></div></div>
+      </div>
+    </details>
+  </div>
+  <div class="piece" id="piece-lights">
+    <div class="stage" data-claim="text.lights"><canvas class="view" id="lights-view" data-piece="lights" role="img" aria-label="Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."></canvas></div>
+    <div class="face">
+      <h2 data-claim="text.lights">Three lights. One place.</h2>
+      <p data-claim="lights.what">A recipe moves every point in space, and never folds or flattens it. The picture unfolds into three curved sheets: every point the recipe sends onto one flat sheet. The three lights are different points that it sends to the very same spot. For 87 years nobody knew if such a recipe could do that.</p>
+      <p class="note" data-claim="lights.credit">Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system.</p>
+      <p class="note" data-claim="lights.notshown">Not shown: why it works. Heights are squeezed.</p>
+    </div>
+    <div class="desk">
+      <p class="status" id="lights-status" role="status" data-claim="out.nogl"></p>
+      <details class="move" data-claim="text.lights">
+        <summary>Move it without dragging</summary>
+        <div class="sliders">
+          <label>Turn<input type="range" id="lights-turn" aria-controls="lights-view" min="0" max="360" step="1" value="0"></label>
+          <label>Tilt<input type="range" id="lights-tilt" aria-controls="lights-view" min="-68" max="68" step="1" value="3"></label>
+          <label>Distance<input type="range" id="lights-far" aria-controls="lights-view" min="0" max="100" step="1" value="24"></label>
+          <label>Unfold<input type="range" id="lights-morph" aria-controls="lights-view" min="0" max="100" step="1" value="0"></label>
+        </div>
+      </details>
+    </div>
+    <div class="use" id="use-lights">
+      <h3 data-claim="text.use">What is it for?</h3>
+      <div class="part" data-part="now">
+        <h4 data-claim="text.use">In use today</h4>
+        <p data-claim="use.lights.now">Nothing. We looked for a use of this recipe and found none.</p>
+      </div>
+      <div class="part" data-part="changed">
+        <h4 data-claim="text.use">What the result changed</h4>
+        <p data-claim="use.lights.changed">A question from 1939 got an answer, for recipes with three or more inputs. Within days, other mathematicians had found a whole family of such recipes, and a picture of why they work.</p>
+      </div>
+      <div class="part" data-part="hoped">
+        <h4 data-claim="text.use">Hoped for, or not yet known</h4>
+        <p data-claim="use.lights.hoped">No use is known, and this page will not guess at one.</p>
+      </div>
+      <p data-claim="use.lights.check">The answer is also one you can test with school arithmetic. That part is further down this page.</p>
+    </div>
+  </div>
+  <div class="top">
+    <p class="habit" data-claim="habit.start">The idea to keep: ask a machine for an answer you can check.</p>
+  </div>
 </header>
 
-<details id="before" data-claim="text.study">
-  <summary>Taking part in a study of this page? Answer four questions first.</summary>
-  <div class="details-body">
-  <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
-  <div class="q"><span id="q-group-l">Which describes you best?</span>
-    <select id="q-group" aria-labelledby="q-group-l">
-      <option value="">Choose one</option>
-      <option value="reader">I am not a mathematician</option>
-      <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
-      <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
-      <option value="math-other">I am a mathematician and neither fits</option>
-    </select></div>
-  <div class="q"><span id="pre-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="pre-worry-q"><label><input type="radio" name="pre-worry" id="pre-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-worry" id="pre-worry-2" value="2">2</label><label><input type="radio" name="pre-worry" id="pre-worry-3" value="3">3</label><label><input type="radio" name="pre-worry" id="pre-worry-4" value="4">4</label><label><input type="radio" name="pre-worry" id="pre-worry-5" value="5">5 strongly agree</label></div></div>
-  <div class="q"><span id="pre-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="pre-hope-q"><label><input type="radio" name="pre-hope" id="pre-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-hope" id="pre-hope-2" value="2">2</label><label><input type="radio" name="pre-hope" id="pre-hope-3" value="3">3</label><label><input type="radio" name="pre-hope" id="pre-hope-4" value="4">4</label><label><input type="radio" name="pre-hope" id="pre-hope-5" value="5">5 strongly agree</label></div></div>
-  <div class="q"><span id="pre-overall-q">Overall, AI makes me feel</span><div class="scale" role="radiogroup" aria-labelledby="pre-overall-q"><label><input type="radio" name="pre-overall" id="pre-overall-1" value="1">1 mostly afraid</label><label><input type="radio" name="pre-overall" id="pre-overall-2" value="2">2</label><label><input type="radio" name="pre-overall" id="pre-overall-3" value="3">3</label><label><input type="radio" name="pre-overall" id="pre-overall-4" value="4">4</label><label><input type="radio" name="pre-overall" id="pre-overall-5" value="5">5 mostly hopeful</label></div></div>
+<section class="piece" id="piece-voices">
+  <div class="stage" data-claim="text.voices"><canvas class="view" id="voices-view" data-piece="voices" role="img" aria-label="A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."></canvas></div>
+  <div class="face">
+    <h2 data-claim="text.voices">Four ragged voices. One level line.</h2>
+    <p data-claim="voices.what">Each colour is one string of 166 beads, drawn as the strength of each rhythm in it. None is smooth. Stacked, all 165 towers stop at one height: 668. Flip one bead and the line breaks.</p>
+    <p class="note" data-claim="voices.credit">These strings build a grid of size 668, found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude in August 2026.</p>
+    <p class="note" data-claim="voices.notshown">Not shown: the grid itself. The picture is rounded; the line under it uses whole numbers.</p>
   </div>
-</details>
+  <div class="desk">
+    <div class="row" data-claim="text.voices">
+      <button type="button" id="voices-again">Stack them again</button>
+      <button type="button" class="quiet" id="voices-flip">Flip one bead</button>
+      <button type="button" class="quiet" id="voices-back">Put it back</button>
+    </div>
+    <p class="status" id="voices-status" role="status" aria-live="polite" data-claim="out.voices out.nogl"></p>
+    <details class="move" data-claim="text.voices">
+      <summary>Move it without dragging</summary>
+      <div class="sliders">
+        <label>Turn<input type="range" id="voices-turn" aria-controls="voices-view" min="0" max="360" step="1" value="34"></label>
+        <label>Tilt<input type="range" id="voices-tilt" aria-controls="voices-view" min="2" max="86" step="1" value="24"></label>
+        <label>Distance<input type="range" id="voices-far" aria-controls="voices-view" min="0" max="100" step="1" value="47"></label>
+      </div>
+    </details>
+  </div>
+  <div class="use" id="use-voices">
+    <h3 data-claim="text.use">What is it for?</h3>
+    <div class="part" data-part="now">
+      <h4 data-claim="text.use">In use today</h4>
+      <p data-claim="use.voices.now">Grids like this one become codes that fix errors. In 1971 such a code carried photos of Mars home from the Mariner 9 space probe. Some mobile networks use the same codes to keep one phone's signal apart from the next.</p>
+      <div class="try" id="send">
+        <h4 data-claim="text.send">Try it: send a picture through noise</h4>
+        <p data-claim="send.how">This small picture is sent twice. The first time, each dot goes as five cells. The second time, each pair of dots picks one row of the 668 grid, and the whole row is sent. On the way, noise flips cells at random. The receiver then picks the row nearest to what arrived.</p>
+        <div class="shots" data-claim="text.send">
+          <div class="shot"><canvas id="send-original" width="64" height="40" role="img" aria-label="The picture before it is sent: a lit ball with three dents."></canvas><p>As sent</p></div>
+          <div class="shot"><canvas id="send-plain" width="64" height="40" role="img" aria-label="The picture as it arrives when sent plainly. Noise has spoiled it."></canvas><p>Arrived, sent plainly</p></div>
+          <div class="shot"><canvas id="send-grid" width="64" height="40" role="img" aria-label="The picture as it arrives when sent with the grid."></canvas><p>Arrived, sent with the grid</p></div>
+        </div>
+        <div class="row" data-claim="text.send">
+          <label>Noise<input type="range" id="send-noise" min="0" max="50" step="1" value="30"></label>
+          <button type="button" id="send-run">Send it again</button>
+        </div>
+        <div class="receipt" id="send-out" role="status" aria-live="polite" data-claim="out.send">Not sent yet. Press "Send it again".</div>
+        <p data-claim="send.why">Any two rows of the grid differ in 334 cells. So the receiver gets the right row for certain when up to 166 cells are flipped. Past that there is no promise. Raise the noise and see where it gives way.</p>
+      </div>
+    </div>
+    <div class="part" data-part="changed">
+      <h4 data-claim="text.use">What the result changed</h4>
+      <p data-claim="use.voices.changed">For years, size 668 was the smallest grid nobody could build. Since August 2026 it can be built, and so can eleven other missing sizes.</p>
+      <p data-claim="d_benefit_code">The price is high. This code spends 668 cells on a message that fits in 11. So this grid is a small gain, not a tool that changes daily life.</p>
+    </div>
+    <div class="part" data-part="hoped">
+      <h4 data-claim="text.use">Hoped for, or not yet known</h4>
+      <p data-claim="use.voices.hoped">We found nobody using this grid itself. Smaller, older grids already do this work.</p>
+    </div>
+  </div>
+</section>
+
+<section class="piece" id="piece-ceiling">
+  <div class="stage" data-claim="text.ceiling"><canvas class="view" id="ceiling-view" data-piece="ceiling" role="img" aria-label="A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."></canvas></div>
+  <div class="face">
+    <h2 data-claim="text.ceiling">A million numbers. One ceiling.</h2>
+    <p data-claim="ceiling.what">Each light is a whole number, lifted by how richly it divides. The rings are a limit set in 1984. If one number past 5040 ever reached them, the Riemann hypothesis would be false.</p>
+    <p class="note" data-claim="ceiling.credit">Levent Alpöge, with Claude, posted a proof that none ever will, in November 2026. Machines accept it. No mathematician has read it through. Not everyone accepts it.</p>
+    <p class="note" data-claim="ceiling.notshown">Not shown: numbers past a million. Heights above the rings are squeezed.</p>
+  </div>
+  <div class="desk">
+    <p class="status" id="ceiling-status" role="status" aria-live="polite" data-claim="out.ceiling out.nogl"></p>
+    <details class="move" data-claim="text.ceiling">
+      <summary>Move it without dragging</summary>
+      <div class="sliders">
+        <label>Turn<input type="range" id="ceiling-turn" aria-controls="ceiling-view" min="0" max="360" step="1" value="20"></label>
+        <label>Tilt<input type="range" id="ceiling-tilt" aria-controls="ceiling-view" min="-25" max="86" step="1" value="12"></label>
+        <label>Distance<input type="range" id="ceiling-far" aria-controls="ceiling-view" min="0" max="100" step="1" value="60"></label>
+      </div>
+    </details>
+  </div>
+  <div class="use" id="use-ceiling">
+    <h3 data-claim="text.use">What is it for?</h3>
+    <div class="part" data-part="now">
+      <h4 data-claim="text.use">In use today</h4>
+      <p data-claim="use.ceiling.now">Prime numbers guard what you send online. <span data-define="prime">A prime is a whole number, bigger than one, that only one and itself divide.</span> One widely used lock for messages, called RSA, starts with two large primes that are kept secret. To find them, a device tests random numbers until it hits primes.</p>
+    </div>
+    <div class="part" data-part="changed">
+      <h4 data-claim="text.use">What the result changed</h4>
+      <p data-claim="use.ceiling.changed">The Riemann hypothesis is a claim about how the primes are spread out. <span data-define="hypothesis">For 167 years it was a hypothesis: a claim that nobody had proved.</span> One short test for primes, from 1976, was only known to be right if a wider form of that claim is true. If the proof stands, that test is certain.</p>
+      <p data-claim="d_benefit_prime">This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new is only that this short test is certain too.</p>
+      <p data-claim="d_disputed">Not everyone accepts the proof. A manuscript by J. L. Nielsen argues that the checked files do not hold a real proof of the hypothesis. Eryk Schiller rebuilt the files to test that objection. That report says the objection does not, by itself, break a result the checkers accept. It also says it is no guarantee that the proof is right. Andrew Granville and Maksym Radziwill, two mathematicians, have faulted the proof as unclear and not understood by people. The groups behind <span data-define="Lean">Lean, the language the proof is written in so that a computer can check every step,</span> say they have full confidence in it.</p>
+    </div>
+    <div class="part" data-part="hoped">
+      <h4 data-claim="text.use">Hoped for, or not yet known</h4>
+      <p data-claim="use.ceiling.hoped">The groups that checked the proof say they look forward to work that will help explain the ideas in it. What those ideas may be good for is not known.</p>
+    </div>
+  </div>
+</section>
+
+<section class="piece" id="piece-unread">
+  <div class="stage" data-claim="text.unread"><canvas class="view" id="unread-view" data-closing="unread" role="img" aria-label="A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."></canvas></div>
+  <div class="face">
+    <h2 data-claim="unread.what">17,374,215 lines. One light each.</h2>
+    <p data-claim="unread.what">A proof of Riemann's 167-year-old claim. Machines accept every line. No mathematician has read it through. Not everyone accepts it.</p>
+  </div>
+  <div class="desk">
+    <p class="status" id="unread-status" role="status" data-claim="out.nogl"></p>
+  </div>
+  <div class="use" id="use-method">
+    <h3 data-claim="text.use">What is checking by machine for?</h3>
+    <div class="part" data-part="now">
+      <h4 data-claim="text.use">In use today</h4>
+      <p data-claim="use.method.now">Proofs checked by machine already guard software. In 2009 a team reported such a proof for seL4, the core program of an operating system: its code does what its design says. That core is now common inside small built-in computers.</p>
+    </div>
+    <div class="part" data-part="changed">
+      <h4 data-claim="text.use">What the result changed</h4>
+      <p data-claim="use.method.changed">In 2026 a team had AI systems write proofs like that for real security code. The AI can be wrong and no harm is done, because a separate checker tests every proof. A wrong one does not get through.</p>
+    </div>
+    <div class="part" data-part="hoped">
+      <h4 data-claim="text.use">Hoped for, or not yet known</h4>
+      <p data-claim="use.method.hoped">That team says it hopes to make checked software easier to take up. It is one report, accepted at one workshop.</p>
+      <p data-claim="d_disputed">Not everyone accepts the proof pictured above. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either.</p>
+    </div>
+    <p data-claim="use.method.habit">That is the idea this page is built on. Let a machine find the answer. Then check it.</p>
+  </div>
+</section>
+
+<section id="evidence">
+  <p class="label" data-claim="intro.years">Three results from 2026 that you can test</p>
+  <h2 data-claim="intro.claim">Found with a machine. Tested by you.</h2>
+  <p class="lead" data-claim="intro.years">In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. On this page you check two of those results in full, on your own device. The third is too big for that, so you test what follows from it. Who found each result is taken from the people who announced it.</p>
+  <p class="note" data-claim="page.noai">This page has no AI inside it. It sends nothing over the network. Every check runs on your own device.</p>
+</section>
 
 <!-- ================= RUNG 1 ================= -->
 <section id="rung-1">
@@ -195,7 +375,7 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
     <div class="receipt" id="code-out" role="status" aria-live="polite" data-claim="out.code text.rung2">Not run yet. Press "Damage it and recover it".</div>
   </div>
   <p data-claim="had.mariner">A much smaller grid of the same kind carried the photos from the Mariner 9 space probe back from Mars in 1971.</p>
-  <p data-claim="d_benefit_code">The price is high. This code spends 668 cells on a message that fits in 11. So the new grid is a small gain, not a new tool for daily life.</p>
+  <p data-claim="d_benefit_code">The price is high. This code spends 668 cells on a message that fits in 11. So this grid is a small gain, not a tool that changes daily life.</p>
 </section>
 
 <!-- ================= RUNG 3 ================= -->
@@ -263,6 +443,7 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
   <h3 data-claim="text.rung3">What the checks do not give you</h3>
   <ul>
     <li data-claim="d_unread">Nobody has read the whole proof. It came as computer code, not as a paper, and no journal has published it yet. A shorter version exists, with about 76,000 lines of code. The people who made it say that no mathematician has read that one through either.</li>
+    <li data-claim="d_disputed">Not everyone accepts the proof. A manuscript by J. L. Nielsen argues that the checked files do not hold a real proof of the hypothesis. Eryk Schiller rebuilt the files to test that objection. That report says the objection does not, by itself, break a result the checkers accept. It also says it is no guarantee that the proof is right. Andrew Granville and Maksym Radziwill, two mathematicians, have faulted the proof as unclear and not understood by people. The groups behind <span data-define="Lean">Lean, the language the proof is written in so that a computer can check every step,</span> say they have full confidence in it.</li>
     <li data-claim="d_understanding">A checked proof is not an understood proof. The kernels say the steps are valid. They do not say why the claim is true. Sidharth Hariharan, a doctoral student who works with Lean, told Carnegie Mellon's student newspaper: "there's beginning to be a distinction between trust and understanding."</li>
     <li data-claim="d_scope">The check covers the Riemann hypothesis and <span data-define="L-function">one family of related problems, called Dirichlet L-functions</span>. Wider versions of the claim are not covered.</li>
     <li data-claim="d_residual_trust">You are still trusting something. The full checks were run by programs, on large machines, by a few people. Some of that work was done with an AI coding tool. A kernel can have bugs, and kernel bugs have been found before. What makes the checks worth trusting is that several kernels, written separately, all accepted the proof.</li>
@@ -280,6 +461,7 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
   <p class="label" data-claim="text.addsup">What it adds up to</p>
   <h2 data-claim="text.addsup">Hard to find. Easy to check.</h2>
   <p data-claim="sum.facts">People had tried to settle these three questions for decades and had not managed it. In 2026 people working with an AI system gave an answer to each. The third answer, the Riemann proof, has been checked by machine. As of December 2026 no journal had published it.</p>
+  <p data-claim="d_disputed">Not everyone accepts that proof. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either.</p>
   <p data-claim="text.addsup">You checked two of the answers yourself, and tested the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.</p>
   <p data-claim="text.addsup">You can use the same idea away from mathematics.</p>
   <ul>
@@ -299,6 +481,14 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
     <li data-claim="d_benefit">None of these results is a big practical tool today. The number test from the third rung is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together.</li>
     <li data-claim="d_unverified">Other claims from 2026 are not settled. One example is a claimed solution to a famous problem about how fluids flow, which has not been verified and whose credit is disputed. This page does not rely on any of them.</li>
     <li data-claim="d_feelings">Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions below are one way you can help.</li>
+  </ul>
+  <h3 data-claim="text.bent">How the pictures are bent to fit</h3>
+  <ul>
+    <li data-claim="text.bent">Three Lights: heights are drawn at two fifths of their true size, and far lines are drawn closer together than they are. While the picture unfolds, the shapes in between are ours, not mathematics. The room has edges. The sheets do not.</li>
+    <li data-claim="text.bent">Four Voices: tower heights are rounded so that they can be drawn. The line under the picture is worked out in whole numbers.</li>
+    <li data-claim="text.bent">The Ceiling: bigger numbers sit further out, but less and less so as they grow. Heights above the rings are squeezed. A slow device draws fewer lights, and says how many.</li>
+    <li data-claim="unread.block">The last picture: the lights sit in a block 2,141 long, 541 wide and 15 deep. That shape is our choice. Far lights blur into one glow.</li>
+    <li data-claim="text.bent">A graphics chip works in rounded numbers, so no picture here is exact. The exact work is in the checks.</li>
   </ul>
 </section>
 
@@ -333,6 +523,8 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
     <li data-claim="credits.claims">The claims you tested: Guy Robin; Lowell Schoenfeld; Gary Miller and Eric Bach. The Lean version of Robin's result is by <a href="https://github.com/kimihiro64/Robin1984">kimihiro64</a>.</li>
     <li data-claim="credits.questions">The question about recipes: Ott-Heinrich Keller. The 1859 claim: Bernhard Riemann. The grids: Jacques Hadamard.</li>
     <li data-claim="credits.quotes">Quoted: Sidharth Hariharan, in <a href="https://the-tartan.org/2026/12/07/alpoge-proves-the-riemann-hypothesis-using-ai-assistance-campus-reacts-with-optimism/">The Tartan</a>; Philip Engel, as quoted by <a href="https://bretkerr.substack.com/p/who-found-the-right-definition-inside">Bret Kerr</a>.</li>
+    <li data-claim="credits.uses">What the mathematics is used for: Wikipedia on the <a href="https://en.wikipedia.org/wiki/Hadamard_code">Hadamard code</a>, <a href="https://en.wikipedia.org/wiki/RSA_cryptosystem">RSA</a> and <a href="https://en.wikipedia.org/wiki/SeL4">seL4</a>; Natalia Klaus, Juan Conejero and Palina Tolmach, <a href="https://arxiv.org/abs/2605.30106">report</a>.</li>
+    <li data-claim="credits.dispute">The dispute: Eryk Schiller, <a href="https://arxiv.org/abs/2611.37492">audit</a>, which describes J. L. Nielsen's manuscript; Wikipedia, <a href="https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis">the article on the proof</a>.</li>
   </ul>
   <p class="note" data-claim="page.traceable">Every sentence on this page, and every line its buttons can print, is recorded in a list. Each statement of fact in that list is tied to a source or to a check that anyone can run again. Headings, instructions and examples are recorded word for word, but they are not checked. The list, the two checking programs and the tests of this page's own code are at <a href="https://github.com/cgbarlow/avocado-troll">github.com/cgbarlow/avocado-troll</a>.</p>
 </section>
@@ -344,111 +536,257 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
 </main>
 
 <script id="data" type="application/json">
-{"strings":{
-"out.jac":{
-  "line.a":"input A  ({point})  gives  ({image})",
-  "line.b":"input B  ({point})  gives  ({image})",
-  "line.c":"input C  ({point})  gives  ({image})",
-  "first.pass":"FIRST CHECK  PASS  three different inputs, one output",
-  "first.same":"FIRST CHECK  FAIL  two of the inputs are the same, so this shows nothing",
-  "first.differ":"FIRST CHECK  FAIL  the outputs are not all the same",
-  "second.pass":"SECOND CHECK  PASS  the determinant is {det} everywhere",
-  "second.varies":"SECOND CHECK  FAIL  the determinant changes from point to point ({terms} terms left after multiplying out)",
-  "second.zero":"SECOND CHECK  FAIL  the determinant is zero",
-  "pass":"PASS  Both checks pass. This recipe breaks the conjecture.",
-  "fail":"FAIL  A check failed. This recipe and these inputs do not break the conjecture.",
-  "time":"worked out exactly, with fractions, in {ms} ms on this device",
-  "fast":"worked out exactly, with fractions, in less than a millisecond on this device"},
-"text.rung1":{
-  "err.zero-division":"Could not run.  One of the inputs divides by zero.",
-  "err.bad-number":"Could not run.  One of the inputs is not a number I can read. Write a whole number, a fraction like -3/2, or a decimal like 6.5.",
-  "err.bad-char":"Could not run.  The recipe has a character I cannot read. Use numbers, x, y, z, + - * ^ and brackets.",
-  "err.ends-early":"Could not run.  The recipe ends too soon.",
-  "err.out-of-place":"Could not run.  The recipe has something out of place. Write multiplication with *, like 3*x*y.",
-  "err.big-power":"Could not run.  Powers above 12 are too big for this page.",
-  "err.extra":"Could not run.  The recipe has extra text at the end. Write multiplication with *, like 3*x*y.",
-  "err.unknown":"Could not run.  This recipe is too long or too tangled for this page."},
-"out.grid":{
-  "shape.yes":"a square grid, every cell black or white   yes",
-  "shape.no":"a square grid, every cell black or white   no",
-  "pairs":"pairs of rows compared   {pairs}",
-  "bad":"pairs that do not match in exactly half their cells   {bad}",
-  "pass":"PASS  every pair of rows matches in exactly half its cells",
-  "fail":"FAIL  this is not a grid of the special kind",
-  "located":"every failing pair involves row {row}; the changed cell is in column {col}",
-  "located.you":"every failing pair involves row {row}; the changed cell is in column {col} (you flipped row {yrow}, column {ycol})",
-  "many":"more than one cell has been changed",
-  "time":"checked in {ms} ms on this device",
-  "fast":"checked in less than a millisecond on this device"},
-"text.rung2":{
-  "flipped":"You flipped the cell in row {row}, column {col}. It is marked with a red square. Now press \"Check every pair of rows\".",
-  "back":"The grid is back as published. Press \"Check every pair of rows\".",
-  "err.cell":"Could not run.  Choose a row and a column from 0 to {max}.",
-  "err.code":"Could not run.  Choose a row from 0 to {max} and from 0 to 300 cells to damage."},
-"out.code":{
-  "gap":"any two messages differ in at least {gap} cells (worked out on this device)",
-  "sent":"sent row {row}; damaged {count} of {cells} cells (marked under the strip)",
-  "nearest":"nearest message to what arrived: row {row}, {away} cells away",
-  "nearest.tie":"nearest message to what arrived: row {row}, {away} cells away (tied with another)",
-  "opposite":"nearest message to what arrived: the opposite of row {row}, {away} cells away",
-  "opposite.tie":"nearest message to what arrived: the opposite of row {row}, {away} cells away (tied with another)",
-  "pass":"PASS  recovered the row that was sent",
-  "fail":"FAIL  did not recover the row that was sent",
-  "safe":"With {safe} or fewer damaged cells, recovery is guaranteed.",
-  "unsafe":"Above {safe} damaged cells there is no guarantee. Sometimes it still works. Sometimes it fails."},
-"out.robin":{
-  "number":"number                   {n}  =  {factors}",
-  "sigma":"sum of its divisors      {sigma}",
-  "limit":"the limit                {limit}",
-  "pct":"the sum is {pct}% of the limit",
-  "above.fail":"FAIL  This number reaches the limit. If this page has no bug, the Riemann hypothesis is false. Check it again elsewhere before telling anyone.",
-  "above.pass":"PASS  below the limit, as the proof says it must be",
-  "small.reaches":"REACHES THE LIMIT  This is allowed: the claim only covers numbers above 5040.",
-  "small.below":"BELOW THE LIMIT  The claim only covers numbers above 5040, so this one does not count either way.",
-  "time":"worked out in {ms} ms on this device",
-  "fast":"worked out in less than a millisecond on this device"},
-"out.scan":{
-  "tested":"tested every whole number up to {top}",
-  "small":"numbers at or below 5040 that reach the limit: {count}",
-  "list":"{list}",
-  "above":"numbers above 5040 that reach the limit: {count}",
-  "closest":"closest above 5040: {n}, at {pct}% of the limit",
-  "pass":"PASS  no number above 5040 reaches the limit",
-  "fail":"FAIL  a number above 5040 reaches the limit",
-  "time":"worked out in {ms} ms on this device",
-  "fast":"worked out in less than a millisecond on this device"},
-"out.psi":{
-  "range":"worked out on this device for every number from 74 to {top}",
-  "closest":"closest the gap comes: {pct}% of the limit, just below {x}",
-  "pass":"PASS  the gap stays inside the limit",
-  "fail":"FAIL  the gap reached the limit",
-  "chart.limit":"limit",
-  "chart.range":"numbers from 74 to {top}"},
-"out.prime":{
-  "number":"number  {n}",
-  "small":"PRIME.  It is too small to need the test.",
-  "prime":"PRIME, for certain.  It passed the test with every starting number up to {top}.",
-  "even":"NOT PRIME.  It is even, so two divides it.",
-  "composite":"NOT PRIME, for certain.  It fails the test with the starting number {witness}. Anyone can confirm that one step.",
-  "time":"worked out in {ms} ms on this device",
-  "fast":"worked out in less than a millisecond on this device"},
-"text.rung3":{
-  "err.range":"Could not run.  Type a whole number from 3 up to a million billion (1 followed by 15 zeros).",
-  "err.digits":"Could not run.  Type a whole number with up to 40 digits.",
-  "err.small":"Could not run.  Type a whole number from 2 up.",
-  "err.unknown":"Could not run.  Something went wrong with that number."},
-"text.study":{
-  "copied":"Copied. Nothing was sent anywhere. Paste it into a message to whoever shared this page.",
-  "select":"Your answers are in the box above. Select the text and copy it."}},
-"jacobian":{"map":["(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)","y + 3*x*(1+x*y)^2*z + 3*x*y^2*(4+3*x*y)","2*x - 3*x^2*y - x^3*z"],"points":[["0","0","-1/4"],["1","-3/2","13/2"],["-1","3/2","13/2"]]},
-"hadamard":{"order":668,"n":166,
-"a":"+++-+-+-+-+--+--+++-++----++--+----+-----+++---++-+---+++++++-+--+-+-+--++-+--+--+----+-+-+-+-++-++---+--++++--++-++++-+++++--+---++-+---+++++++++--+-+-+--++-+--+--+-",
-"b":"+++-----+++++---++--+-+-+-+--+---+-+-++-++-+-++++++-++-++-+--+-+--+-+--+---+---+++++++-----+++++---++--+-+-+-+--+---+-+-++-+--++------+--+--+-++-++++-+-++-+++-+++----",
-"c":"---+++---++----+++-++----+---+--+-++++++++-+++-+++-++-----+++-++++--+-+++--+-+-++++---+++---++----+++-++----+---+--+-+++++++-++--+---+--+++++---+----++-+---++-+-+----",
-"d":"-+-+--++---+---++--+--+++-+--++--+-++++++++---++++++--++-+---+-++-++++--++-+-+++----+-+--++---+---++--+---++-+--++--+-++++++--+++------++--+-+++-+--+----++--+-+---+++",
-"k":[[-1,1,1,-1],[1,-1,1,-1],[1,1,-1,-1],[-1,-1,-1,-1]],
-"tb":[[-1,-1,-1,1],[-1,-1,1,-1],[-1,1,-1,-1],[1,-1,-1,-1]],
-"lb":[[1,1,1,-1],[-1,-1,1,-1],[-1,1,-1,-1],[1,-1,-1,-1]]}}
+{
+ "strings": {
+  "out.jac": {
+   "line.a": "input A  ({point})  gives  ({image})",
+   "line.b": "input B  ({point})  gives  ({image})",
+   "line.c": "input C  ({point})  gives  ({image})",
+   "first.pass": "FIRST CHECK  PASS  three different inputs, one output",
+   "first.same": "FIRST CHECK  FAIL  two of the inputs are the same, so this shows nothing",
+   "first.differ": "FIRST CHECK  FAIL  the outputs are not all the same",
+   "second.pass": "SECOND CHECK  PASS  the determinant is {det} everywhere",
+   "second.varies": "SECOND CHECK  FAIL  the determinant changes from point to point ({terms} terms left after multiplying out)",
+   "second.zero": "SECOND CHECK  FAIL  the determinant is zero",
+   "pass": "PASS  Both checks pass. This recipe breaks the conjecture.",
+   "fail": "FAIL  A check failed. This recipe and these inputs do not break the conjecture.",
+   "time": "worked out exactly, with fractions, in {ms} ms on this device",
+   "fast": "worked out exactly, with fractions, in less than a millisecond on this device"
+  },
+  "text.rung1": {
+   "err.zero-division": "Could not run.  One of the inputs divides by zero.",
+   "err.bad-number": "Could not run.  One of the inputs is not a number I can read. Write a whole number, a fraction like -3/2, or a decimal like 6.5.",
+   "err.bad-char": "Could not run.  The recipe has a character I cannot read. Use numbers, x, y, z, + - * ^ and brackets.",
+   "err.ends-early": "Could not run.  The recipe ends too soon.",
+   "err.out-of-place": "Could not run.  The recipe has something out of place. Write multiplication with *, like 3*x*y.",
+   "err.big-power": "Could not run.  Powers above 12 are too big for this page.",
+   "err.extra": "Could not run.  The recipe has extra text at the end. Write multiplication with *, like 3*x*y.",
+   "err.unknown": "Could not run.  This recipe is too long or too tangled for this page."
+  },
+  "out.grid": {
+   "shape.yes": "a square grid, every cell black or white   yes",
+   "shape.no": "a square grid, every cell black or white   no",
+   "pairs": "pairs of rows compared   {pairs}",
+   "bad": "pairs that do not match in exactly half their cells   {bad}",
+   "pass": "PASS  every pair of rows matches in exactly half its cells",
+   "fail": "FAIL  this is not a grid of the special kind",
+   "located": "every failing pair involves row {row}; the changed cell is in column {col}",
+   "located.you": "every failing pair involves row {row}; the changed cell is in column {col} (you flipped row {yrow}, column {ycol})",
+   "many": "more than one cell has been changed",
+   "time": "checked in {ms} ms on this device",
+   "fast": "checked in less than a millisecond on this device"
+  },
+  "text.rung2": {
+   "flipped": "You flipped the cell in row {row}, column {col}. It is marked with a red square. Now press \"Check every pair of rows\".",
+   "back": "The grid is back as published. Press \"Check every pair of rows\".",
+   "err.cell": "Could not run.  Choose a row and a column from 0 to {max}.",
+   "err.code": "Could not run.  Choose a row from 0 to {max} and from 0 to 300 cells to damage."
+  },
+  "out.code": {
+   "gap": "any two messages differ in at least {gap} cells (worked out on this device)",
+   "sent": "sent row {row}; damaged {count} of {cells} cells (marked under the strip)",
+   "nearest": "nearest message to what arrived: row {row}, {away} cells away",
+   "nearest.tie": "nearest message to what arrived: row {row}, {away} cells away (tied with another)",
+   "opposite": "nearest message to what arrived: the opposite of row {row}, {away} cells away",
+   "opposite.tie": "nearest message to what arrived: the opposite of row {row}, {away} cells away (tied with another)",
+   "pass": "PASS  recovered the row that was sent",
+   "fail": "FAIL  did not recover the row that was sent",
+   "safe": "With {safe} or fewer damaged cells, recovery is guaranteed.",
+   "unsafe": "Above {safe} damaged cells there is no guarantee. Sometimes it still works. Sometimes it fails."
+  },
+  "out.robin": {
+   "number": "number                   {n}  =  {factors}",
+   "sigma": "sum of its divisors      {sigma}",
+   "limit": "the limit                {limit}",
+   "pct": "the sum is {pct}% of the limit",
+   "above.fail": "FAIL  This number reaches the limit. If this page has no bug, the Riemann hypothesis is false. Check it again elsewhere before telling anyone.",
+   "above.pass": "PASS  below the limit, as the proof says it must be",
+   "small.reaches": "REACHES THE LIMIT  This is allowed: the claim only covers numbers above 5040.",
+   "small.below": "BELOW THE LIMIT  The claim only covers numbers above 5040, so this one does not count either way.",
+   "time": "worked out in {ms} ms on this device",
+   "fast": "worked out in less than a millisecond on this device"
+  },
+  "out.scan": {
+   "tested": "tested every whole number up to {top}",
+   "small": "numbers at or below 5040 that reach the limit: {count}",
+   "list": "{list}",
+   "above": "numbers above 5040 that reach the limit: {count}",
+   "closest": "closest above 5040: {n}, at {pct}% of the limit",
+   "pass": "PASS  no number above 5040 reaches the limit",
+   "fail": "FAIL  a number above 5040 reaches the limit",
+   "time": "worked out in {ms} ms on this device",
+   "fast": "worked out in less than a millisecond on this device"
+  },
+  "out.psi": {
+   "range": "worked out on this device for every number from 74 to {top}",
+   "closest": "closest the gap comes: {pct}% of the limit, just below {x}",
+   "pass": "PASS  the gap stays inside the limit",
+   "fail": "FAIL  the gap reached the limit",
+   "chart.limit": "limit",
+   "chart.range": "numbers from 74 to {top}"
+  },
+  "out.prime": {
+   "number": "number  {n}",
+   "small": "PRIME.  It is too small to need the test.",
+   "prime": "PRIME, for certain.  It passed the test with every starting number up to {top}.",
+   "even": "NOT PRIME.  It is even, so two divides it.",
+   "composite": "NOT PRIME, for certain.  It fails the test with the starting number {witness}. Anyone can confirm that one step.",
+   "time": "worked out in {ms} ms on this device",
+   "fast": "worked out in less than a millisecond on this device"
+  },
+  "text.rung3": {
+   "err.range": "Could not run.  Type a whole number from 3 up to a million billion (1 followed by 15 zeros).",
+   "err.digits": "Could not run.  Type a whole number with up to 40 digits.",
+   "err.small": "Could not run.  Type a whole number from 2 up.",
+   "err.unknown": "Could not run.  Something went wrong with that number."
+  },
+  "text.study": {
+   "copied": "Copied. Nothing was sent anywhere. Paste it into a message to whoever shared this page.",
+   "select": "Your answers are in the box above. Select the text and copy it."
+  },
+  "out.nogl": {
+   "nogl": "Your device cannot draw this picture. Every check further down still works."
+  },
+  "out.voices": {
+   "level": "Every tower: exactly {level}.",
+   "flipped": "Flipped bead {bead} of string {string}. Towers now run from {lo} to {hi}.",
+   "uneven": "These strings do not stack level. Towers run from {lo} to {hi}."
+  },
+  "out.ceiling": {
+   "placing": "Working out the numbers.",
+   "placed": "Drawing {shown} of {all} numbers. {over} reach the rings. The last is {last}."
+  },
+  "out.send": {
+   "noise": "Noise: {share} cells in every hundred flipped on the way.",
+   "plain": "Sent plainly: {wrong} of {dots} dots arrived wrong.",
+   "pass": "PASS  sent with the grid: all {dots} dots arrived right.",
+   "fail": "FAIL  sent with the grid: {wrong} of {dots} dots arrived wrong.",
+   "worst": "The worst-hit row had {worst} of its {cells} cells flipped."
+  }
+ },
+ "jacobian": {
+  "map": [
+   "(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)",
+   "y + 3*x*(1+x*y)^2*z + 3*x*y^2*(4+3*x*y)",
+   "2*x - 3*x^2*y - x^3*z"
+  ],
+  "points": [
+   [
+    "0",
+    "0",
+    "-1/4"
+   ],
+   [
+    "1",
+    "-3/2",
+    "13/2"
+   ],
+   [
+    "-1",
+    "3/2",
+    "13/2"
+   ]
+  ]
+ },
+ "hadamard": {
+  "order": 668,
+  "n": 166,
+  "a": "+++-+-+-+-+--+--+++-++----++--+----+-----+++---++-+---+++++++-+--+-+-+--++-+--+--+----+-+-+-+-++-++---+--++++--++-++++-+++++--+---++-+---+++++++++--+-+-+--++-+--+--+-",
+  "b": "+++-----+++++---++--+-+-+-+--+---+-+-++-++-+-++++++-++-++-+--+-+--+-+--+---+---+++++++-----+++++---++--+-+-+-+--+---+-+-++-+--++------+--+--+-++-++++-+-++-+++-+++----",
+  "c": "---+++---++----+++-++----+---+--+-++++++++-+++-+++-++-----+++-++++--+-+++--+-+-++++---+++---++----+++-++----+---+--+-+++++++-++--+---+--+++++---+----++-+---++-+-+----",
+  "d": "-+-+--++---+---++--+--+++-+--++--+-++++++++---++++++--++-+---+-++-++++--++-+-+++----+-+--++---+---++--+---++-+--++--+-++++++--+++------++--+-+++-+--+----++--+-+---+++",
+  "k": [
+   [
+    -1,
+    1,
+    1,
+    -1
+   ],
+   [
+    1,
+    -1,
+    1,
+    -1
+   ],
+   [
+    1,
+    1,
+    -1,
+    -1
+   ],
+   [
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  ],
+  "tb": [
+   [
+    -1,
+    -1,
+    -1,
+    1
+   ],
+   [
+    -1,
+    -1,
+    1,
+    -1
+   ],
+   [
+    -1,
+    1,
+    -1,
+    -1
+   ],
+   [
+    1,
+    -1,
+    -1,
+    -1
+   ]
+  ],
+  "lb": [
+   [
+    1,
+    1,
+    1,
+    -1
+   ],
+   [
+    -1,
+    -1,
+    1,
+    -1
+   ],
+   [
+    -1,
+    1,
+    -1,
+    -1
+   ],
+   [
+    1,
+    -1,
+    -1,
+    -1
+   ]
+  ]
+ },
+ "pictures": {
+  "still": "(prefers-reduced-motion: reduce)",
+  "shaders": {
+   "flatVs": "#version 300 es\nin vec2 a;\nvoid main(){ gl_Position = vec4(a, 0.0, 1.0); }\n",
+   "lightsFs": "#version 300 es\nprecision highp float;\nout vec4 o;\nuniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd; uniform float uTheta, uTwinX, uBeat, uMorph, uRoom;\nconst float ZS = 0.4;\nvec3 recipe(vec3 p){ return vec3(RECIPE_0, RECIPE_1, RECIPE_2); }\nfloat first(vec3 p){ return RECIPE_0; }\nvec3 toMath(vec3 d){ return vec3(d.xy, d.z / ZS); }\nvec3 strand(float x){ return vec3(x, -1.5 / x, 6.5 / (x * x)); }\nfloat field(vec3 d){\n  vec2 n = vec2(-sin(uTheta), cos(uTheta));\n  float flat_ = dot(d.xy, n) * 2.2;\n  float home = -0.25 / (uTwinX * uTwinX);\n  float curved = asinh((first(toMath(d)) - home) * 2.0);\n  return mix(flat_, curved, uMorph);\n}\nvec3 marks(vec3 d){ return asinh(recipe(toMath(d)) * 3.0) * (1.4 / (1.0 + 0.45 * log(uRoom))); }\nfloat lineOf(float t, float w){\n  float d = abs(fract(t - 0.5) - 0.5);\n  float core = 1.0 - smoothstep(0.0, 1.6 * w + 0.004, d);\n  float halo = exp(-pow(d * 7.0, 2.0)) * 0.42;\n  float calm = 1.0 - smoothstep(0.18, 0.55, w);\n  return (core + halo) * calm + (1.0 - calm) * 0.075 / (1.0 + 1.5 * w);\n}\nfloat halo(vec3 ro, vec3 rd, vec3 c){ vec3 v = c - ro; float t = max(dot(v, rd), 0.0); vec3 d = v - rd * t; float k = dot(d, d); return 0.06 / (k * 9.0 + 0.06) * exp(-k * 1.6); }\nfloat glow(vec3 ro, vec3 rd, vec3 c, float r){ vec3 v = c - ro; float t = max(dot(v, rd), 0.0); vec3 d = v - rd * t; return r * r / (dot(d, d) + r * r * 0.02); }\nvec3 shade(vec3 h, vec3 rd, float dist){\n  float edge = (1.0 - smoothstep(3.0 * uRoom, 3.8 * uRoom, length(h.xy))) * smoothstep(1.55 - 3.35 * uRoom, 1.55 - 2.8 * uRoom, h.z) * (1.0 - smoothstep(1.55 + 2.8 * uRoom, 1.55 + 3.45 * uRoom, h.z));\n  if (edge <= 0.0) return vec3(0.0);\n  float e = 0.002, f0 = field(h);\n  vec3 n = normalize(vec3(field(h + vec3(e, 0.0, 0.0)) - f0, field(h + vec3(0.0, e, 0.0)) - f0, field(h + vec3(0.0, 0.0, e)) - f0) + 1e-9);\n  vec3 t1 = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(n, t1);\n  float facing = abs(dot(n, rd));\n  float foot = dist * (2.0 / (1.7 * min(uRes.x, uRes.y))) / max(facing, 0.22);\n  vec3 k0 = marks(h), k1 = (marks(h + t1 * e) - k0) / e, k2 = (marks(h + t2 * e) - k0) / e;\n  vec3 w = sqrt(k1 * k1 + k2 * k2) * foot;\n  float a = lineOf(k0.x, w.x) * (1.0 - uMorph), b = lineOf(k0.y, w.y), c = lineOf(k0.z, w.z);\n  vec3 lines = a * vec3(0.10, 0.62, 1.00) + b * vec3(1.00, 0.16, 0.50) + c * vec3(1.00, 0.70, 0.18);\n  float rim = pow(1.0 - facing, 3.0);\n  vec3 body = vec3(0.016, 0.022, 0.04) + uMorph * (vec3(0.10, 0.22, 0.42) * rim + vec3(0.018, 0.034, 0.07) * (0.5 + 0.5 * n.z));\n  return edge * (lines * (0.85 + 0.5 * rim) + body);\n}\nvoid main(){\n  vec2 uv = (gl_FragCoord.xy * 2.0 - uRes) / min(uRes.x, uRes.y);\n  vec3 rd = normalize(uFwd * 1.7 + uRight * uv.x + uUp * uv.y), ro = uEye;\n  vec3 col = vec3(0.012, 0.017, 0.032) * (1.0 - 0.09 * dot(uv, uv));\n  vec3 lo = vec3(-3.8 * uRoom, -3.8 * uRoom, 1.55 - 3.35 * uRoom), hi = vec3(3.8 * uRoom, 3.8 * uRoom, 1.55 + 3.45 * uRoom);\n  vec3 inv = 1.0 / rd, ta3 = (lo - ro) * inv, tb3 = (hi - ro) * inv, tmn = min(ta3, tb3), tmx = max(ta3, tb3);\n  float ta = max(max(tmn.x, tmn.y), max(tmn.z, 0.0)), tb = min(tmx.x, min(tmx.y, tmx.z));\n  if (tb > ta) {\n    const int N = 176;\n    float dt = (tb - ta) / float(N), jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);\n    float tp = ta + jit * dt * 0.3, fp = field(ro + rd * tp), through = 1.0; int hits = 0;\n    for (int i = 1; i <= N; i++) {\n      float tc = ta + (float(i) + jit * 0.3) * dt, fc = field(ro + rd * tc);\n      if (fp * fc < 0.0) {\n        float a = tp, b = tc, fa = fp;\n        for (int k = 0; k < 6; k++) { float mid = 0.5 * (a + b), fm = field(ro + rd * mid); if (fa * fm <= 0.0) { b = mid; } else { a = mid; fa = fm; } }\n        float th = 0.5 * (a + b);\n        col += through * shade(ro + rd * th, rd, th);\n        through *= 0.62; hits++; if (hits >= 5) break;\n      }\n      tp = tc; fp = fc;\n    }\n  }\n  float beads = 0.0;\n  float x0 = 0.62 / sqrt(uRoom), grow = pow(2.25 * uRoom / x0, 1.0 / 29.0), br = 0.012 * uRoom;\n  for (int i = 0; i < 30; i++) {\n    float x = x0 * pow(grow, float(i)); vec3 sp = strand(x);\n    vec3 d1 = vec3(sp.xy, sp.z * ZS), d2 = vec3(-sp.xy, sp.z * ZS), d3 = vec3(0.0, 0.0, -0.25 / (x * x) * ZS);\n    beads += glow(ro, rd, d1, br) + glow(ro, rd, d2, br) + glow(ro, rd, d3, br * 0.7);\n  }\n  col += vec3(0.55, 0.75, 1.0) * min(beads, 6.0) * 0.05;\n  vec3 tw = strand(uTwinX);\n  vec3 L1 = vec3(tw.xy, tw.z * ZS), L2 = vec3(-tw.xy, tw.z * ZS), L3 = vec3(0.0, 0.0, -0.25 / (uTwinX * uTwinX) * ZS);\n  float pulse = 0.82 + 0.18 * uBeat;\n  float lr = 0.075 * sqrt(uRoom); float g = glow(ro, rd, L1, lr) + glow(ro, rd, L2, lr) + glow(ro, rd, L3, lr);\n  float wide = halo(ro, rd, L1) + halo(ro, rd, L2) + halo(ro, rd, L3);\n  col += vec3(1.0, 0.97, 0.9) * g * 0.16 * pulse + vec3(0.75, 0.88, 1.0) * wide * (0.30 + 0.25 * uBeat);\n  col = 1.0 - exp(-col * 1.35);\n  col = pow(col, vec3(0.92));\n  o = vec4(col, 1.0);\n}\n",
+   "voicesVs": "#version 300 es\nin vec3 p; in vec3 nrm; in vec4 col;\nuniform mat4 uM; uniform float uPx;\nout vec3 vN; out vec4 vC; out vec3 vP;\nvoid main(){ vN = nrm; vC = col; vP = p; gl_Position = uM * vec4(p, 1.0); gl_PointSize = uPx; }\n",
+   "voicesFs": "#version 300 es\nprecision highp float;\nin vec3 vN; in vec4 vC; in vec3 vP;\nuniform vec3 uEye;\nout vec4 o;\nvoid main(){\n  if (vC.a > 1.5) { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; o = vec4(vC.rgb, 1.0); return; }\n  if (vC.a > 0.5) { o = vec4(vC.rgb, 1.0); return; }\n  vec3 n = normalize(vN), L = normalize(vec3(0.4, 0.9, 0.3)), v = normalize(uEye - vP);\n  float lam = max(dot(n, L), 0.0), rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);\n  float low = smoothstep(-0.05, 0.5, vP.y);\n  vec3 c = vC.rgb * (0.26 + 0.74 * lam) * (0.55 + 0.45 * low) + vC.rgb * rim * 0.55 + vec3(rim * 0.07);\n  o = vec4(c, 1.0);\n}\n",
+   "ceilingVs": "#version 300 es\nin vec4 p;\nuniform mat4 uM; uniform float uPx;\nout float vR; out float vRib;\nvoid main(){\n  vRib = p.w > 9.0 ? 1.0 : 0.0; vR = p.w > 9.0 ? p.w - 10.0 : p.w;\n  gl_Position = uM * vec4(p.xyz, 1.0);\n  float big = vR >= 1.0 ? 5.0 : (vRib > 0.5 ? 2.6 : 0.8 + 1.5 * smoothstep(0.6, 1.0, vR));\n  gl_PointSize = max(1.0, uPx * big / gl_Position.w);\n}\n",
+   "ceilingFs": "#version 300 es\nprecision highp float;\nin float vR; in float vRib;\nuniform float uLine;\nout vec4 o;\nvoid main(){\n  if (uLine > 0.5) { o = vec4(vec3(0.62, 0.80, 1.0) * uLine * 0.5, 1.0); return; }\n  vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.25, 0.0, dot(d, d));\n  vec3 blue = vec3(0.10, 0.30, 0.80), pink = vec3(1.0, 0.20, 0.52), gold = vec3(1.0, 0.76, 0.26);\n  vec3 c = mix(mix(blue, pink, smoothstep(0.35, 0.75, vR)), gold, smoothstep(0.75, 0.98, vR));\n  float gain = 0.10 + 0.5 * smoothstep(0.5, 1.0, vR);\n  if (vRib > 0.5) { c = gold; gain = 0.9; }\n  if (vR >= 1.0) { c = vec3(1.0); gain = 1.0; }\n  o = vec4(c * a * gain, 1.0);\n}\n",
+   "unreadFs": "#version 300 es\nprecision highp float;\nout vec4 o;\nuniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd; uniform float uTan;\nconst vec3 DIM = vec3(2141.0, 15.0, 541.0);\nconst float R = 0.105;\nvoid main(){\n  vec2 uv = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y;\n  vec3 rd = normalize(uFwd + (uRight * uv.x + uUp * uv.y) * uTan);\n  float px = 2.0 * uTan / uRes.y;\n  vec3 col = vec3(0.012, 0.017, 0.032);\n  vec3 gold = vec3(1.0, 0.80, 0.42), blue = vec3(0.35, 0.62, 1.0), pink = vec3(1.0, 0.36, 0.62);\n  if (abs(rd.y) > 1e-4) {\n    for (int j = 0; j < 15; j++) {\n      float y = float(j), t = (y - uEye.y) / rd.y;\n      if (t <= 0.0) continue;\n      vec3 h = uEye + rd * t;\n      float fp = t * px, R2 = R * R + fp * fp;\n      vec2 q = h.xz, base = floor(q);\n      float blob = 0.0;\n      for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {\n        vec2 c = base + vec2(float(a), float(b));\n        if (c.x < 0.0 || c.y < 0.0 || c.x > DIM.x - 1.0 || c.y > DIM.z - 1.0) continue;\n        vec3 v = vec3(c.x, y, c.y) - uEye; float along = dot(v, rd);\n        blob += exp(-(dot(v, v) - along * along) / R2);\n      }\n      blob *= R * R / R2;\n      float soft = fp / max(abs(rd.y), 0.05) + 0.01;\n      float edge = min(min(q.x + 0.5, DIM.x - 0.5 - q.x), min(q.y + 0.5, DIM.z - 0.5 - q.y));\n      float mean = 3.14159 * R * R / max(abs(rd.y), 0.06) * smoothstep(-soft, soft, edge);\n      float g = mix(blob, mean, smoothstep(0.14, 0.5, fp / sqrt(max(abs(rd.y), 0.03))));\n      float depth = y / 14.0;\n      vec3 tint = mix(blue, gold, depth * depth) + pink * 0.25 * (1.0 - abs(depth * 2.0 - 1.0));\n      col += tint * g * exp(-t * 0.00035);\n    }\n  }\n  col = 1.0 - exp(-col * 0.8);\n  col = mix(col, col * vec3(1.0, 0.93, 0.80), smoothstep(0.5, 1.0, col.g));\n  o = vec4(pow(col, vec3(0.92)), 1.0);\n}\n"
+  }
+ }
+}
 </script>
 
 <script id="core">
@@ -760,7 +1098,93 @@ var Core = (function () {
     return { verdict: 'prime', bases: Number(top) - 1, top: Number(top) };
   }
 
-  return {
+
+  // ---------- the pictures: the numbers they draw, worked out here so they can be tested off the page ----------
+  // The recipe's text turned into drawing code for the graphics chip. It is the same text the exact check reads.
+  function drawingCode(text) {
+    var t = [], i = 0, p = 0;
+    while (i < text.length) {
+      var c = text[i];
+      if (c === ' ') { i++; }
+      else if (c >= '0' && c <= '9') { var j = i; while (j < text.length && text[j] >= '0' && text[j] <= '9') j++; t.push({ k: 'n', v: text.slice(i, j) }); i = j; }
+      else if ('xyz'.indexOf(c) >= 0) { t.push({ k: 'v', v: c }); i++; }
+      else if ('+-*^()'.indexOf(c) >= 0) { t.push({ k: c }); i++; }
+      else throw problem('unknown');
+    }
+    function peek() { return p < t.length ? t[p].k : null; }
+    function expr() { var a = term(); while (peek() === '+' || peek() === '-') { var op = t[p++].k, b = term(); a = a + (op === '+' ? ' + ' : ' - ') + b; } return a; }
+    function term() { var a = unary(); while (peek() === '*') { p++; a = a + '*' + unary(); } return a; }
+    function unary() { if (peek() === '-') { p++; return '-' + unary(); } return power(); }
+    function power() { var a = atom(); if (peek() === '^') { p++; if (peek() !== 'n') throw problem('unknown'); var e = Number(t[p++].v), r = a; for (var n = 1; n < e; n++) r = r + '*' + a; return r; } return a; }
+    function atom() {
+      var k = peek();
+      if (k === 'n') return t[p++].v + '.0';
+      if (k === 'v') return 'p.' + t[p++].v;
+      if (k === '(') { p++; var a = expr(); if (peek() !== ')') throw problem('unknown'); p++; return '(' + a + ')'; }
+      throw problem('unknown');
+    }
+    var out = expr();
+    if (p !== t.length) throw problem('unknown');
+    return out;
+  }
+  // A string of beads as numbers: + is 1, - is -1.
+  function beads(text) { var out = []; for (var i = 0; i < text.length; i++) out.push(text[i] === '+' ? 1 : -1); return out; }
+  // The strength of each rhythm in one string of beads. Ordinary (rounded) arithmetic: this is what the towers are drawn from.
+  function rhythms(s) {
+    var n = s.length, out = new Float64Array(n);
+    for (var w = 0; w < n; w++) { var re = 0, im = 0; for (var j = 0; j < n; j++) { var ang = 2 * Math.PI * j * w / n; re += s[j] * Math.cos(ang); im += s[j] * Math.sin(ang); } out[w] = re * re + im * im; }
+    return out;
+  }
+  // Whole numbers only. For each shift, how much each string of beads overlaps a shifted copy of itself, added over all four.
+  // If every total is the same number c, every tower but the still one is exactly (beads in all) - c high.
+  function levelCheck(seqs) {
+    var n = seqs[0].length, totals = [], level = null, same = true, shift, k, j, total;
+    for (shift = 1; shift < n; shift++) { total = 0; for (k = 0; k < seqs.length; k++) for (j = 0; j < n; j++) total += seqs[k][j] * seqs[k][(j + shift) % n]; totals.push(total); if (total !== totals[0]) same = false; }
+    if (same) level = seqs.length * n - totals[0];
+    return { level: level, totals: totals };
+  }
+  // Robin's ratio for every number from 3 to N: the divisor total over the limit. At 1 or more, the number reaches the limit.
+  function robinField(N, tighten) {
+    var sigma = new Float64Array(N + 1), ratio = new Float64Array(N + 1), scale = tightened(tighten), d, m, over = 0, last = 0;
+    for (d = 1; d <= N; d++) for (m = d; m <= N; m += d) sigma[m] += d;
+    for (m = 3; m <= N; m++) { ratio[m] = sigma[m] / (robinLimit(m) * scale); if (ratio[m] >= 1) { over++; last = m; } }
+    return { ratio: ratio, over: over, last: last };
+  }
+
+  // ---------- what a grid is for: a picture sent through noise ----------
+  // A made-up test picture: a lit ball with three dents and a few far dots, in 32 shades (0 is black, 31 is brightest).
+  function testPicture(w, h) {
+    var out = new Uint8Array(w * h), cx = w * 0.5, cy = h * 0.52, R = h * 0.44, i = 0, dents = [[-0.3, 0.2, 0.22], [0.35, -0.3, 0.16], [0.1, 0.45, 0.12]];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var dx = (x + 0.5 - cx) / R, dy = (y + 0.5 - cy) / R, d2 = dx * dx + dy * dy, v = 0;
+      if (d2 < 1) {
+        var light = 0.25 + 0.75 * Math.max(0, 0.55 * dx - 0.35 * dy + 0.75 * Math.sqrt(1 - d2));
+        for (var k = 0; k < dents.length; k++) { var e = Math.sqrt((dx - dents[k][0]) * (dx - dents[k][0]) + (dy - dents[k][1]) * (dy - dents[k][1])) / dents[k][2]; if (e < 1) light *= 0.62 + 0.3 * e; else if (e < 1.25) light *= 1.12; }
+        v = Math.round(31 * Math.min(1, light));
+      } else if ((x * 7 + y * 13) % 53 === 0) v = 20;
+      out[i++] = v;
+    }
+    return out;
+  }
+  // Send the picture twice through the same kind of noise. share is the chance that any one cell is flipped on the way.
+  // Plainly: each dot is five cells. With the grid: each pair of dots picks one row (or one row turned over), and the whole row is sent.
+  function sendPicture(P, dots, share, random) {
+    var plain = new Uint8Array(dots.length), coded = new Uint8Array(dots.length), wrongPlain = 0, wrongCoded = 0, cells = 0, flips = 0, worst = 0, i, b, k;
+    if (dots.length % 2 || 1024 > 2 * P.n) throw problem('unknown');
+    for (i = 0; i < dots.length; i++) { var v = dots[i]; for (b = 0; b < 5; b++) if (random() < share) v ^= (1 << b); plain[i] = v; if (v !== dots[i]) wrongPlain++; }
+    for (i = 0; i < dots.length; i += 2) {
+      var word = codeword(P, dots[i] * 32 + dots[i + 1]), hit = 0;
+      for (k = 0; k < P.n; k++) if (random() < share) { word[k >>> 5] ^= (1 << (k & 31)); hit++; }
+      cells += P.n; flips += hit; if (hit > worst) worst = hit;
+      var got = decode(P, word).index;
+      coded[i] = (got >>> 5) & 31; coded[i + 1] = got & 31;
+      if (coded[i] !== dots[i]) wrongCoded++;             // a dot is wrong when the dot that arrived differs from the dot sent
+      if (coded[i + 1] !== dots[i + 1]) wrongCoded++;
+    }
+    return { plain: plain, coded: coded, wrongPlain: wrongPlain, wrongCoded: wrongCoded, cells: cells, plainCells: dots.length * 5, flips: flips, worst: worst };
+  }
+
+  return { drawingCode: drawingCode, beads: beads, rhythms: rhythms, levelCheck: levelCheck, robinField: robinField, testPicture: testPicture, sendPicture: sendPicture,
     problem: problem, qparse: qparse, qstr: qstr, parsePoly: parsePoly, jacobianCheck: jacobianCheck,
     buildH: buildH, entriesOk: entriesOk, pack: pack, checkPairs: checkPairs, locateFlip: locateFlip,
     getCell: getCell, flipCell: flipCell, codeword: codeword, damage: damage, decode: decode, pickCells: pickCells, minDistance: minDistance,
@@ -1009,7 +1433,7 @@ var Core = (function () {
   // ----- answers -----
   function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? Number(el.value) : null; }
   function answers() {
-    var a = { page: 'check-it-yourself', version: 3, group: $('q-group').value || null, checks_completed: done };
+    var a = { page: 'wild-and-exact', version: 4, group: $('q-group').value || null, checks_completed: done };
     ['pre-worry', 'pre-hope', 'pre-overall', 'post-surprise', 'post-worry', 'post-hope', 'post-overall', 'post-agree', 'post-share'].forEach(function (k) { a[k.replace('-', '_')] = picked(k); });
     a.sentence = $('post-sentence').value.trim() || null;
     return JSON.stringify(a, null, 1);
@@ -1023,6 +1447,353 @@ var Core = (function () {
       else fallback();
     } catch (e) { fallback(); }
   });
+
+
+  // ----- the pictures -----
+  (function () {
+  var still = matchMedia(DATA.pictures.still).matches, SH = DATA.pictures.shaders;
+  function seconds() { return performance.now() / 1000; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function ease(v) { return v * v * (3 - 2 * v); }
+
+  // ---------- shared: a program, a camera, and controls ----------
+  function program(gl, vsText, fsText) {
+    function compile(type, text) { var s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    var p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsText)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsText)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function uniforms(gl, p, names) { var U = {}; names.forEach(function (n) { U[n] = gl.getUniformLocation(p, n); }); return U; }
+  // lim: { tilt: [lo, hi] in radians, dist: [near, far], turn: +1 or -1 }
+  function steer(name, cam, lim) {
+    var canvas = $(name + '-view'), turn = $(name + '-turn'), tilt = $(name + '-tilt'), far = $(name + '-far');
+    var pointers = new Map(), pinch = 0;
+    function touched() { cam.touched = seconds(); cam.user = true; cam.dirty = true; cam.bySlider = false; }
+    canvas.addEventListener('pointerdown', function (ev) { canvas.setPointerCapture(ev.pointerId); pointers.set(ev.pointerId, [ev.clientX, ev.clientY]); cam.held = true; touched(); });
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!pointers.has(ev.pointerId)) return;
+      var prev = pointers.get(ev.pointerId); pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pointers.size === 1) { cam.yaw -= (ev.clientX - prev[0]) * 0.006 * lim.turn; cam.pitch = clamp(cam.pitch + (ev.clientY - prev[1]) * 0.005, lim.tilt[0], lim.tilt[1]); }
+      else if (pointers.size === 2) { var p = Array.from(pointers.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if (pinch) cam.dist = clamp(cam.dist * pinch / d, lim.dist[0], lim.dist[1]); pinch = d; }
+      touched();
+    });
+    function release(ev) { pointers.delete(ev.pointerId); pinch = 0; if (!pointers.size) cam.held = false; touched(); }
+    canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+    // a plain wheel scrolls the page; a pinch on a trackpad, or the wheel while Ctrl is held, comes closer or pulls back
+    canvas.addEventListener('wheel', function (ev) { if (!ev.ctrlKey) return; ev.preventDefault(); cam.dist = clamp(cam.dist * Math.exp(ev.deltaY * 0.01), lim.dist[0], lim.dist[1]); touched(); }, { passive: false });
+    function fromSliders() {
+      cam.yaw = Number(turn.value) * Math.PI / 180; cam.pitch = Number(tilt.value) * Math.PI / 180;
+      cam.dist = lim.dist[0] * Math.pow(lim.dist[1] / lim.dist[0], Number(far.value) / 100); touched(); cam.bySlider = true;
+    }
+    [turn, tilt, far].forEach(function (el) { el.addEventListener('input', fromSliders); });
+    return function toSliders() {
+      if (cam.bySlider) return;
+      var a = String(Math.round((((cam.yaw * 180 / Math.PI) % 360) + 360) % 360)), b = String(Math.round(cam.pitch * 180 / Math.PI));
+      var c = String(Math.round(100 * Math.log(cam.dist / lim.dist[0]) / Math.log(lim.dist[1] / lim.dist[0])));
+      if (turn.value !== a) turn.value = a;
+      if (tilt.value !== b) tilt.value = b;
+      if (far.value !== c) far.value = c;
+    };
+  }
+  function pacer(lowest) {                      // draw fewer pixels on a device that cannot keep up, more on one that can
+    var q = { value: 1, slow: 0, quick: 0, last: 0 };
+    q.tick = function (now) {
+      if (q.last) { var ms = (now - q.last) * 1000;
+        if (ms > 42 && ms < 400) { q.slow++; q.quick = 0; } else if (ms < 20) { q.quick++; q.slow = 0; } else { q.slow = 0; q.quick = 0; }
+        if (q.slow > 12 && q.value > lowest) { q.value = Math.max(lowest, q.value * 0.82); q.slow = 0; }
+        if (q.quick > 150 && q.value < 1) { q.value = Math.min(1, q.value * 1.1); q.quick = 0; } }
+      q.last = now;
+    };
+    return q;
+  }
+  function fit(gl, canvas, scale) {
+    var dpr = Math.min(devicePixelRatio || 1, 2) * scale;
+    var w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    return dpr;
+  }
+  function mul(a, b) { var o = new Float32Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fov, asp, nr, fr) { var f = 1 / Math.tan(fov / 2), o = new Float32Array(16); if (asp < 1) f *= asp; o[0] = f / asp; o[5] = f; o[10] = (fr + nr) / (nr - fr); o[11] = -1; o[14] = 2 * fr * nr / (nr - fr); return o; }
+  function look(e, c) {                          // y is up
+    var f = [c[0] - e[0], c[1] - e[1], c[2] - e[2]], fl = Math.hypot(f[0], f[1], f[2]); f = [f[0] / fl, f[1] / fl, f[2] / fl];
+    var s = [-f[2], 0, f[0]], sl = Math.hypot(s[0], s[2]) || 1; s = [s[0] / sl, 0, s[2] / sl];
+    var u = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
+    var o = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, 0, 0, 0, 1]);
+    o[12] = -(s[0] * e[0] + s[1] * e[1] + s[2] * e[2]); o[13] = -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]); o[14] = f[0] * e[0] + f[1] * e[1] + f[2] * e[2];
+    return o;
+  }
+  function orbitEye(cam, lift) { return [cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw), cam.dist * Math.sin(cam.pitch) + lift, cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw)]; }
+
+  // ---------- Three Lights ----------
+  function lights() {
+    var canvas = $('lights-view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('nogl');
+    // the recipe's text, turned into drawing code: the same text the checks read
+    var fs = SH.lightsFs;
+    DATA.jacobian.map.forEach(function (line, i) { fs = fs.split('RECIPE_' + i).join(Core.drawingCode(line)); });
+    var prog = program(gl, SH.flatVs, fs); gl.useProgram(prog);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = uniforms(gl, prog, ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTheta', 'uTwinX', 'uBeat', 'uMorph', 'uRoom']);
+    function twinX(t) { return 1.32 + 0.5 * Math.sin(t * 0.21); }
+    function thetaOf(x) { return Math.atan2(-1.5 / x, x); }
+    var cam = { yaw: thetaOf(twinX(0)) - Math.PI / 2, pitch: 0.06, dist: 3.4, held: false, touched: -100, user: false, dirty: true };
+    var toSliders = steer('lights', cam, { tilt: [-1.19, 1.19], dist: [1.2, 90], turn: 1 });
+    var slider = $('lights-morph'), sliderHeld = false;
+    slider.addEventListener('input', function () { sliderHeld = true; cam.dirty = true; });
+    var pace = pacer(0.35), t0 = null, centre = [0, 0, 1.55];
+    return { canvas: canvas, cam: cam, draw: function (now) {
+      if (t0 === null) t0 = now;
+      var t = still ? 0 : now - t0;
+      pace.tick(now); fit(gl, canvas, pace.value);
+      var morph;
+      if (sliderHeld) morph = Number(slider.value) / 100;
+      else { morph = still ? 1 : ease(clamp((t - 9) / 9, 0, 1)); var mv = String(Math.round(morph * 100)); if (slider.value !== mv) slider.value = mv; }
+      if (!cam.held && !still) {
+        if (now - cam.touched > 4) cam.yaw += 0.0011;
+        if (!cam.user && t > 6) { cam.dist += (6.2 - cam.dist) * 0.012; cam.pitch += (0.2 - cam.pitch) * 0.012; }
+      }
+      if (still && !cam.user) { cam.dist = 6.2; cam.pitch = 0.2; }
+      var x = twinX(t), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      var fwd = [-cy * cp, -sy * cp, -sp], eye = [centre[0] - fwd[0] * cam.dist, centre[1] - fwd[1] * cam.dist, centre[2] - fwd[2] * cam.dist];
+      var right = [fwd[1], -fwd[0], 0], rl = Math.hypot(right[0], right[1]) || 1; right = [right[0] / rl, right[1] / rl, 0];
+      var up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
+      gl.uniform2f(U.uRes, canvas.width, canvas.height);
+      gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, fwd);
+      gl.uniform1f(U.uTheta, thetaOf(x)); gl.uniform1f(U.uTwinX, x); gl.uniform1f(U.uMorph, morph);
+      gl.uniform1f(U.uRoom, Math.max(1, cam.dist / 5.6)); gl.uniform1f(U.uBeat, still ? 0.5 : Math.pow(0.5 + 0.5 * Math.sin(t * 2.4), 6));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      toSliders();
+    } };
+  }
+
+  // ---------- Four Voices ----------
+  // The line under the picture and the three buttons work whether or not the device can draw.
+  function voices() {
+    var canvas = $('voices-view'), status = $('voices-status'), gl = null, blind = false;
+    var n = DATA.hadamard.n, names = ['a', 'b', 'c', 'd'];
+    var original = names.map(function (k) { return Core.beads(DATA.hadamard[k]); });
+    var beads = original.map(function (s) { return s.slice(); });
+    var target = beads.map(Core.rhythms), shown = target.map(function (p) { return new Float64Array(p); });
+    var flipped = null, redraw = function () {}, restack = function () {};
+    function report() {
+      var found = Core.levelCheck(beads), lines = blind ? [['', 'nogl']] : [];
+      if (found.level !== null) lines.push(['', 'level', { level: found.level }]);
+      else {
+        var lo = Infinity, hi = -Infinity;
+        for (var w = 1; w < n; w++) { var q = target[0][w] + target[1][w] + target[2][w] + target[3][w]; if (q < lo) lo = q; if (q > hi) hi = q; }
+        if (flipped) lines.push(['', 'flipped', { bead: flipped[1] + 1, string: flipped[0] + 1, lo: lo.toFixed(1), hi: hi.toFixed(1) }]);
+        else lines.push(['', 'uneven', { lo: lo.toFixed(1), hi: hi.toFixed(1) }]);
+      }
+      say(status, lines);
+    }
+    function changed() { target = beads.map(Core.rhythms); report(); redraw(); }
+    $('voices-again').addEventListener('click', function () { restack(); report(); });
+    $('voices-flip').addEventListener('click', function () {
+      beads = original.map(function (s) { return s.slice(); });
+      flipped = [Math.floor(Math.random() * 4), Math.floor(Math.random() * n)]; beads[flipped[0]][flipped[1]] = -beads[flipped[0]][flipped[1]]; changed();
+    });
+    $('voices-back').addEventListener('click', function () { beads = original.map(function (s) { return s.slice(); }); flipped = null; changed(); });
+    try { gl = canvas.getContext('webgl2', { antialias: true, alpha: false }); if (!gl) throw new Error('nogl'); return draws(); }
+    catch (err) { blind = true; redraw = function () {}; restack = function () {}; report(); return null; }
+
+    function draws() {
+    var COLORS = [[0.165, 0.62, 1.0], [1.0, 0.2, 0.52], [1.0, 0.72, 0.2], [0.56, 0.42, 1.0]];
+    var prog = program(gl, SH.voicesVs, SH.voicesFs); gl.useProgram(prog);
+    var STRIDE = 40, tri = gl.createBuffer(), line = gl.createBuffer(), dots = gl.createBuffer(), counts = { tri: 0, line: 0, dots: 0 };
+    var locs = ['p', 'nrm', 'col'].map(function (name) { var l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); return l; });
+    function bind(b) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(locs[0], 3, gl.FLOAT, false, STRIDE, 0); gl.vertexAttribPointer(locs[1], 3, gl.FLOAT, false, STRIDE, 12); gl.vertexAttribPointer(locs[2], 4, gl.FLOAT, false, STRIDE, 24); }
+    var U = uniforms(gl, prog, ['uM', 'uEye', 'uPx']);
+    gl.enable(gl.DEPTH_TEST);
+    var R1 = 1.0, R2 = 1.2, TOP = 1.0, LEVEL = Core.levelCheck(original).level || 4 * n;      // the level the true voices reach is drawn as height 1
+    function quad(arr, A, B, C, D, N, c) { [A, B, C, A, C, D].forEach(function (v) { arr.push(v[0], v[1], v[2], N[0], N[1], N[2], c[0], c[1], c[2], 0); }); }
+    function towers(rise) {
+      var arr = [];
+      for (var w = 0; w < n; w++) {
+        var a0 = (w - 0.42) / n * 2 * Math.PI, a1 = (w + 0.42) / n * 2 * Math.PI, am = w / n * 2 * Math.PI;
+        var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1), cm = Math.cos(am), sm = Math.sin(am), y = 0;
+        for (var k = 0; k < 4; k++) {
+          var h = shown[k][w] / LEVEL * TOP * clamp(rise - k, 0, 1);
+          if (h <= 0) continue;
+          var y1 = y + h, col = COLORS[k], lid = k === 3 ? [0.86, 0.93, 1.0] : col.map(function (v) { return Math.min(1, v * 1.2 + 0.1); });
+          var i0 = [R1 * c0, y, R1 * s0], i1 = [R1 * c1, y, R1 * s1], o0 = [R2 * c0, y, R2 * s0], o1 = [R2 * c1, y, R2 * s1];
+          var I0 = [i0[0], y1, i0[2]], I1 = [i1[0], y1, i1[2]], O0 = [o0[0], y1, o0[2]], O1 = [o1[0], y1, o1[2]];
+          quad(arr, o0, o1, O1, O0, [cm, 0, sm], col); quad(arr, i1, i0, I0, I1, [-cm, 0, -sm], col); quad(arr, I0, O0, O1, I1, [0, 1, 0], lid);
+          quad(arr, i0, o0, O0, I0, [s0, 0, -c0], col); quad(arr, o1, i1, I1, O1, [-s1, 0, c1], col);
+          y = y1;
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW); counts.tri = arr.length / 10;
+    }
+    function floorBeads() {
+      var arr = [];
+      for (var k = 0; k < 4; k++) for (var j = 0; j < n; j++) {
+        var ang = j / n * 2 * Math.PI, r = 0.42 + k * 0.13, changed = beads[k][j] !== original[k][j];
+        var c = changed ? [1, 1, 1] : COLORS[k].map(function (v) { return beads[k][j] > 0 ? v : v * 0.22; });
+        arr.push(r * Math.cos(ang), 0.002, r * Math.sin(ang), 0, 1, 0, c[0], c[1], c[2], 2);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW); counts.dots = arr.length / 10;
+    }
+    (function levelLine() {
+      var arr = [];
+      for (var i = 0; i < 240; i++) { var b0 = i / 240 * 2 * Math.PI, b1 = (i + 1) / 240 * 2 * Math.PI;
+        [R1 - 0.035, R2 + 0.035].forEach(function (r) { arr.push(r * Math.cos(b0), TOP, r * Math.sin(b0), 0, 1, 0, 1, 1, 1, 1, r * Math.cos(b1), TOP, r * Math.sin(b1), 0, 1, 0, 1, 1, 1, 1); }); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, line); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); counts.line = arr.length / 10;
+    })();
+    var cam = { yaw: 0.6, pitch: 0.42, dist: 3.7, held: false, touched: -100, user: false, dirty: true };
+    var toSliders = steer('voices', cam, { tilt: [0.04, 1.5], dist: [1.6, 9], turn: -1 });
+    var t0 = null, blend = 1, rebuilt = -1;
+    redraw = function () { blend = 0; floorBeads(); cam.dirty = true; };
+    restack = function () { t0 = null; rebuilt = -1; cam.dirty = true; };
+    floorBeads(); report();
+    return { canvas: canvas, cam: cam, busy: function () { return blend < 1 || rebuilt < 4; }, draw: function (now) {
+      if (t0 === null) t0 = now;
+      var dpr = fit(gl, canvas, 1), t = now - t0;
+      // three layers rise briskly; the last one takes its time, so the level top is seen arriving
+      var rise = still ? 4 : (t < 3.6 ? clamp(t - 0.3, 0, 3.3) / 1.1 : 3 + clamp((t - 3.6) / 2.6, 0, 1));
+      rise = Math.floor(rise) + ease(rise - Math.floor(rise));
+      if (blend < 1) { blend = Math.min(1, blend + 0.035); for (var k = 0; k < 4; k++) for (var w = 0; w < n; w++) shown[k][w] = blend >= 1 ? target[k][w] : shown[k][w] + (target[k][w] - shown[k][w]) * 0.16; rebuilt = -1; }
+      if (rise !== rebuilt) { towers(rise); rebuilt = rise; }
+      if (!cam.held && !still && now - cam.touched > 4) cam.yaw += 0.0016;
+      var eye = orbitEye(cam, 0.45);
+      gl.uniformMatrix4fv(U.uM, false, mul(persp(0.72, canvas.width / canvas.height, 0.05, 60), look(eye, [0, 0.42, 0])));
+      gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uPx, 2.6 * dpr * Math.min(1.6, 3.7 / cam.dist));
+      gl.clearColor(0.016, 0.024, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      bind(tri); gl.drawArrays(gl.TRIANGLES, 0, counts.tri);
+      if (rise >= 4) { bind(line); gl.drawArrays(gl.LINES, 0, counts.line); }
+      bind(dots); gl.drawArrays(gl.POINTS, 0, counts.dots);
+      toSliders();
+    } };
+    }
+  }
+
+  // ---------- The Ceiling ----------
+  function ceiling() {
+    var canvas = $('ceiling-view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+    if (!gl) throw new Error('nogl');
+    var status = $('ceiling-status'); say(status, [['', 'placing']]);
+    var N = 1000000, RIB = 5040, R0 = 0.06, R1 = 1.6;
+    function radius(m) { return R0 + R1 * Math.sqrt(m / N); }
+    var prog = program(gl, SH.ceilingVs, SH.ceilingFs); gl.useProgram(prog);
+    var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc);
+    var U = uniforms(gl, prog, ['uM', 'uPx', 'uLine']);
+    var pbuf = gl.createBuffer(), rbuf = gl.createBuffer(), ringCount = 0, bright = 0, all = N - 2, over = 0, last = 0, placed = false;
+    function place() {
+      var field = Core.robinField(N), ratios = field.ratio, v; over = field.over; last = field.last;
+      // the richest numbers first, then the rest in a scattered order, so a slow device can draw a fair share
+      var data = new Float32Array(all * 4), head = 0, tail = all - 1, step = 611953, at = 0;
+      function put(slot, v, ratio) {
+        var ang = (v % RIB) / RIB * 2 * Math.PI, r = radius(v), y = ratio < 1 ? ratio : 1 + 0.16 * Math.log(ratio) / Math.LN2;
+        data[slot * 4] = r * Math.cos(ang); data[slot * 4 + 1] = y; data[slot * 4 + 2] = r * Math.sin(ang); data[slot * 4 + 3] = v % RIB === 0 ? ratio + 10 : ratio;
+      }
+      for (v = 3; v <= N; v++) if (ratios[v] >= 0.72 || v % RIB === 0) put(head++, v, ratios[v]);
+      bright = head;
+      for (var i = 0; i < all; i++) { at = (at + step) % all; var w = at + 3; if (!(ratios[w] >= 0.72 || w % RIB === 0)) put(head++, w, ratios[w]); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      var ring = [];
+      [RIB, 250000, 500000, 750000, N].forEach(function (mark) { var r = radius(mark); for (var s = 0; s < 360; s++) { var a = s / 360 * 2 * Math.PI, b = (s + 1) / 360 * 2 * Math.PI; ring.push(r * Math.cos(a), 1, r * Math.sin(a), 0, r * Math.cos(b), 1, r * Math.sin(b), 0); } });
+      for (var k = 0; k < 24; k++) { var a2 = k / 24 * 2 * Math.PI; ring.push(radius(RIB) * Math.cos(a2), 1, radius(RIB) * Math.sin(a2), 0, radius(N) * Math.cos(a2), 1, radius(N) * Math.sin(a2), 0); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, rbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ring), gl.STATIC_DRAW); ringCount = ring.length / 4;
+      placed = true;
+    }
+    var cam = { yaw: 0.35, pitch: 0.2, dist: 3.6, held: false, touched: -100, user: false, dirty: true };
+    var toSliders = steer('ceiling', cam, { tilt: [-0.44, 1.5], dist: [0.5, 12], turn: -1 });
+    var pace = pacer(0.12), shownCount = -1;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    return { canvas: canvas, cam: cam, draw: function (now) {
+      if (!placed) place();
+      pace.tick(now);
+      var dpr = fit(gl, canvas, 1);
+      if (!cam.held && !still && now - cam.touched > 4) cam.yaw += 0.0012;
+      var eye = orbitEye(cam, 0.7);
+      gl.uniformMatrix4fv(U.uM, false, mul(persp(0.72, canvas.width / canvas.height, 0.05, 80), look(eye, [0, 0.7, 0])));
+      gl.clearColor(0.016, 0.024, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      var count = Math.round(bright + (all - bright) * pace.value);
+      if (count !== shownCount) { shownCount = count; say(status, [['', 'placed', { shown: commas(count), all: commas(all), over: over, last: last }]]); }
+      gl.uniform1f(U.uPx, 0.0115 * canvas.height); gl.uniform1f(U.uLine, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, count);
+      gl.uniform1f(U.uLine, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, rbuf); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, ringCount);
+      toSliders();
+    } };
+  }
+
+
+  // ---------- The Unread: a closing image, with no controls ----------
+  function unread() {
+    var canvas = $('unread-view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+    if (!gl) throw new Error('nogl');
+    var prog = program(gl, SH.flatVs, SH.unreadFs); gl.useProgram(prog);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = uniforms(gl, prog, ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTan']);
+    var TAN = Math.tan(27 * Math.PI / 180), RISE = 30, t0 = null, pace = pacer(0.4);
+    return { canvas: canvas, cam: { dirty: true }, draw: function (now) {
+      if (t0 === null) t0 = now;
+      pace.tick(now); fit(gl, canvas, pace.value);
+      var t = still ? RISE : now - t0, u = Math.min(1, t / RISE), e = ease(u);
+      // start close above a few lights, looking straight down; rise and lift the gaze until the lights run to the horizon
+      var height = 14 + 2.2 * Math.pow(70 / 2.2, e), tilt = (88 - 80 * e) * Math.PI / 180, sway = 0.10 * Math.sin(t * 0.07);
+      var drift = Math.min(1500, Math.max(0, t - RISE) * 2.5);
+      var eye = [140.5 + drift, height, 270.5 + 30 * Math.sin(t * 0.05)];
+      var fwd = [Math.cos(tilt) * Math.cos(sway), -Math.sin(tilt), Math.cos(tilt) * Math.sin(sway)];
+      var right = [-fwd[2], 0, fwd[0]], rl = Math.hypot(right[0], right[2]) || 1; right = [right[0] / rl, 0, right[2] / rl];
+      var up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
+      if (up[1] < 0) { up = [-up[0], -up[1], -up[2]]; right = [-right[0], -right[1], -right[2]]; }
+      gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, fwd);
+      gl.uniform1f(U.uTan, TAN);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } };
+  }
+
+  // ---------- run whichever pictures are on screen ----------
+  var running = [];
+  [['lights', lights], ['voices', voices], ['ceiling', ceiling], ['unread', unread]].forEach(function (entry) {
+    var piece;
+    try { piece = entry[1](); } catch (err) { say($(entry[0] + '-status'), [['', 'nogl']]); return; }
+    if (!piece) return;                            // Four Voices without graphics: its line and buttons still work
+    piece.wide = 0; piece.tall = 0; running.push(piece);
+  });
+  function frame() {
+    var now = seconds();
+    running.forEach(function (piece) {
+      var box = piece.canvas.getBoundingClientRect(), wide = piece.canvas.clientWidth, tall = piece.canvas.clientHeight;
+      if (box.bottom <= 0 || box.top >= document.documentElement.clientHeight) return;   // off screen: draw nothing
+      if (wide !== piece.wide || tall !== piece.tall) { piece.wide = wide; piece.tall = tall; piece.cam.dirty = true; }
+      if (still && !piece.cam.dirty && !(piece.busy && piece.busy())) return;      // reduced motion: hold still until touched
+      piece.cam.dirty = false;
+      piece.draw(now);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  })();
+
+  // ----- what a grid is for: a picture sent through noise, plainly and with the grid -----
+  (function () {
+    var WIDE = 64, TALL = 40, dots = Core.testPicture(WIDE, TALL), out = $('send-out'), noise = $('send-noise');
+    function paint(id, shades) {
+      var ctx = $(id).getContext('2d'), img = ctx.createImageData(WIDE, TALL), i, v;
+      for (i = 0; i < shades.length; i++) { v = shades[i] / 31; img.data[4 * i] = Math.round(255 * v); img.data[4 * i + 1] = Math.round(236 * v); img.data[4 * i + 2] = Math.round(205 * v); img.data[4 * i + 3] = 255; }
+      ctx.putImageData(img, 0, 0);
+    }
+    function send() {
+      var share = Number(noise.value), got = Core.sendPicture(Pclean, dots, share / 100, Math.random);
+      paint('send-plain', got.plain); paint('send-grid', got.coded);
+      say(out, [
+        ['', 'noise', { share: share }],
+        ['', 'plain', { wrong: commas(got.wrongPlain), dots: commas(dots.length) }],
+        got.wrongCoded === 0 ? ['pass', 'pass', { dots: commas(dots.length) }] : ['fail', 'fail', { wrong: commas(got.wrongCoded), dots: commas(dots.length) }],
+        ['', 'worst', { worst: got.worst, cells: Pclean.n }]
+      ]);
+    }
+    paint('send-original', dots);
+    $('send-run').addEventListener('click', send);
+    noise.addEventListener('input', send);
+    send();
+  })();
 })();
 </script>
 </body>

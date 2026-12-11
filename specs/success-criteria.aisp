@@ -1,4 +1,4 @@
-𝔸1.1.avocado-troll.success-criteria@2026-12-12
+𝔸1.3.avocado-troll.success-criteria@2026-12-12
 γ≔avocado-troll.hypothesis.verdict
 ρ≔⟨criteria,ledger,verdict,preregistration⟩
 ⊢A∧W∧B⇒PiecesBuiltAndChecked
@@ -18,9 +18,10 @@
   Hyp≜{H1,H2,H3,H4}
   A≜{A1,A2,A3,A4,A5,A6,A7,A8}
   B≜{B1,B2}
-  C≜{C1,C2,C3,C4,C5}
-  W≜{W1,W2,W3,W4,W5}
-  Criterion≜A∪W∪B∪C
+  C≜{C1,C2,C3,C4,C5,C6,C7}
+  W≜{W1,W2,W3,W4,W5,W6,W7}
+  G≜{G1,G2,G3,G4,G5,G6,G7,G8}
+  Criterion≜A∪W∪G∪B∪C
   Piece≜{lights,voices,ceiling}
   Closing≜Maybe⟨unread⟩
   made_from≜{lights↦jacobian,voices↦hadamard668,ceiling↦riemann,unread↦riemann}
@@ -28,13 +29,13 @@
   Kind≜{constructive,human}
   Status≜{checked,cited,sorry,measured}
   LeafKind≜{fact,limit,illustration,human}
-  Verdict≜{pieces_built_and_checked,satisfactory_to_owner,supported,not_supported,incomplete}
+  Verdict≜{built_and_checked,satisfactory_to_owner,supported,vision_met,not_supported,incomplete}
   ;; edition 1 named the first value constructive_proved; renamed because it claimed more than it meant
   Exhibit≜{jacobian,hadamard668,riemann}
   Checker≜{kernel_a,kernel_b}
   Source≜⟨url:𝕊,retrieved:𝕊,sha256:𝕊⟩
   Leaf≜⟨id:𝕊,text:𝕊,kind:LeafKind,status:Status,source:Maybe⟨Source⟩,check:Maybe⟨𝕊⟩,discharge:Maybe⟨𝕊⟩⟩
-  Disclosure≜{d_phone,d_unread,d_scope,d_understanding,d_benefit,d_unverified,d_feelings,d_residual_trust,d_closed_models}
+  Disclosure≜{d_phone,d_unread,d_scope,d_understanding,d_benefit,d_unverified,d_feelings,d_residual_trust,d_closed_models,d_disputed}
   RobinExceptions≜{2,3,4,5,6,8,9,10,12,16,18,20,24,30,36,48,60,72,84,120,180,240,360,720,840,2520,5040}
   Group≜{artifact,comparison}
   Finding≜⟨id:𝕊,severity:Severity,open:𝔹,disposition:𝕊⟩
@@ -100,6 +101,58 @@
   W4⇔∀s∈sentences(artifact):claims_new(s)⇒leaf(s).status≡cited∧"never seen"∉text(artifact)∧logged(precedent_search)
   W5⇔logged(owner_reaction,verbatim)∧(satisfactory⇔latest(owner_reaction)≡positive)
   decided_by(W5)≡owner∧¬decided_by(W5,verify)
+  ;; amendments to the second edition (docs/02-success-criteria.md, amendments 1 to 6)
+  Face(p)≜words_directly_under(picture(p))∧¬laid_over(picture(p))
+  Part≜{now,changed,hoped}
+  W6⇔∀p∈Piece:∃account(p):parts(account(p))≡⟨now,changed,hoped⟩∧¬inside(account(p),closed_panel)
+  W6⇒∀s∈now(account):cited(s)∨(s≡no_use_found(lights)∧pinned(s))∨(inside(s,Demonstration)∧checked(s))
+  W6⇒∀s∈changed(account):cited(s)∨checked(s)
+  W6⇒∀s∈hoped(account):(cited(s)∧stated_by(named_party,s))∨(pinned(s)∧says(s,no_use_known))
+  W6⇒∃Demonstration:run_by(visitor)∧tests(A5,Demonstration)∧can_fail(Demonstration)
+  W6⇒∀d∈{d_benefit_code,d_benefit_prime}:visible(d,account)
+  ¬(W6⇒claims(artifact,benefit_shown))
+  A6⇒∀σ∈sections(artifact):says(σ,riemann_proof_checked)⇒visible(d_disputed,σ)
+  W7⇔∀p∈Piece∪{unread}:first(account(p))≡why_people_cared(p)∧∀s∈why_people_cared(p):cited(s)
+  W7⇒∃passage(what_it_means):∀s∈passage:cited(s)∨heading(s)∨s≡own_view(pinned)∧∃s∈passage:worry(s)∨criticism(s)
+  ;; third edition (docs/02-success-criteria.md, "the gallery"), frozen after the fifth Council (objections 43..60)
+  Room≜⟨1:lights,2:voices,3:ceiling,4:unread,5:not_shown,6:now_you⟩
+  Layer≜{people,why,for,try,check,bent,sources}
+  Leaves≜"a fourteen-year-old leaves having checked something no person could find, knowing who asked the question, and holding one thing to try next"
+  Face(r)≜label_over(corner(picture(r)))∧sentences(Face(r))≤3∧credit_line(r)∧|words(Face(r))|≤60∧(r≡unread⇒|words(Face(r))|<30)
+  G1⇔∀r∈Room[1..4]:fills(r,window)∧fills(picture(r),r)∧|pictures(r)|≡1∧described_in_words(picture(r))∧at_rest(r)⇒¬in_view(r′≠r)
+  Stack≜{⟨label(r),picture(r)⟩,⟨rail(r),picture(r)⟩}; ∀⟨x,y⟩:laid_over(x,y)⇒⟨x,y⟩∈Stack∧¬has_words(y)
+  ;; owner's notes on the first prototype (2026-12-12): glass, no scrolling, no closed panels, depth from the first frame
+  Glass(x)≜see_through(ground(x))∧∀w∈words(x):contrast(w,over(ground(x),white))≥4.5∧contrast(w,over(ground(x),black))≥4.5
+  ∀x∈{label(r),rail(r)}:solid(ground(x))∨Glass(x)
+  Screen≜box:size(box)≡size(window); artifact≜map⟨Screen⟩; ¬∃box∈artifact:scrollable_by(visitor,box)
+  Depth(r)≜[Screen]:below(picture(r))∧turned_by(native,one_at_a_time)∧|Depth(r)|≜fit(words(r),window)
+  ∀d∈Disclosure:∃s∈Screen:on(d,s)∧reached_by(go_on_alone,s)
+  ¬∃e∈artifact:tag(e)≡details; ∀c∈controls(picture(r)):on(c,first_screen(r))
+  ∀p∈Piece:¬head_on(view(p,frame0))∧(p≡lights⇒unfolding_by(1s))∧¬refolds(on_return)
+  cut_off≜measured_in(real_browser)→proof/looks.json; verify⇒∀leaf:fully_in_window(leaf,some Screen)
+  G2⇔¬∃change(room):¬caused_by(press∨swipe∨key)∧∀r:∃native(go_on,r)∧∃native(back,r)∧∃native(start_again,r)∧¬skips(go_on,r)∧known(position)
+  G3⇔∀change(r→r′):∀frame∈change:drawn(picture(r))∧drawn(picture(r′))∧¬navigation∧(reduced_motion⇒plain_change)
+  G3⇒¬∃change:implies(change,link(result,result′))∧¬cited(link)
+  G4⇔∀r∈Room[1..4]:layers(r)≡Layer∧same_order∧walkable(main_path,¬layers)∧carried(proof/carried.json)⊆artifact
+  G5⇔∀s∈people(r):cited(s)∧|named_before_2026(people(r))|≥2∧words(before_2026)≥words(announcement_2026)
+  G5⇒∀motive:quoted(own_words∨named_biographer)∧¬invented∧∀living:only(role,affiliation_as_sourced,published_words)
+  G5⇒∀objection:attributed∧followed_by(published_reply)∧∀second_hand:said_to_be_so∧¬portraits∧repeated(d_employer,people(r))
+  G6⇔FK(open_words)≤7∧FK(layers)≤9∧∀term∈open_words:defined_in(term,same_room)∧¬∃w∈{easy,simple,obvious,…}:w∈artifact
+  G6⇒∀r∈Room[1..3]:∃try(r):checks(artifact,answer)∧can_fail(try(r))∧needs_computation(try(r))∧∃open_question(r):cited
+  G6⇒∀r∈Room[1..4]:∃learn_next(r)∈now_you:link(free_resource)∧fetched
+  G7⇔habit(now_you)∧example(schoolwork)∧states(where_checking_runs_out)∧∀r∈Room[1..4]:W6(r)∧A4∧∃guide∧∃licence
+  decided_by(licence)≡owner∧¬∃licence⇒¬G7
+  G8⇔native(full_screen)∧native(start_again)∧(idle_return⇒setting∧off_by_default)∧W3
+  Look≜⟨what:𝕊,device:𝕊,size:𝕊,real:𝔹,date:𝕊,capture:𝕊,page_sha256:𝕊⟩
+  ∀g∈{G1,G3,G8}:∃l∈proof/looks.json:l.page_sha256≡sha256(artifact); ¬judged_by(verify,content(l))
+  built_and_checked⇒∃l∈proof/looks.json:l.real∧phone(l.device)
+  C6≜⟨claim:"young people are drawn in, learn and want more",n≥10,age∈[12,16],guardian_consent,reach(room6)≥0.8,try_right≥0.6,median(want_more)≥4⟩
+  C6⇒stored(age_band)∧¬stored(age∨name∨identifying_text)∧sent_by(guardian)
+  C7≜⟨claim:"people who choose what galleries show would show it",n≥3,median(would_show)≥4⟩
+  ¬testable("top gallery in the world")∧¬testable("talked about for years")∧¬says(artifact,either)
+  aimed_at(C5)≡⊤   ;; reverses the second edition: practical benefit is the aim again, by the owner's decision
+  publish≜root/index.html≡site/index.html (bytes)∧¬push(commit):exit(verify)≡1
+  W4⇒claims_new(s)⇒|quotes(leaf(s))|≥1
   ;; changes to edition 1
   A5⇒∀p∈Piece:interactive_claim(p)⇒test_sees_it_break
   A6⇒∀d∈Disclosure:visible_without_opening(d)∧¬inside(d,closed_panel)
@@ -134,12 +187,13 @@
 ⟦Λ:Funcs⟧{
   sorries≜λledger.|{l∈ledger:l.status≡sorry}|
   verdict≜λ(a,b1,c).case[
-    ¬(∀x∈A∪{W1,W2,W3,W4}:a(x))∨¬b1 → incomplete,
+    ¬(∀x∈A∪{W1,W2,W3,W4,W6,W7}∪G:a(x))∨¬b1∨¬looks_recorded → incomplete,
     backfire → not_supported,
-    ∀x∈{C1,C2,C3,C4}:measured(x)∧c(x) → supported,
-    ∃x∈{C1,C2,C3,C4}:measured(x)∧¬c(x) → not_supported,
+    ∀x∈{C1,C2,C3,C4,C5,C6,C7}:measured(x)∧c(x) → vision_met,
+    ∀x∈{C1,C2,C3,C4,C5}:measured(x)∧c(x) → supported,
+    ∃x∈{C1,C2,C3,C4,C5}:measured(x)∧¬c(x) → not_supported,
     W5 → satisfactory_to_owner,
-    ⊤ → pieces_built_and_checked
+    ⊤ → built_and_checked
   ]
   report≜λledger.⟨verdict(a,b1,c),sorries(ledger),findings(dragon)⟩
 }
@@ -157,10 +211,11 @@
 φ≜100
 τ≜◊⁺⁺
 ⊢A:8_criteria:decided_by_verify
-⊢W:4_criteria:decided_by_verify∧1:decided_by_owner
+⊢W:6_criteria:decided_by_verify∧1:decided_by_owner
+⊢G:8_criteria:decided_by_verify∧looks_by_eye_recorded
 ⊢B:2_criteria:decided_by_reviewers
-⊢C:5_criteria:decided_by_people:status_sorry
-⊢Disclosure:9
+⊢C:7_criteria:decided_by_people:status_sorry
+⊢Disclosure:10
 ⊢Ambig<0.02
 ∎
 ⟩

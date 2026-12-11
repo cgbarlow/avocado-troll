@@ -263,8 +263,8 @@ def still_passes(report, code):
 
 def proved(report, code):
     s = report["summary"]
-    ok = code == 0 and s["verdict"] == "constructive_proved" and s["verdict_line"].startswith("constructive part proved. The hypothesis itself is NOT proved")
-    return ok, f"expected exit 0 and 'constructive part proved'; got exit {code}, {s['verdict']}"
+    ok = code == 0 and s["verdict"] == "constructive_proved" and s["verdict_line"].startswith("pieces built and checked. The hypothesis itself is NOT proved")
+    return ok, f"expected exit 0 and 'pieces built and checked'; got exit {code}, {s['verdict']}"
 
 
 def says_unchecked(report, code):
@@ -302,6 +302,8 @@ PANEL_3 = '<div class="receipt" id="psi-out" role="status" data-claim="out.psi t
 A3, A4, A5, A6, A7, A8, C = (caught_in(c) for c in ("A3", "A4", "A5", "A6", "A7", "A8", "C"))
 A1, A2 = caught_in("A1"), caught_in("A2")
 
+W1, W2, W3, W4, W6 = (caught_in(c) for c in ("W1", "W2", "W3", "W4", "W6"))
+
 CASES = [
     # =========================== the page says something the ledger does not (A3; reviewer's E1, D2) ===========================
     ("a figure on the page is changed (167 years to 168)", A3, edit(PAGE, "had stood for 167 years", "had stood for 168 years")),
@@ -325,8 +327,8 @@ CASES = [
     ("'10080 breaks it too' is added", A3, edit(PAGE, "get close and still fall short.", "get close and still fall short. In fact 10080 breaks it too.")),
     ("[01] a false sentence with figures is added after the end of main", A3, edit(PAGE, "</main>", "</main>\n<p>Every leading mathematician has read the proof through, and 9,999 of them say it is correct.</p>")),
     ("[02] a false sentence is added before main", A3, edit(PAGE, "<main>", "<p>Warning: 12,345 experts say the Riemann proof on this page is wrong.</p>\n<main>")),
-    ("[03] the title states a falsehood", A3, edit(PAGE, '<title data-claim="page.head">Check it yourself</title>', '<title data-claim="page.head">The Riemann hypothesis is false: 12,345 mathematicians agree</title>')),
-    ("the description that search tools read is changed", A3, edit(PAGE, "An interactive page where you test three real mathematical results", "An interactive page where 9 in 10 experts endorse three real mathematical results")),
+    ("[03] the title states a falsehood", A3, edit(PAGE, '<title data-claim="page.head">Wild, and exact</title>', '<title data-claim="page.head">The Riemann hypothesis is false: 12,345 mathematicians agree</title>')),
+    ("the description that search tools read is changed", A3, edit(PAGE, "Four live 3D pictures drawn from mathematics", "Four live 3D pictures, endorsed by 9 in 10 experts, drawn from mathematics")),
     ("a second description is added to the head, under no tag", A3, edit(PAGE, '<meta name="viewport"', '<meta name="description" content="Endorsed by every leading mathematician.">\n<meta name="viewport"')),
     ("[04] a style adds a false sentence as generated text", A3, edit(PAGE, CSS, CSS + ' .lead::after { content: " Every one of the 3 proofs has been read and approved by 9,999 mathematicians."; }')),
     ("[07] a script overwrites the limits section at load", A3, edit(PAGE, AT_LOAD, AT_LOAD + "  $('limits').innerHTML = '<h2>Good news</h2><p>Mathematicians have now read all 17 million lines and found no gaps. Nothing here needs your trust.</p>';\n")),
@@ -334,7 +336,7 @@ CASES = [
     ("[57] a receipt states a false figure (recovery guaranteed with 300 damaged cells)", A3, edit(PAGE, "With {safe} or fewer damaged cells, recovery is guaranteed.", "With 300 or fewer damaged cells, recovery is guaranteed.")),
     ("[09] the chart's spoken description is reversed, with a figure", A3, edit(PAGE, CHART, "crosses the two dashed lines marking the proved limit 99 times")),
     ("[09b] the chart's spoken description is reversed, with no figure", A3, edit(PAGE, CHART, "crosses the two dashed lines marking the proved limit again and again")),
-    ("[10] a tooltip states a falsehood", A3, edit(PAGE, '<h1 data-claim="intro.claim">', '<h1 data-claim="intro.claim" title="Verified by 12,345 mathematicians">')),
+    ("[10] a tooltip states a falsehood", A3, edit(PAGE, '<h2 data-claim="intro.claim">', '<h2 data-claim="intro.claim" title="Verified by 12,345 mathematicians">')),
     ("[12] a script writes a sentence into a tagged paragraph", A3, edit(PAGE, AT_LOAD, AT_LOAD + "  $('answers-status').textContent = 'A panel of 500 mathematicians has endorsed this page.';\n")),
     ("[13] a placeholder primes the study answer", A3, edit(PAGE, '<textarea id="post-sentence" rows="2">', '<textarea id="post-sentence" rows="2" placeholder="I checked that the AI was right about everything, 100%.">')),
     ("[15] noscript text is added outside main", A3, edit(PAGE, "</main>", "</main>\n<noscript>Scripts are off, so take our word for it: all 3 proofs were confirmed by 500 mathematicians.</noscript>")),
@@ -520,8 +522,6 @@ CASES = [
         edit(PAGE, AT_LOAD, AT_LOAD + "  $('piece-one').addEventListener('pointerdown', function () {});\n"), add_says("text.rung3", "A picture you can turn."), add_says("text.rung3", "Turn the picture Drawing the chart."))),
     ("a piece's canvas is wired to a click, which a slider cannot stand in for", A7, both(edit(PAGE, PANEL_3, PIECE + PANEL_3),
         edit(PAGE, AT_LOAD, AT_LOAD + "  $('piece-one').addEventListener('click', function () {});\n"), add_says("text.rung3", "A picture you can turn."), add_says("text.rung3", "Turn the picture Drawing the chart."))),
-    ("control: a canvas marked as a piece, with a slider, WebGL, animation frames and pointer and wheel listeners, still passes", still_passes,
-     both(edit(PAGE, PANEL_3, PIECE + PANEL_3), edit(PAGE, AT_LOAD, AT_LOAD + PIECE_CODE), add_says("text.rung3", "A picture you can turn."), add_says("text.rung3", "Turn the picture Drawing the chart."))),
     ("a result is shown by colour alone", A7, both(edit(PAGE, '"PASS  every pair of rows matches in exactly half its cells"', '""'), prints("out.grid", "pass", ""))),
     ("an id is used twice", A7, edit(PAGE, '<p class="label" data-claim="text.limits">', '<p class="label" id="limits" data-claim="text.limits">')),
     ("the closing statement of the habit is removed", A8, edit(PAGE, HABIT_END, "")),
@@ -540,13 +540,58 @@ CASES = [
     ("a sorry is marked measured from a file of answers from too few people", C, both(answers_file([reader(True, 5)] * 12), measured("C1", data="study/answers.jsonl"))),
     ("a sorry is marked measured from enough answers that do not meet the threshold", C, both(answers_file([reader(False, 2)] * 40), measured("C2", data="study/answers.jsonl"))),
     ("a sorry is marked measured from a file outside the project", C, set_leaf("C1", status="measured", data="../../../../etc/hostname", data_sha256="0" * 64)),
+    # =========================== the pictures (W1 to W4), what they are for (W6), the dispute (A6) ===========================
+    ("the opening words run past forty before the first picture", W1,
+     both(edit(PAGE, "Under each: what it is for.", "Under each: what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2),
+          says("page.opening", "Under each: what it is for.", "Under each: what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2))),
+    ("the first picture on the page is no longer Three Lights", W1, edit(PAGE, 'data-piece="lights"', 'data-piece="ceiling"')),
+    ("a face runs past eighty words", W1, both(edit(PAGE, "Flip one bead and the line breaks.", "Flip one bead and the line breaks. Look at it for a while and turn it round."),
+                                               says("voices.what", "Flip one bead and the line breaks.", "Flip one bead and the line breaks. Look at it for a while and turn it round."))),
+    ("the closing image's face reaches thirty words", W1, both(edit(PAGE, "Not everyone accepts it.</p>\n  </div>\n  <div class=\"desk\">\n    <p class=\"status\" id=\"unread-status\"", "Not everyone accepts it. Look up at it for a long while.</p>\n  </div>\n  <div class=\"desk\">\n    <p class=\"status\" id=\"unread-status\""),
+                                                             says("unread.what", "Not everyone accepts it.", "Not everyone accepts it. Look up at it for a long while."))),
+    ("one picture's code is left out, so it never draws", W1, edit(PAGE, "[['lights', lights], ['voices', voices], ['ceiling', ceiling], ['unread', unread]]", "[['lights', lights], ['voices', voices], ['ceiling', ceiling]]")),
+    ("Three Lights is drawn from the recipe's lines in the wrong order", W2, edit(PAGE, "fs = fs.split('RECIPE_' + i).join(Core.drawingCode(line));", "fs = fs.split('RECIPE_' + (2 - i)).join(Core.drawingCode(line));")),
+    ("the code that turns the recipe into drawing code drops a term", A5, edit(PAGE, "function drawingCode(text) {", "function drawingCode(text) { text = text.split('- x^3*z').join('');")),
+    ("the closing image's block of lights is one light too wide", W2, both(edit("data/pictures.json", "DIM = vec3(2141.0, 15.0, 541.0)", "DIM = vec3(2142.0, 15.0, 541.0)"), edit(PAGE, "DIM = vec3(2141.0, 15.0, 541.0)", "DIM = vec3(2142.0, 15.0, 541.0)"))),
+    ("the page's drawing programs differ from data/pictures.json", A5, edit(PAGE, "DIM = vec3(2141.0, 15.0, 541.0)", "DIM = vec3(541.0, 15.0, 2141.0)")),
+    ("the towers are drawn at one fixed height, whatever the strings say", A5, edit(PAGE, "var h = shown[k][w] / LEVEL * TOP * clamp(rise - k, 0, 1);", "var h = 0.25 * TOP * clamp(rise - k, 0, 1);")),
+    ("the line under Four Voices always says the towers are level", A5, edit(PAGE, "if (found.level !== null) lines.push(['', 'level', { level: found.level }]);", "if (true) lines.push(['', 'level', { level: 668 }]);")),
+    ("flipping a bead reports a range that was not worked out", A5, edit(PAGE, "lo: lo.toFixed(1), hi: hi.toFixed(1) }]);\n        else", "lo: '600.0', hi: '740.0' }]);\n        else")),
+    ("the line under The Ceiling gives the expected count without counting", A5, edit(PAGE, "all: commas(all), over: over, last: last }", "all: commas(all), over: 26, last: 5040 }")),
+    ("a face says the picture is exact", W2, both(edit(PAGE, "Not shown: why it works. Heights are squeezed.", "Not shown: why it works. The picture is exact."), says("lights.notshown", "Heights are squeezed.", "The picture is exact."))),
+    ("the face of The Ceiling no longer rests on the checkers' count", W2, set_leaf("ceiling.what", asserts=["len(K['robin.exceptions']) == 26"])),
+    ("a piece loses its sliders", W3, resub(PAGE, r' aria-controls="voices-view"', "")),
+    ("the closing image is given a slider", W3, edit(PAGE, '<input type="range" id="voices-turn" aria-controls="voices-view"', '<input type="range" id="voices-turn" aria-controls="unread-view"')),
+    ("a visitor's request for less motion is ignored", W3, edit(PAGE, "var still = matchMedia(DATA.pictures.still).matches,", "var still = false,")),
+    ("without graphics, Four Voices loses its line", W3, edit(PAGE, "catch (err) { blind = true; redraw = function () {}; restack = function () {}; report(); return null; }", "catch (err) { blind = true; redraw = function () {}; restack = function () {}; return null; }")),
+    ("on a slow device The Ceiling still claims to draw every light", W3, edit(PAGE, "say(status, [['', 'placed', { shown: commas(count),", "say(status, [['', 'placed', { shown: commas(all),")),
+    ("a sentence says the picture has never been seen before", W4, both(edit(PAGE, "Not shown: why it works. Heights are squeezed.", "Not shown: why it works. Never seen before."), says("lights.notshown", "Heights are squeezed.", "Never seen before."))),
+    ("a sentence with no quotation behind it calls the grid new", W4,
+     both(resub(PAGE, "So this grid is a small gain, not a tool that changes daily life\\.", "So the new grid is a small gain, not a tool that changes daily life."),
+          says("d_benefit_code", "So this grid is a small gain", "So the new grid is a small gain"))),
+    ("an account loses its third part", W6, edit(PAGE, 'data-part="hoped"', 'data-part="changed"')),
+    ("an account is folded into a closed panel", W6, both(edit(PAGE, '<div class="use" id="use-voices">', '<details><summary data-claim="text.use">What is it for?</summary><div class="use" id="use-voices">'),
+                                                         edit(PAGE, "</section>\n\n<section class=\"piece\" id=\"piece-ceiling\"", "</details></section>\n\n<section class=\"piece\" id=\"piece-ceiling\""))),
+    ("a hope is stated with no one's words behind it", W6, set_leaf("use.method.hoped", sources=[], status="pinned", kind="fact")),
+    ("the statement that the gain is small is dropped from an account", W6, resub(PAGE, r'      <p data-claim="d_benefit_code">[^<]*</p>\n', "")),
+    ("the noise demonstration says PASS whatever arrives", A5, edit(PAGE, "got.wrongCoded === 0 ? ['pass', 'pass', { dots: commas(dots.length) }]", "true ? ['pass', 'pass', { dots: commas(dots.length) }]")),
+    ("the noise demonstration decodes nothing and shows the picture as sent", A5, edit(PAGE, "var got = decode(P, word).index;\n      coded[i] =", "var got = dots[i] * 32 + dots[i + 1];\n      coded[i] =")),
+    ("the noise demonstration flips fewer cells than it reports", A5, edit(PAGE, "if (random() < share) { word[k >>> 5] ^= (1 << (k & 31)); hit++; }", "if (random() < share) { if (random() < 0.5) word[k >>> 5] ^= (1 << (k & 31)); hit++; }")),
+    ("the dispute is left out of the section that says the proof was checked", A6, resub(PAGE, r'  <p data-claim="d_disputed">Not everyone accepts that proof\.[^<]*</p>\n', "")),
+    ("the dispute is left out from under The Ceiling", A6, resub(PAGE, r'      <p data-claim="d_disputed">Not everyone accepts the proof\. A manuscript.*?</p>\n', "")),
+    ("the page reads its own address beside a drawing call", A4, edit(PAGE, "var U = uniforms(gl, prog, ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTan']);", "var U = uniforms(gl, prog, ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTan']); var where = location.hash;")),
+    ("control: the two drawing calls with 'Location' in their names are accepted, and only those", still_passes, None),
+
+    ("the published copy at the root is an older page", A4, edit("index.html", "Wild, and exact", "Wild, and nearly exact"), {"keep_published": True}),
+    ("the published copy at the root is missing", A4, lambda root: os.remove(os.path.join(root, "index.html")), {"keep_published": True}),
+
     # =========================== the verdict and the review (reviewer's E20) ===========================
     ("[E20] the builder's own log is edited to call every finding closed; the reviewer's reports are untouched", review_stays_open, close_everything_in_the_log),
     ("a review report says 'no critical finding' but was written for another version of the page", review_stays_open, review(covers_page=False)),
     ("a review report says 'no critical finding' while listing a critical finding", review_stays_open, review(findings=[{"id": "F1", "severity": "critical", "claim": "x"}])),
     ("a review report says 'no critical finding' while an earlier critical finding is not resolved", review_stays_open, review(prior_state="partly_resolved")),
     ("a review report's finding has no answer in the log", review_stays_open, review(findings=[{"id": "F1", "severity": "minor", "claim": "x"}], answered=False)),
-    ("control: a review that covers this page and finds nothing critical gives exit 0 and 'constructive part proved', not more", proved, review(findings=[{"id": "F1", "severity": "minor", "claim": "x"}])),
+    ("control: a review that covers this page and finds nothing critical gives exit 0 and 'pieces built and checked', not more", proved, review(findings=[{"id": "F1", "severity": "minor", "claim": "x"}])),
     ("a passing review does not rescue a failing criterion", A3, both(edit(PAGE, "had stood for 167 years", "had stood for 168 years"), review())),
 ]
 
@@ -566,6 +611,8 @@ def one(job):
     try:
         if mutate is not None:
             mutate(root)
+        if not opts.get("keep_published"):
+            shutil.copyfile(os.path.join(root, PAGE), os.path.join(root, "index.html"))
         cache = opts.get("cache", CACHE)
         if cache == "absent":
             cache = os.path.join(root, "no-such-folder")

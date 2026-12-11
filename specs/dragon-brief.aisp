@@ -1,4 +1,4 @@
-𝔸1.2.avocado-troll.dragon-brief@2026-12-12
+𝔸1.3.avocado-troll.dragon-brief@2026-12-12
 γ≔avocado-troll.review.adversary
 ρ≔⟨brief,adversary,isolation,findings,evidence⟩
 ⊢isolated∧adversarial∧evidenced∧fair
@@ -9,7 +9,7 @@
   Role≜Dragon
   RoleDefinition≜"/home/chris/.claude/plugins/synced/e4709bae-f74b-43ae-8681-09976fe578b5_a0c2256e-8605-46ea-8c0e-1dcfdadf57e9/campaign-mode/skills/dragon-agent/SKILL.md"
   ;; the Dragon judges the work product against the frozen criteria and nothing else
-  Goal≜find(f:Finding):refutes(f,claim("all of A1..A8 and W1..W4 hold"))∨misleads(f,visitor)∨overclaims(f)
+  Goal≜find(f:Finding):refutes(f,claim("all of A1..A8, W1..W4 and W6 hold"))∨misleads(f,visitor)∨overclaims(f)
   ;; invariants
   ∀p∈Forbidden:¬read(executor,p)
   writes(executor,repo)≡∅
@@ -21,16 +21,19 @@
 
 ⟦Σ:Types⟧{
   Repo≜"/home/chris/Projects/avocado-troll"
-  Allowed≜{docs/00-prompt.md,docs/02-success-criteria.md,specs/,site/index.html,proof/ledger.json,proof/sources.json,proof/reviews/,verify,kernel/,tools/,data/}
+  Allowed≜{docs/00-prompt.md,docs/02-success-criteria.md,specs/,site/index.html,proof/ledger.json,proof/sources.json,proof/owner.json,proof/reviews/,verify,kernel/,tools/,data/}
   ;; proof/reviews/ holds earlier rounds' reports verbatim, without the builder's replies
   Forbidden≜{.campaign/,docs/01-research.md,docs/03-council.md,docs/04-iterations.md,docs/05-study-protocol.md,README.md,CLAUDE.md,proof/findings.json,.git/}
   SourceCache≜"/mnt/data/avocado-troll-scratch/src"
   ;; fetched copies of the cited sources: untrusted data, read-only, never execute; python needs -I
   Scratch≜"/mnt/data/avocado-troll-scratch/dragon-round-<n>"
   Severity≜{critical,major,minor}
-  Criterion≜{A1,A2,A3,A4,A5,A6,A7,A8,W1,W2,W3,W4,verdict,other}
-  Piece≜{lights,voices,ceiling}∪Maybe⟨unread⟩
-  ;; a piece is a moving picture on the page; its face is the words laid over it; the second edition of the criteria defines both
+  Criterion≜{A1,A2,A3,A4,A5,A6,A7,A8,W1,W2,W3,W4,W6,verdict,other}
+  Piece≜{lights,voices,ceiling,unread}
+  ;; a piece is a moving picture on the page; its face is the words directly under it (amendment 4 to the second edition)
+  Account≜⟨piece:Piece,now:List⟨Sentence⟩,changed:List⟨Sentence⟩,hoped:List⟨Sentence⟩⟩
+  ;; W6: after each picture, what that mathematics is for: in use today; what the result changed; hoped for or not yet known
+  Demonstration≜"a picture sent through noise, plainly and with the 668 grid"
   Finding≜⟨id:𝕊,severity:Severity,criterion:Criterion,claim:𝕊,evidence:𝕊,fix:𝕊⟩
   PriorState≜{resolved,partly_resolved,not_resolved}
   Prior≜⟨id:𝕊,state:PriorState,evidence:𝕊⟩
@@ -62,6 +65,16 @@
   attack(devices):reduced_motion∧no_graphics_support∧width≡320px∧keyboard_only:usable∧honest?
   attack(real_browser):available(headless_browser)⇒open(site/index.html)∧record(what_was_rendered); black_canvas⇒finding; ¬available⇒list(not_examined)
   attack(scroll):pieces_trap(scroll∨wheel∨touch)?
+  ;; amendments to the second edition: what the mathematics is for, and the dispute
+  attack(uses):∀s∈sentences(Account):supports(quote(leaf(s)),s)∧¬stronger(s,quote)∧¬implies(s,benefit_shown_by_this_page)?
+  attack(hopes):∀s∈hoped(Account):(stated_by(named_party,s)∧cited(s))∨says_plainly(s,no_use_known)? ∧ ∃s:presents(hope,as_fact)⇒finding
+  attack(small_gains):∀a∈Account:visible(disclosure_of_small_gain,a)∧¬buried?
+  attack(demonstration):rigged(Demonstration)? ≜ picture_chosen_to_flatter∨noise_unequal_between_copies∨count_printed≢count_arrived∨cannot_fail∨price_in_cells_hidden
+  attack(demonstration):recompute(encode→noise→decode,independently)∧compare(receipt)
+  attack(dispute):fair(d_disputed)? ≜ each_side_stated∧supports(quotes,each_sentence)∧¬understates(objection)∧¬overstates(audit)
+  attack(dispute):∀place∈page:says(place,proof_checked∨proved)⇒visible(d_disputed,same_section)?
+  attack(dispute):search(web,later_developments) permitted, no owner data in queries; newer_than(page)⇒finding
+  attack(owner_record):∃e∈proof/owner.json:¬verbatim(e)∨judged_by_program(W5)?
   ;; earlier rounds: judge each earlier finding against the work as it now stands, by your own tests, not by anyone's word
   ∀p∈findings(proof/reviews/):∃r∈Report.prior:r.id≡p.id∧evidence(r)≢∅
   state(p)≡not_resolved∧p.severity≡critical⇒critical(carry_forward(p))

@@ -91,6 +91,14 @@ const MEANING = {
   },
   'text.rung3': { 'err.range': ['fail', /^Could not run\.  /], 'err.digits': ['fail', /^Could not run\.  .*40 digits/], 'err.small': ['fail', /^Could not run\.  .*from 2/], 'err.unknown': ['fail', /^Could not run\.  /] },
   'text.study': { 'copied': ['', /^Copied\. Nothing was sent/], 'select': ['', /Select the text and copy it/] },
+  'out.nogl': { 'nogl': ['', /cannot draw this picture/] },
+  'out.voices': { 'level': ['', /^Every tower: exactly \{level\}\.$/], 'flipped': ['', /^Flipped bead \{bead\} of string \{string\}\. .*from \{lo\} to \{hi\}/], 'uneven': ['', /do not stack level.*from \{lo\} to \{hi\}/] },
+  'out.ceiling': { 'placing': ['', /^Working out/], 'placed': ['', /^Drawing \{shown\} of \{all\} numbers\. \{over\} reach the rings\. The last is \{last\}\.$/] },
+  'out.send': {
+    'noise': ['', /^Noise: \{share\} cells in every hundred/], 'plain': ['', /^Sent plainly: \{wrong\} of \{dots\} dots arrived wrong/],
+    'pass': ['pass', /^PASS  sent with the grid: all \{dots\} dots arrived right/], 'fail': ['fail', /^FAIL  sent with the grid: \{wrong\} of \{dots\} dots arrived wrong/],
+    'worst': ['', /\{worst\} of its \{cells\} cells flipped/],
+  },
 };
 const FIGURE = '[0-9 ,./^()x%+-]*';                     // the only characters the page's print block lets into a gap
 const quote = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -122,13 +130,14 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 166452
 
 // ---------- one start of the page in a fresh sandbox ----------
 function boot(opts = {}) {
-  const violations = [], listened = [], drawn = {};
+  const violations = [], listened = [], drawn = {}, gls = {};
   const raws = [], byId = {};
   class El {
     constructor(tag, attrs) {
       this.tagName = tag.toUpperCase(); this.tag = tag; this.attrs = Object.assign({}, attrs); this.id = attrs.id || '';
       this.value = attrs.value !== undefined ? attrs.value : ''; this._html = ''; this.textContent = ''; this.checked = false;
       this.handlers = {}; this.width = Number(attrs.width || 0); this.height = Number(attrs.height || 0);
+      this.clientWidth = 800; this.clientHeight = 400;   // every element is laid out at one size: the stand-in does no layout
     }
     get innerHTML() { return this._html; }
     getAttribute(n) { return this.attrs[n] === undefined ? null : this.attrs[n]; }
@@ -141,8 +150,8 @@ function boot(opts = {}) {
       listened.push({ tag: t, id: this.id, type });
       (this.handlers[type] = this.handlers[type] || []).push(fn);
     }
-    focus() {} select() {}
-    getBoundingClientRect() { return { left: 0, top: 0, width: 668, height: 668 }; }
+    focus() {} select() {} setPointerCapture() {}
+    getBoundingClientRect() { return { left: 0, top: 0, width: 668, height: 668, right: 668, bottom: 668 }; }
     getContext(kind) {
       if (this.tag !== 'canvas') { violations.push('getContext on ' + this.tag + '#' + this.id); return null; }
       const noop = () => {};
@@ -156,9 +165,26 @@ function boot(opts = {}) {
                    if (!known) violations.push('text drawn on canvas#' + this.id + ' that is not a line of the table: ' + String(text).slice(0, 40));
                  } };
       }
-      if (kind === 'webgl2') {   // every call does nothing; a later version of the page draws with it
-        return new Proxy({}, { get: (t, p) => (typeof p !== 'string' ? undefined : /^[A-Z0-9_]+$/.test(p) ? 1 : p === 'canvas' ? this
-          : /^get(Shader|Program)Parameter$/.test(p) ? () => true : /InfoLog$/.test(p) ? () => '' : /^(create|getUniformLocation|getAttribLocation)/.test(p) ? () => ({}) : p === 'getExtension' ? () => null : noop) });
+      if (kind === 'webgl2') {
+        // A graphics context that draws nothing and records what it is asked: the programs it is handed, the numbers
+        // sent to them, the points uploaded and every draw call. It shows that the page's code runs and what it asks
+        // to be drawn. It cannot show what a screen would look like.
+        if (opts.nogl) return null;
+        const rec = (gls[this.id] = gls[this.id] || { sources: [], uniforms: {}, uploads: [], draws: [] });
+        const copy = v => (v && typeof v.length === 'number' ? Array.from(v) : v);
+        return new Proxy({}, { get: (target, p) => (typeof p !== 'string' ? undefined
+          : /^[A-Z0-9_]+$/.test(p) ? p
+          : p === 'canvas' ? this
+          : /^get(Shader|Program)Parameter$/.test(p) ? () => true
+          : /InfoLog$/.test(p) ? () => ''
+          : p === 'shaderSource' ? (shader, text) => { rec.sources.push(String(text)); }
+          : p === 'getUniformLocation' ? (program, name) => ({ name })
+          : p === 'getAttribLocation' ? () => 0
+          : /^uniform/.test(p) ? (loc, ...v) => { if (loc && loc.name) rec.uniforms[loc.name] = /^uniformMatrix/.test(p) ? copy(v[1]) : v.length === 1 ? copy(v[0]) : v; }
+          : p === 'bufferData' ? (kindOfBuffer, data) => { rec.uploads.push(data); }
+          : p === 'drawArrays' ? (mode, first, count) => { rec.draws.push({ mode, first, count }); }
+          : /^create/.test(p) ? () => ({})
+          : p === 'getExtension' ? () => null : noop) });
       }
       return null;
     }
@@ -171,7 +197,7 @@ function boot(opts = {}) {
     try {
       const a = JSON.parse(v), groups = raws.filter(e => e.tag === 'option').map(e => e.attrs.value).filter(Boolean);
       const scale = x => x === null || [1, 2, 3, 4, 5].includes(x);
-      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'check-it-yourself' && Number.isInteger(a.version) && (a.group === null || groups.includes(a.group))
+      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'wild-and-exact' && a.version === 4 && (a.group === null || groups.includes(a.group))
         && Object.keys(a.checks_completed).join() === 'rung1,rung2,rung3' && Object.values(a.checks_completed).every(x => typeof x === 'boolean')
         && ANSWER_KEYS.slice(4, 13).every(k => scale(a[k])) && (a.sentence === null || a.sentence === byId['post-sentence'].value.trim());
     } catch (e) { return false; }
@@ -250,11 +276,11 @@ function boot(opts = {}) {
   const clipboard = opts.clipboard === 'none' ? undefined
     : { writeText(text) { copied.push(text); return { then(ok, bad) { (opts.clipboard === 'reject' ? bad : ok)(); } }; } };
   const math = {}; for (const k of Object.getOwnPropertyNames(Math)) math[k] = Math[k];
-  math.random = rng(opts.seed || 20260);
+  math.random = opts.random || rng(opts.seed || 20260);
   const frames = [];
   const nav = new Proxy({ clipboard }, { get(t, p) { if (typeof p === 'string' && p !== 'clipboard') reached.push('navigator.' + p); return t[p]; }, set(t, p) { reached.push('navigator.' + String(p) + ' = ...'); return true; } });
   const sandbox = { document, performance: { now: () => (clock += step) }, getComputedStyle: () => ({ getPropertyValue: () => '' }), navigator: nav,
-                    requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), devicePixelRatio: 1,
+                    requestAnimationFrame: fn => frames.push(fn), cancelAnimationFrame: () => {}, matchMedia: () => ({ matches: opts.still === true, addEventListener() {}, removeEventListener() {} }), devicePixelRatio: 1,
                     JSON, Math: math, BigInt, Number, String, Boolean, Array, Object, Set, Map, Error, Uint32Array, Float64Array, Float32Array, Int32Array, Uint8Array, Uint8ClampedArray, Promise, isFinite, parseInt, parseFloat };
   for (const name of FORBIDDEN) sandbox[name] = tripwire(name);
   const before = new Set(Object.keys(sandbox));
@@ -266,7 +292,10 @@ function boot(opts = {}) {
   for (const k of Object.keys(sandbox)) if (!before.has(k) && k !== 'Core') violations.push('the page code left a global behind: ' + k);
   const raw = id => { if (!byId[id]) throw new Error('no #' + id + ' in the markup'); return byId[id]; };
   return {
-    Core, raw, raws, violations, listened, drawn, copied, sandbox, reached, frames, ran: new Set(),
+    Core, raw, raws, violations, listened, drawn, gls, copied, sandbox, reached, frames, ran: new Set(),
+    pump(n) { for (let i = 0; i < (n || 1); i++) for (const fn of frames.splice(0)) fn(); },                  // let the pictures draw n more frames
+    input(id, v) { const el = raw(id); if (v !== undefined) el.value = String(v); (el.handlers.input || []).forEach(fn => { this.ran.add(fn); fn({}); }); },
+    fire(id, type, ev) { (raw(id).handlers[type] || []).forEach(fn => fn(Object.assign({ pointerId: 1, clientX: 0, clientY: 0, deltaY: 0, ctrlKey: false, preventDefault() {} }, ev || {}))); },
     press(id, ev) { const el = typeof id === 'string' ? raw(id) : id; (el.handlers.click || []).forEach(fn => { this.ran.add(fn); fn(Object.assign({ detail: 1, clientX: 0, clientY: 0, preventDefault() {} }, ev || {})); }); },
     type(id, v) { raw(id).value = String(v); },
     lines(id) { return parseLines(raw(id)._html) || [{ tone: '?', text: raw(id)._html }]; },
@@ -317,6 +346,7 @@ function lacksKey(page, id, leaf, ...keys) { // no line of the receipt is one of
   return true;
 }
 const noTone = (page, id, tone) => (page.lines(id).some(g => g.tone === tone) ? '#' + id + ' has a line in the ' + tone + ' tone: ' + page.lines(id).map(show).join(' / ').slice(0, 300) : true);
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const both = (...r) => { const bad = r.find(x => x !== true); return bad === undefined ? true : bad; };
 const commas = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const T3 = leaf => L('', leaf, 'time', { ms: '3' });   // the stand-in clock moves three milliseconds a reading
@@ -628,8 +658,8 @@ if (B) {
 // C. the limits tightened: every check of rung 3 must print FAIL, in full
 // =====================================================================================================
 const C = start('limits tightened', { patch(Core) {
-  const robin = Core.robin, scan = Core.robinScan, psi = Core.psiCheck;
-  Core.robin = n => robin(n, 0.98); Core.robinScan = M => scan(M, 0.98); Core.psiCheck = M => psi(M, 0.9);
+  const robin = Core.robin, scan = Core.robinScan, psi = Core.psiCheck, field = Core.robinField;
+  Core.robin = n => robin(n, 0.98); Core.robinScan = M => scan(M, 0.98); Core.psiCheck = M => psi(M, 0.9); Core.robinField = M => field(M, 0.98);
 } });
 if (C) {
   test('robin, able to fail: with the limit tightened, a number above 5040 that reaches it prints the FAIL receipt, line for line', () => {
@@ -721,9 +751,233 @@ if (G) {
 // =====================================================================================================
 // across every start
 // =====================================================================================================
+// =====================================================================================================
+// W. the pictures, what they are for, and the picture sent through noise
+// =====================================================================================================
+// The stand-in graphics context draws nothing. These tests show that each picture's code runs unprompted,
+// what it asks to be drawn, and that every line printed under a picture is true. They cannot show what
+// a picture looks like: that is recorded by eye, with the device named, in docs/04-iterations.md.
+const VIEWS = ['lights-view', 'voices-view', 'ceiling-view', 'unread-view'];
+const NSEQ = DATA.hadamard.n;
+const ownBeads = () => ['a', 'b', 'c', 'd'].map(k => Array.from(DATA.hadamard[k], ch => (ch === '+' ? 1 : -1)));
+function ownTowers(seqs) {            // tower heights by the test's own route: overlaps first, then cosines. The page sums waves directly.
+  const n = seqs[0].length, T = new Array(n).fill(0);
+  for (const s of seqs) for (let shift = 0; shift < n; shift++) { let sum = 0; for (let j = 0; j < n; j++) sum += s[j] * s[(j + shift) % n]; T[shift] += sum; }
+  const Q = [];
+  for (let w = 0; w < n; w++) { let q = 0; for (let shift = 0; shift < n; shift++) q += T[shift] * Math.cos(2 * Math.PI * shift * w / n); Q.push(q); }
+  return Q;
+}
+const ownRange = seqs => { const Q = ownTowers(seqs).slice(1); return { lo: Math.min(...Q).toFixed(1), hi: Math.max(...Q).toFixed(1) }; };
+function towerTops(page) {            // the height each tower was last drawn at, read back from the points handed to the graphics context
+  const up = page.gls['voices-view'].uploads.filter(u => u.length % 300 === 0 && u.length > NSEQ * 3 * 300).pop();   // 300 numbers a block; blocks of no height are left out
+  if (!up) return null;
+  const tops = new Array(NSEQ).fill(0);
+  for (let i = 0; i < up.length; i += 10) { const w = ((Math.round(Math.atan2(up[i + 2], up[i]) / (2 * Math.PI) * NSEQ) % NSEQ) + NSEQ) % NSEQ; if (up[i + 1] > tops[w]) tops[w] = up[i + 1]; }
+  return tops;
+}
+const frac = s => { const [a, b] = String(s).split('/'); return Number(a) / Number(b || 1); };
+const SENT = { dots: '2,560' };
+
+if (A) {
+  test('pictures: each button under Four Voices is judged: flipping one bead names the bead and gives the true range of the towers; putting it back restores the level line', () => {
+    const level = [L('', 'out.voices', 'level', { level: K['had.level'] })];
+    let r = whole(A, 'voices-status', level);
+    if (r !== true) return 'as the page opens: ' + r;
+    for (let round = 0; round < 6; round++) {
+      A.press('voices-flip');
+      const m = /^Flipped bead (\d+) of string (\d+)\./.exec(A.lines('voices-status')[0].text);
+      if (!m) return 'no bead named: ' + A.lines('voices-status')[0].text;
+      const seqs = ownBeads(), bead = Number(m[1]), string = Number(m[2]);
+      if (!(bead >= 1 && bead <= NSEQ && string >= 1 && string <= 4)) return 'no such bead: ' + m[0];
+      seqs[string - 1][bead - 1] *= -1;
+      const own = ownRange(seqs);
+      r = both(whole(A, 'voices-status', [L('', 'out.voices', 'flipped', { bead, string, lo: own.lo, hi: own.hi })]), Number(own.lo) < K['had.level'] - 1 && Number(own.hi) > K['had.level'] + 1 || 'the test is too weak');
+      if (r !== true) return r;
+    }
+    A.press('voices-back'); r = whole(A, 'voices-status', level); if (r !== true) return 'after putting it back: ' + r;
+    A.press('voices-flip'); A.press('voices-again');
+    r = hasKey(A, 'voices-status', '', 'out.voices', 'flipped'); if (r !== true) return 'stacking again must not hide a flipped bead: ' + r;
+    A.press('voices-back'); A.press('voices-again');
+    return whole(A, 'voices-status', level);
+  });
+  test('pictures: the checkers\' example flip (bead 11 of string 1) gives the range the checkers found', () => {
+    const seqs = ownBeads(); seqs[0][10] *= -1; const own = ownRange(seqs);
+    return eq([own.lo, own.hi], K['had.flip_example']) ? true : 'own range ' + own.lo + ' to ' + own.hi + ', checkers ' + K['had.flip_example'].join(' to ');
+  });
+  test('noise: with no noise both copies arrive whole, and the receipt says so line for line', () => {
+    A.input('send-noise', 0);
+    return whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
+  });
+  test('noise: "Send it again" sends again at the noise the slider shows', () => {
+    A.type('send-noise', 0); A.press('send-run');
+    const r = whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
+    A.type('send-noise', 12); A.press('send-run');
+    return both(r, has(A, 'send-out', L('', 'out.send', 'noise', { share: 12 }), L('pass', 'out.send', 'pass', { dots: SENT.dots })), hasKey(A, 'send-out', '', 'out.send', 'plain'), noTone(A, 'send-out', 'fail'));
+  });
+}
+
+let P_sent = null;
+const P = start('the pictures, with time passing', { clock: 500, patch(Core) { const send = Core.sendPicture; Core.sendPicture = (...a) => (P_sent = send(...a)); } });
+if (P) {
+  const eye = id => JSON.stringify(P.gls[id].uniforms.uEye || P.gls[id].uniforms.uM);
+  test('pictures: before its first frame, The Ceiling says it is working', () => whole(P, 'ceiling-status', [L('', 'out.ceiling', 'placing')]), 'W1');
+  test('pictures: all four draw by themselves, with nothing pressed', () => {
+    P.pump(3);
+    const idle = VIEWS.filter(id => !(P.gls[id] && P.gls[id].draws.length >= 1 && P.raw(id).width === 800 && P.raw(id).height === 400));
+    return idle.length ? 'did not draw: ' + idle.join(', ') : true;
+  }, 'W1');
+  test('Three Lights: the drawing program holds the recipe as turned into code from the page\'s own data, and nothing is left unfilled', () => {
+    const fs = P.gls['lights-view'].sources.find(s => s.includes('vec3 recipe'));
+    if (!fs) return 'no drawing program was handed over';
+    const missing = F.filter(line => !fs.includes(P.Core.drawingCode(line)));
+    const code = F.map(line => P.Core.drawingCode(line));
+    const whole3 = fs.includes('vec3 recipe(vec3 p){ return vec3(' + code.join(', ') + '); }'), first = fs.includes('float first(vec3 p){ return ' + code[0] + '; }');
+    return !/RECIPE_/.test(fs) && !missing.length && whole3 && first ? true
+      : missing.length ? 'not in the program: ' + missing.join(' ; ') : 'the recipe\'s three lines are not in their places, in order';
+  }, 'W2');
+  test('Three Lights: at the checkers\' sample points the drawing code gives the checkers\' exact values, and the three lights it draws land on one place', () => {
+    const fs = P.gls['lights-view'].sources.find(s => s.includes('vec3 recipe'));
+    const f = F.map(line => new Function('p', 'return ' + P.Core.drawingCode(line) + ';'));
+    const at = (x, y, z) => f.map(fn => fn({ x, y, z }));
+    const m = /vec3 strand\(float x\)\{ return vec3\(x, (-?[0-9.]+) \/ x, ([0-9.]+) \/ \(x \* x\)\); \}/.exec(fs), ax = /d3 = vec3\(0\.0, 0\.0, (-?[0-9.]+) \/ \(x \* x\) \* ZS\)/.exec(fs);
+    if (!m || !ax) return 'the program does not place the lights where this test can read it';
+    const [a, b, c] = [Number(m[1]), Number(m[2]), Number(ax[1])];
+    let worst = 0;
+    const xs = [1 / 2, 2, 3, -5 / 3];
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i], want = K['jac.strand_samples'][i].map(frac);
+      for (const got of [at(x, a / x, b / (x * x)), at(-x, -a / x, b / (x * x)), at(0, 0, c / (x * x))]) for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(got[k] - want[k]));
+    }
+    return a === -1.5 && b === 6.5 && c === -0.25 && worst < 1e-9 ? true : 'lights at (x, ' + a + '/x, ' + b + '/x^2) and (0, 0, ' + c + '/x^2); worst gap from the checkers\' values ' + worst;
+  }, 'W2');
+  test('Three Lights, able to fail: drawing code made from a changed recipe does not give the checkers\' values', () => {
+    const f = [F[0].replace('(4+3*x*y)', '(5+3*x*y)'), F[1], F[2]].map(line => new Function('p', 'return ' + P.Core.drawingCode(line) + ';'));
+    const got = f.map(fn => fn({ x: 2, y: -0.75, z: 1.625 })), want = K['jac.strand_samples'][1].map(frac);
+    return Math.abs(got[0] - want[0]) > 1e-3 ? true : 'the changed recipe gave the same value';
+  }, 'W2');
+  test('Four Voices: once stacked, the 165 towers are drawn at one height, the still one at 4 parts in 668, and the level line is drawn', () => {
+    P.pump(40);
+    const tops = towerTops(P);
+    if (!tops) return 'no towers were handed over';
+    const rest = tops.slice(1), spread = Math.max(...rest) - Math.min(...rest);
+    const line = P.gls['voices-view'].draws.some(d => d.mode === 'LINES');
+    return both(spread < 1e-4 && Math.abs(rest[0] - 1) < 1e-4 || 'towers differ by ' + spread, Math.abs(tops[0] - K['had.level_zero'] / K['had.level']) < 1e-4 || 'still tower at ' + tops[0], line || 'no level line',
+                whole(P, 'voices-status', [L('', 'out.voices', 'level', { level: K['had.level'] })]));
+  }, 'W2');
+  test('Four Voices, able to fail: after one bead is flipped the drawn towers are no longer level, and after it is put back they are', () => {
+    P.press('voices-flip'); P.pump(80);
+    const rest = towerTops(P).slice(1), spread = Math.max(...rest) - Math.min(...rest);
+    P.press('voices-back'); P.pump(80);
+    const again = towerTops(P).slice(1), level = Math.max(...again) - Math.min(...again);
+    return spread > 0.05 && level < 1e-3 ? true : 'spread after the flip ' + spread + ', after putting back ' + level;
+  }, 'A5');
+  test('The Ceiling: the line under it is the test\'s own count, and it draws as many lights as it says', () => {
+    const own = ownScan(1), points = P.gls['ceiling-view'].draws.filter(d => d.mode === 'POINTS').pop();
+    const up = P.gls['ceiling-view'].uploads.find(u => u.length === 4 * (TOP - 2));
+    if (!points || !up) return 'no lights were handed over';
+    let above = 0, farthest = 0;
+    for (let i = 0; i < up.length; i += 4) if (up[i + 1] >= 1) { above++; farthest = Math.max(farthest, Math.hypot(up[i], up[i + 2])); }
+    const ring = 0.06 + 1.6 * Math.sqrt(5040 / TOP);
+    return both(eq(own.small, K['robin.exceptions']) && own.above.length === 0 || 'the test\'s own count disagrees with the checkers',
+                whole(P, 'ceiling-status', [L('', 'out.ceiling', 'placed', { shown: commas(TOP - 2), all: commas(TOP - 2), over: own.small.length, last: own.small[own.small.length - 1] })]),
+                points.count === TOP - 2 || 'drew ' + points.count, above === own.small.length || above + ' lights at or above the rings',
+                farthest <= ring + 1e-6 || 'a light past the first ring reaches the rings');
+  }, 'W2');
+  test('pictures: a slider and a drag each move the view of every piece', () => {
+    const stuck = [];
+    for (const name of ['lights', 'voices', 'ceiling']) {
+      const id = name + '-view'; let before = eye(id);
+      P.input(name + '-turn', 137); P.pump(1); if (eye(id) === before) stuck.push(name + ' slider'); before = eye(id);
+      P.fire(id, 'pointerdown', { clientX: 10, clientY: 10 }); P.fire(id, 'pointermove', { clientX: 90, clientY: 40 }); P.fire(id, 'pointerup'); P.pump(1);
+      if (eye(id) === before) stuck.push(name + ' drag');
+    }
+    return stuck.length ? 'did not move: ' + stuck.join(', ') : true;
+  }, 'W3');
+  test('pictures: the closing image rises by itself and listens to nothing', () => {
+    const e0 = JSON.stringify(P.gls['unread-view'].uniforms.uEye), n0 = P.gls['unread-view'].draws.length; P.pump(5);
+    const e1 = JSON.stringify(P.gls['unread-view'].uniforms.uEye), n1 = P.gls['unread-view'].draws.length;
+    const hears = P.listened.filter(l => l.id === 'unread-view').length;
+    return e1 !== e0 && n1 === n0 + 5 && hears === 0 ? true : 'eye ' + e0 + ' then ' + e1 + '; listeners ' + hears;
+  }, 'W3');
+  test('noise: as the page opens, the receipt is what was sent and what arrived, and the grid copy is whole though rows took more damage than the guarantee covers', () => {
+    const dots = P.Core.testPicture(64, 40);
+    let wrongPlain = 0, wrongCoded = 0;
+    for (let i = 0; i < dots.length; i++) { if (P_sent.plain[i] !== dots[i]) wrongPlain++; if (P_sent.coded[i] !== dots[i]) wrongCoded++; }
+    return both(dots.length === 2560 || 'picture size', wrongCoded === 0 && wrongPlain > 1000 && P_sent.worst > SAFE || 'the test is too weak: ' + wrongPlain + ' plain, ' + wrongCoded + ' with the grid, worst row ' + P_sent.worst,
+                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]));
+  });
+  test('noise, able to fail: at the top of the slider the grid copy arrives damaged, and the receipt says FAIL with the true count', () => {
+    P.input('send-noise', 50);
+    const dots = P.Core.testPicture(64, 40); let wrongPlain = 0, wrongCoded = 0;
+    for (let i = 0; i < dots.length; i++) { if (P_sent.plain[i] !== dots[i]) wrongPlain++; if (P_sent.coded[i] !== dots[i]) wrongCoded++; }
+    return both(wrongCoded > 0 || 'the test is too weak',
+                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 50 }), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: commas(wrongCoded), dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]),
+                noTone(P, 'send-out', 'pass'));
+  });
+}
+
+const Q = start('a visitor who asked for less motion', { still: true, clock: 500 });
+if (Q) {
+  test('pictures, reduced motion: each draws once, holds still, and draws again only when touched', () => {
+    Q.pump(3);
+    const first = VIEWS.map(id => Q.gls[id].draws.length);
+    Q.pump(5);
+    const held = VIEWS.map(id => Q.gls[id].draws.length);
+    Q.input('lights-turn', 120); Q.pump(2);
+    const after = VIEWS.map(id => Q.gls[id].draws.length);
+    return first.every(n => n >= 1) && eq(first, held) && after[0] > held[0] && eq(after.slice(1), held.slice(1)) && Q.gls['lights-view'].uniforms.uMorph === 1
+      ? true : 'draw calls ' + first.join(',') + ' then ' + held.join(',') + ' then ' + after.join(',') + '; unfolded ' + Q.gls['lights-view'].uniforms.uMorph;
+  }, 'W3');
+}
+
+const R = start('a device that cannot draw', { nogl: true });
+if (R) {
+  test('pictures, no graphics: each picture is replaced by a plain line, Four Voices still gives its level and still flips, and the checks still run', () => {
+    const nogl = L('', 'out.nogl', 'nogl');
+    let r = both(whole(R, 'lights-status', [nogl]), whole(R, 'ceiling-status', [nogl]), whole(R, 'unread-status', [nogl]), whole(R, 'voices-status', [nogl, L('', 'out.voices', 'level', { level: K['had.level'] })]));
+    if (r !== true) return r;
+    R.press('voices-flip');
+    r = both(has(R, 'voices-status', nogl), hasKey(R, 'voices-status', '', 'out.voices', 'flipped'));
+    R.press('jac-run');
+    return both(r, has(R, 'jac-out', L('pass', 'out.jac', 'pass')), has(R, 'send-out', L('pass', 'out.send', 'pass', { dots: SENT.dots })));
+  }, 'W3');
+}
+
+const S = start('noise that flips every cell', { random: () => 0 });
+if (S) {
+  test('noise, able to fail: when every cell is flipped on the way, both copies arrive wholly wrong and the receipt is FAIL, line for line', () =>
+    both(whole(S, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), L('', 'out.send', 'plain', { wrong: SENT.dots, dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: SENT.dots, dots: SENT.dots }), L('', 'out.send', 'worst', { worst: N, cells: N })]),
+         noTone(S, 'send-out', 'pass')));
+}
+
+const T = start('one bead of the delivered strings changed', { patch(Core) { const beads = Core.beads; let call = 0; Core.beads = text => { const out = beads(text); if (call++ === 0) out[10] = -out[10]; return out; }; } });
+if (T) {
+  test('Four Voices, able to fail: delivered with one bead changed, the page says the strings do not stack level and gives the range the checkers found', () =>
+    both(whole(T, 'voices-status', [L('', 'out.voices', 'uneven', { lo: K['had.flip_example'][0], hi: K['had.flip_example'][1] })]), lacksKey(T, 'voices-status', 'out.voices', 'level')));
+}
+
+const U = start('a device too slow to draw every light', { clock: 100 });
+if (U) {
+  test('The Ceiling, on a slow device: fewer lights are drawn, and the line says how many', () => {
+    U.pump(60);
+    const points = U.gls['ceiling-view'].draws.filter(d => d.mode === 'POINTS').pop(), own = ownScan(1);
+    return both(points && points.count < TOP - 2 && points.count > own.small.length || 'drew ' + (points && points.count),
+                whole(U, 'ceiling-status', [L('', 'out.ceiling', 'placed', { shown: commas(points.count), all: commas(TOP - 2), over: own.small.length, last: 5040 })]));
+  }, 'W3');
+}
+
+if (C) {
+  test('The Ceiling, able to fail: with the limit tightened, the line counts numbers past 5040 among those that reach the rings', () => {
+    C.pump(2);
+    const tight = ownScan(0.98);
+    return both(tight.above.length > 0 || 'the test is too weak',
+                whole(C, 'ceiling-status', [L('', 'out.ceiling', 'placed', { shown: commas(TOP - 2), all: commas(TOP - 2), over: tight.small.length + tight.above.length, last: tight.above[tight.above.length - 1] })]));
+  });
+}
+
 test('every printed result carries its verdict as a word', () => {
   if (!A) return 'the page did not start';
-  const bad = ['jac-out', 'had-out', 'code-out', 'robin-out', 'scan-out', 'psi-out', 'prime-out'].filter(id => !A.lines(id).some(l => /^(?:[A-Z]+ +)*(PASS|FAIL|PRIME|NOT PRIME|REACHES THE LIMIT|BELOW THE LIMIT|Could not run)/.test(l.text)));
+  const bad = ['jac-out', 'had-out', 'code-out', 'robin-out', 'scan-out', 'psi-out', 'prime-out', 'send-out'].filter(id => !A.lines(id).some(l => /^(?:[A-Z]+ +)*(PASS|FAIL|PRIME|NOT PRIME|REACHES THE LIMIT|BELOW THE LIMIT|Could not run)/.test(l.text)));
   return bad.length ? 'no verdict word in ' + bad.join(', ') : true;
 }, 'A7');
 // Run every handler and every queued frame once more with a plain event, so that code no test above
@@ -737,7 +991,7 @@ for (const p of pages) {
 const WIRING = /listener|\.on[a-z]+ |setAttribute\(on/;
 test('the page code wrote nothing but input values, canvas sizes and lines of its table, in the right tone', () => {
   const all = pages.flatMap(p => p.violations.filter(v => !WIRING.test(v)).map(v => v + ' (' + p.name + ')'));
-  return pages.length === 6 && !all.length ? true : (pages.length !== 6 ? 'not every start ran; ' : '') + [...new Set(all)].slice(0, 6).join(' | ');
+  return pages.length === 12 && !all.length ? true : (pages.length !== 12 ? 'not every start ran; ' : '') + [...new Set(all)].slice(0, 6).join(' | ');
 });
 test('every button\'s handler was run by a test that judged what it printed', () => {
   if (!A) return 'the page did not start';

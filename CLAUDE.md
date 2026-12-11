@@ -1,14 +1,14 @@
 # avocado-troll: notes for agents
 
-One web page (`site/index.html`) lets a person check three 2026 AI-found mathematical results on their own device. A ledger (`proof/ledger.json`) records every statement the page makes as checked, cited or `sorry`. `./verify` replays it all. Read `docs/02-success-criteria.md` before changing anything: those criteria are frozen.
+One web page (`site/index.html`, published as `index.html` at the root) shows four live pictures drawn from three 2026 AI-found mathematical results, says what each is for, and lets a person check them on their own device. A ledger (`proof/ledger.json`) records every statement the page makes as checked, cited or `sorry`. `./verify` replays it all. Read `docs/02-success-criteria.md` before changing anything: those criteria are frozen. It has three editions; the third ("the gallery") governs what is built next, and the owner's notes at its end override the Council where they say so.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `./verify` | Runs both checkers, the page's own code, and every ledger check. Exit 0 means A1 to A8 pass. Takes about 20 seconds. |
+| `./verify` | Runs both checkers, the page's own code, and every ledger check. Exit 0 means every A and W criterion a program decides, and both B criteria, pass. Exit 2 means only the review (B1) is open. Exit 1 means something is wrong: never push that. Takes about 25 seconds. |
 | `./verify --ledger` | Same, and prints every leaf. |
-| `python3 tools/selftest.py` | Breaks the project 59 ways in temporary copies and confirms `./verify` catches each. Takes about 3 minutes. Run it after any change to `verify`. |
+| `python3 tools/selftest.py` | Breaks the project about 260 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. Run it after any change to `verify`. |
 | `python3 tools/pin_page.py --write` | Records the page's current wording in the ledger. Run it after an intended change to the page's text, then review the ledger diff against each leaf's evidence. |
 | `node tools/page_ui_test.mjs <results.json>` | Presses the page's real buttons outside a browser. `./verify` calls this. |
 | `node tools/page_core_test.mjs <results.json>` | The page's checking code, run outside a browser against true and tampered inputs. `./verify` calls this. |
@@ -28,6 +28,10 @@ Needs Python 3 and Node 20 or later. No packages. PDF sources need `pdftotext` o
 - **Handlers go on native `<button>` elements only.** No `tabindex`, no inline handlers. Every printed result starts its verdict with a word (PASS, FAIL, ...).
 - **Do not weaken the page's Content-Security-Policy.** `./verify` requires it verbatim.
 - **Every factual sentence added to the page needs a ledger leaf**, and a `cited` leaf needs an exact quote that appears in the source. Read the source; do not quote from memory.
+- **The published copy must equal the page.** After any change to `site/index.html` run `cp site/index.html index.html`. `./verify` fails if they differ. GitHub Pages serves the root of `main` with no gate, so never push a commit on which `./verify` exits 1.
+- **Pictures are tested for what they ask to be drawn, not for how they look.** A look by eye is recorded, with the device and whether it was real or a window set to a size. Never record an emulated look as a device.
+- **`proof/owner.json` holds the owner's words verbatim.** Add each reaction as given; never paraphrase, never infer approval.
+- **Nothing that identifies the owner's family goes in the repository** or in any request to an outside service.
 - **The page is one file.** No external scripts, fonts, images or network calls. The `<script id="core">` block must not touch the page (no `document`, no `window`): `./verify` runs it in an empty sandbox.
 - **The two checkers must stay independent.** `kernel/kernel_b.mjs` was written by an agent that saw only `specs/kernel-b-brief.aisp`, `specs/facts.json` and `data/`. Do not copy logic between `kernel_a.py` and `kernel_b.mjs`. The Dragon reviews in a fresh context from `specs/dragon-brief.aisp` and must not be shown `docs/03`, `docs/04`, `README.md` or this file. If a fact is added to `specs/facts.json`, have each side implement it separately.
 - **After any change to `site/index.html`, the Dragon's last review no longer covers it.** `./verify` reports this under B1. Run another review round and add it to `proof/findings.json`.
@@ -35,8 +39,10 @@ Needs Python 3 and Node 20 or later. No packages. PDF sources need `pdftotext` o
 
 ## Where things are
 
-- `site/index.html`: the page. Three script blocks: `data` (JSON, must equal `data/*.json`), `core` (checking code), `ui` (page wiring).
-- `kernel/`: the two checkers. Both print the 26 facts of `specs/facts.json` as JSON.
+- `site/index.html`: the page. Three script blocks: `data` (JSON, must equal `data/*.json`), `core` (checking code), `ui` (page wiring and the pictures). `data/pictures.json` holds the pictures' drawing programs.
+- `index.html`, `.nojekyll`: the published copy for GitHub Pages.
+- `prototypes/`: forms tried before they are built in. Not checked. `prototypes/gallery.html` is the current form of the third edition.
+- `kernel/`: the two checkers. Both print the 41 facts of `specs/facts.json` as JSON.
 - `proof/ledger.json`, `proof/sources.json`, `proof/findings.json`, `proof/reviews/`: statements, sources with hashes, the Dragon's findings with dispositions, and its reports verbatim.
 - `specs/*.aisp`: criteria and agent briefs in AISP. Agent-to-agent briefs in this project are written in AISP; writing for people is in prose.
 - `docs/`: prompt, research, criteria, Council dispositions, iteration log, study protocol.

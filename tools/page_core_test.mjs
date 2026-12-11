@@ -26,7 +26,7 @@ const coreText = block('core');
 const DATA = JSON.parse(block('data'));
 
 // The core must not touch the page or the network: run it with none of those objects defined.
-const sandbox = { BigInt, Math, Map, Set, Number, String, Array, Uint32Array, Float64Array, Int32Array, Error, Object };
+const sandbox = { BigInt, Math, Map, Set, Number, String, Array, Uint32Array, Float64Array, Int32Array, Uint8Array, Error, Object };
 vm.createContext(sandbox);
 vm.runInContext(coreText, sandbox);
 const Core = vm.runInContext('Core', sandbox);
@@ -45,6 +45,9 @@ const jacFile = JSON.parse(fs.readFileSync(path.join(root, 'data/jacobian.json')
 const hadFile = JSON.parse(fs.readFileSync(path.join(root, 'data/hadamard668.json'), 'utf8'));
 test('data: embedded recipe and points equal data/jacobian.json', () => eq(DATA.jacobian.map, jacFile.map) && eq(DATA.jacobian.points, jacFile.points));
 test('data: embedded grid data equals data/hadamard668.json', () => ['order', 'n', 'a', 'b', 'c', 'd', 'k', 'tb', 'lb'].every(k => eq(DATA.hadamard[k], hadFile[k])));
+const picFile = JSON.parse(fs.readFileSync(path.join(root, 'data/pictures.json'), 'utf8'));
+test('data: embedded drawing programs equal data/pictures.json', () => eq(DATA.pictures.shaders, picFile.shaders) && DATA.pictures.still === picFile.still && Object.keys(DATA.pictures).length === 2);
+test('data: the page holds nothing but the two data files, the drawing programs and its table of printed lines', () => eq(Object.keys(DATA).sort(), ['hadamard', 'jacobian', 'pictures', 'strings']));
 
 // ---------- rung 1 ----------
 const F = DATA.jacobian.map, PTS = DATA.jacobian.points;
@@ -286,6 +289,88 @@ test('prime test: a composite verdict names a base that really fails', () => {
   for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) return false; }
   return r.verdict === 'composite';
 });
+// ---------- the pictures: the numbers they are drawn from ----------
+const fracNum = s => { const [a, b] = String(s).split('/'); return Number(a) / Number(b || 1); };
+const drawFn = line => new Function('p', 'return ' + Core.drawingCode(line) + ';');
+test('pictures: the drawing code for the recipe agrees with the exact check at 40 points with fractions in them', () => {
+  const f = F.map(drawFn), r = rng(11); let worst = 0;
+  const pick = () => { const a = Math.floor(r() * 9) - 4, b = 1 + Math.floor(r() * 4); return [a + '/' + b, a / b]; };
+  for (let i = 0; i < 40; i++) {
+    const pts = [0, 1, 2].map(() => [pick(), pick(), pick()]);
+    const exact = Core.jacobianCheck(F, pts.map(p => p.map(c => c[0]))).images;
+    for (let j = 0; j < 3; j++) { const p = { x: pts[j][0][1], y: pts[j][1][1], z: pts[j][2][1] }; for (let k = 0; k < 3; k++) { const want = fracNum(exact[j][k]); worst = Math.max(worst, Math.abs(f[k](p) - want) / (1 + Math.abs(want))); } }
+  }
+  return worst < 1e-9 ? true : 'worst gap ' + worst;
+});
+test('pictures: the drawing code is made only of numbers, x, y, z, brackets and + - *', () => F.every(line => /^[0-9.pxyz()+*\- ]+$/.test(Core.drawingCode(line))));
+test('pictures: text that is not a recipe is refused, not turned into drawing code', () =>
+  ['x; discard', 'x + q', 'gl_FragColor', '(x', 'x^', '1/x', 'x^y', 'x^(2)', '', 'x y'].every(bad => { try { Core.drawingCode(bad); return false; } catch (e) { return true; } }));
+const seqText = ['a', 'b', 'c', 'd'].map(k => DATA.hadamard[k]);
+const seqs = () => seqText.map(Core.beads);
+test('pictures: the strings of beads are the data, + as 1 and - as -1', () => seqs().every((s, i) => s.length === DATA.hadamard.n && s.every((v, j) => v === (seqText[i][j] === '+' ? 1 : -1))) && eq(seqs().map(s => s.reduce((a, b) => a + b, 0)), K['had.seq_sums']));
+test('pictures: in whole numbers, the four strings\' overlaps add to the same total at every shift, and the level is the checkers\'', () => {
+  const r = Core.levelCheck(seqs());
+  return r.level === K['had.level'] && r.totals.length === DATA.hadamard.n - 1 && eq([...new Set(r.totals)], K['had.paf_totals']) ? true : 'level ' + r.level;
+});
+test('pictures: the rhythm strengths the towers are drawn from add to the level at every tower but the still one, and each string alone is as ragged as the checkers found', () => {
+  const P = seqs().map(Core.rhythms), n = DATA.hadamard.n; let worst = 0;
+  for (let w = 1; w < n; w++) worst = Math.max(worst, Math.abs(P[0][w] + P[1][w] + P[2][w] + P[3][w] - K['had.level']));
+  const still = P[0][0] + P[1][0] + P[2][0] + P[3][0];
+  const ranges = P.map(p => { const rest = Array.from(p).slice(1); return [Math.min(...rest).toFixed(1), Math.max(...rest).toFixed(1)]; });
+  return worst < 1e-6 && Math.abs(still - K['had.level_zero']) < 1e-6 && eq(ranges, K['had.spectrum_ranges']) ? true : 'worst gap ' + worst + '; still tower ' + still + '; ranges ' + JSON.stringify(ranges);
+});
+test('pictures, able to fail: flipping any one of the 664 beads breaks the level, as the checkers found', () => {
+  const base = seqs(); let kept = 0;
+  for (let k = 0; k < 4; k++) for (let j = 0; j < base[k].length; j++) { base[k][j] = -base[k][j]; if (Core.levelCheck(base).level !== null) kept++; base[k][j] = -base[k][j]; }
+  return kept === K['had.flips_keeping_level'] && Core.levelCheck(base).level === K['had.level'] ? true : kept + ' flips kept the level';
+});
+test('pictures: The Ceiling\'s field has the checkers\' numbers at the rings and none past 5040', () => {
+  const f = Core.robinField(1000000); let past = 0;
+  for (let m = 5041; m <= 1000000; m++) if (f.ratio[m] >= 1) past++;
+  return f.over === K['robin.exceptions'].length && f.last === K['robin.exceptions'][K['robin.exceptions'].length - 1] && past === K['robin.count_above']
+    && f.ratio[5040].toFixed(5) === K['robin.ratio_5040'] && f.ratio[K['robin.max_above'][0]].toFixed(5) === K['robin.max_above'][1] && K['robin.exceptions'].every(m => f.ratio[m] >= 1)
+    ? true : 'over ' + f.over + ', last ' + f.last + ', past 5040: ' + past;
+});
+test('pictures, able to fail: with the limit tightened, The Ceiling\'s field reports numbers past 5040 at the rings', () => { const f = Core.robinField(200000, 0.98); return f.last > 5040 && f.over > K['robin.exceptions'].length; });
+
+// ---------- the picture sent through noise ----------
+const Pg = Core.pack(Core.buildH(DATA.hadamard));
+const small = Core.testPicture(16, 10);
+test('noise: the test picture is the same every time, fits five cells a dot, and uses most of its shades', () => {
+  const big = Core.testPicture(64, 40);
+  return big.length === 2560 && eq(Array.from(big), Array.from(Core.testPicture(64, 40))) && big.every(v => v >= 0 && v <= 31) && new Set(big).size >= 20 ? true : new Set(big).size + ' shades';
+});
+test('noise: with no noise both copies arrive whole, and the cells sent are counted', () => {
+  const r = Core.sendPicture(Pg, small, 0, rng(3));
+  return eq(Array.from(r.plain), Array.from(small)) && eq(Array.from(r.coded), Array.from(small)) && r.wrongPlain === 0 && r.wrongCoded === 0 && r.flips === 0 && r.worst === 0
+    && r.cells === small.length / 2 * Pg.n && r.plainCells === small.length * 5;
+});
+test('noise: at 30 in every hundred, what arrives is what the test\'s own sender, noise and receiver give, dot for dot', () => {
+  const share = 0.3, r = Core.sendPicture(Pg, small, share, rng(5));
+  const H = Core.buildH(DATA.hadamard), n = H.length, random = rng(5);
+  const plain = [], coded = []; let flips = 0, worst = 0;
+  for (const v of small) { let out = v; for (let b = 0; b < 5; b++) if (random() < share) out ^= (1 << b); plain.push(out); }
+  for (let i = 0; i < small.length; i += 2) {
+    const index = small[i] * 32 + small[i + 1], sign = index >= n ? -1 : 1, row = H[index % n].map(v => v * sign);
+    let hit = 0; for (let k = 0; k < n; k++) if (random() < share) { row[k] = -row[k]; hit++; }
+    flips += hit; worst = Math.max(worst, hit);
+    let best = -1, bestDot = -Infinity;
+    for (let c = 0; c < 2 * n; c++) { const s = c >= n ? -1 : 1, cand = H[c % n]; let dot = 0; for (let k = 0; k < n; k++) dot += row[k] * cand[k]; dot *= s; if (dot > bestDot) { bestDot = dot; best = c; } }
+    coded.push((best >>> 5) & 31, best & 31);
+  }
+  const wrong = (a) => a.filter((v, i) => v !== small[i]).length;
+  return eq(Array.from(r.plain), plain) && eq(Array.from(r.coded), coded) && r.flips === flips && r.worst === worst && r.wrongPlain === wrong(plain) && r.wrongCoded === wrong(coded) && worst > 166 && wrong(coded) === 0 && wrong(plain) > small.length / 2
+    ? true : 'plain wrong ' + r.wrongPlain + '/' + wrong(plain) + ', grid wrong ' + r.wrongCoded + '/' + wrong(coded) + ', worst row ' + r.worst + '/' + worst;
+});
+test('noise: 166 flipped cells in every row, the most the guarantee covers, are always put right', () => {
+  let call = 0; const plainCalls = small.length * 5;
+  const r = Core.sendPicture(Pg, small, 0.5, () => { const i = call++; return i < plainCalls ? 1 : ((i - plainCalls) % Pg.n < 166 ? 0 : 1); });
+  return r.wrongCoded === 0 && r.worst === 166 && r.flips === 166 * small.length / 2 && r.wrongPlain === 0;
+});
+test('noise, able to fail: when every cell is flipped, every dot of both copies arrives wrong', () => { const r = Core.sendPicture(Pg, small, 0.01, () => 0); return r.wrongCoded === small.length && r.wrongPlain === small.length && r.worst === Pg.n; });
+test('noise, able to fail: with half the cells flipped at random the grid cannot save the picture', () => Core.sendPicture(Pg, small, 0.5, rng(9)).wrongCoded > small.length / 2);
+test('noise: a picture with an odd number of dots is refused', () => refusal(() => Core.sendPicture(Pg, small.slice(1), 0.1, rng(1))) === 'unknown');
+
 test('refusals carry a code, not a sentence: the words a visitor reads live in the page\'s table of printed lines', () => {
   const e = Core.problem('range');
   const said = [refusal(() => Core.robin(1)), refusal(() => Core.miller(1n)), refusal(() => Core.jacobianCheck(['3xy', F[1], F[2]], PTS))];

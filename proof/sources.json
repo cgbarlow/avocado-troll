@@ -134,5 +134,53 @@
   "retrieved": "2026-12-11",
   "file": "gh-robin1984.html",
   "sha256": "32dc1713808f734f62cd662ef75bfead0f3ea1a64319d3bda75e3da9de715e94"
+ },
+ {
+  "id": "wp-rsa",
+  "title": "Wikipedia, RSA cryptosystem",
+  "url": "https://en.wikipedia.org/wiki/RSA_cryptosystem",
+  "retrieved": "2026-12-12",
+  "file": "wp-rsa.html",
+  "sha256": "d27b59a53266fbced84396857b4f3198498982b3af6d77dc576427655ae5fdb8"
+ },
+ {
+  "id": "wp-sel4",
+  "title": "Wikipedia, seL4",
+  "url": "https://en.wikipedia.org/wiki/SeL4",
+  "retrieved": "2026-12-12",
+  "file": "wp-sel4.html",
+  "sha256": "5c688d59b5a6f3652613c8d93f9fa157471c5ad75293107fafa2fe77826c016e"
+ },
+ {
+  "id": "klaus",
+  "title": "N. Klaus, J. Conejero, P. Tolmach, A Rust-to-Lean Verification Pipeline with AI Provers: An Experience Report, arXiv:2605.30106, abstract page",
+  "url": "https://arxiv.org/abs/2605.30106",
+  "retrieved": "2026-12-12",
+  "file": "arxiv-2605.30106.html",
+  "sha256": "86223dda5b5941c94f302bb0c146b0182e337ab53a3593f7cc99f483c1c73774"
+ },
+ {
+  "id": "schiller",
+  "title": "E. Schiller, Does a Trivially True Predicate Invalidate a Kernel-Checked Proof?, arXiv:2611.37492, abstract page (preprint, not peer-reviewed)",
+  "url": "https://arxiv.org/abs/2611.37492",
+  "retrieved": "2026-12-12",
+  "file": "arxiv-2611.37492.html",
+  "sha256": "dd7c85358ecc380bcd28ba35d9920c661adbafd07bf80039aabc55290e5e7821"
+ },
+ {
+  "id": "schiller-full",
+  "title": "E. Schiller, the same preprint, full text",
+  "url": "https://arxiv.org/html/2611.37492v1",
+  "retrieved": "2026-12-12",
+  "file": "arxiv-2611.37492-full.html",
+  "sha256": "d267275ed1bbc02e417c7cfd14369bd5f072633cabaffd5aa56b5644c4887bbe"
+ },
+ {
+  "id": "wp-rh-proof",
+  "title": "Wikipedia, Alpöge's proof of the Riemann hypothesis",
+  "url": "https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis",
+  "retrieved": "2026-12-12",
+  "file": "wp-rh-proof.html",
+  "sha256": "a1d0c397f583f9acf6ccc32e5b6c889cdfb359a2f4ed1df33cbf7bdbf28681a6"
  }
 ]

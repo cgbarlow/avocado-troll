@@ -1,0 +1,66 @@
+{
+ "about": "The owner's reaction to each thing shown, word for word, newest last (criterion W5). Nobody else decides W5, and no program judges it. An entry is added only from what the owner wrote in the session; 'seen' says what had been put in front of them.",
+ "reactions": [
+  {
+   "date": "2026-12-12",
+   "seen": "the iteration-2 checking page",
+   "words": "I don't see how this helps humanity significantly, calms fears or gives hope to regular people. there is zero delight or wonder in what has been produced."
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the first Three Lights prototype (a flat sheet)",
+   "words": "yeah that's pretty cool. does it have to be a flat plane though or could it work in 3d?"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the curved Three Lights prototype",
+   "words": "it looks good. now lets put all this back through the original process with the council, criteria, dragon etc. this is 1 good prototype that needs to be built for our final page. are their any others we could add? keep going - don't stop. we will publish the repo on github pages"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the curved Three Lights prototype, zoomed out",
+   "words": "when i zoom out its very small, maybe it would look better if it keeps going?"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the four prototypes together (Three Lights, Four Voices, The Ceiling, The Unread)",
+   "words": "Also getting back to the original prompt, if we are unable to demonstrate something that helps humanity, as part of this project as well as demonstrating wonder maybe we could introduce people to how these maths discoveries may help people so it's not just about pretty pictures"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the scrolling page with the four pictures and their accounts of use, in Chrome",
+   "words": "Ok based on everything so far my vision for this is getting clearer. what we are looking for is an interactive, full screen, guided experience, something you might expect to see in one of the top art and science galleries in the world in 2027. It will absolutely blow gallary patrons away, people will be talking about this for years to come. each of the visual experiments you've created will be one full screen experience, with a seamless transition from one to the next, when the user is ready. all of the rich detail and information and is available for the user to drill into and learn more if they wish. we can also learn more on human side of things, who the mathematicians are or were, what drove them, and the meaning behind their work. [a clause about a young person in the owner's family is left out of this public copy] we want to encourage the next generation and fill them with wonder and inspire them to learn. ensure the criteria reflects all this."
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the same page",
+   "words": "i know we have pivoted twice but i don't want to lose the spirit of the original brief, ultimately we do want all of this to benefit humanity in a practical sense"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the first prototype of the gallery (prototypes/gallery.html), in Chrome",
+   "words": "how come three lights went back to a flat image instead of full 3d"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the same, after a reload",
+   "words": "i may have been running an older version it looks 3d now"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the same",
+   "words": "i don't like how the additional controls are hiden under a drop down"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the same",
+   "words": "also the whole experience is meant to be full screen. i don't want any scrolling in the app"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the same",
+   "words": "also better use of transparency to make it look more upmarket but still readable"
+  }
+ ],
+ "not_yet_seen": "The second prototype of the gallery (no scrolling, controls in the open, glass label and rail, Three Lights seen in depth from the first frame) was offered to the owner on 2026-12-12. No reaction to it is recorded yet."
+}
