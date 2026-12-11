@@ -1,0 +1,828 @@
+{
+ "about": "Every statement the project relies on. status: checked (a program decides it; values are expressions over the two checkers' results K), cited (a source says it; the quote is recorded), sorry (not established). kind: fact, limit (a required disclosure or other stated limit), illustration (an example, not a fact), human (settled only by asking people).",
+ "exhibits": [
+  {
+   "id": "jacobian",
+   "first_obtained": 2026,
+   "sources": [
+    "gao",
+    "wp-alpoge",
+    "wp-jacobian"
+   ],
+   "credited": [
+    "Levent Alpöge",
+    "Shuhong Gao",
+    "Ott-Heinrich Keller",
+    "Claude"
+   ]
+  },
+  {
+   "id": "hadamard668",
+   "first_obtained": 2026,
+   "sources": [
+    "pegg",
+    "wp-hadamard-matrix",
+    "wp-alpoge"
+   ],
+   "credited": [
+    "Levent Alpöge",
+    "Philippe Voinov",
+    "Saul Reynolds-Haertle",
+    "Ed Pegg",
+    "Claude"
+   ]
+  },
+  {
+   "id": "riemann",
+   "first_obtained": 2026,
+   "sources": [
+    "mit-grh",
+    "mit-shortgrh",
+    "remark",
+    "grh-readme",
+    "lean-blog",
+    "gh-robin1984"
+   ],
+   "credited": [
+    "Levent Alpöge",
+    "Andrew Sutherland",
+    "Luke Sernau",
+    "Lean FRO",
+    "Mathlib Initiative",
+    "Guy Robin",
+    "Lowell Schoenfeld",
+    "Eric Bach",
+    "Bernhard Riemann",
+    "kimihiro64",
+    "Claude"
+   ]
+  }
+ ],
+ "leaves": [
+  {
+   "id": "intro.years",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The results date from 2026; the Riemann hypothesis had stood for 167 years.",
+   "values": {
+    "2026": "quote",
+    "167": "K['age.riemann']"
+   },
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Announced at alpo.ge/remark.pdf on 20 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "habit.start",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The habit, stated near the start.",
+   "check": "A8"
+  },
+  {
+   "id": "habit.end",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "The habit, stated again at the end.",
+   "check": "A8"
+  },
+  {
+   "id": "page.noai",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The page has no AI inside, sends nothing over the network, and runs its checks on the visitor's device.",
+   "check": "A4"
+  },
+  {
+   "id": "jac.story",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Keller posed the question in 1939; it stood for 87 years.",
+   "values": {
+    "1939": "quote",
+    "87": "K['age.jacobian']"
+   },
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "the modern version of the Jacobian conjecture in n dimensions was formulated by Ott-Heinrich Keller in 1939"
+    },
+    {
+     "src": "gao",
+     "quote": "The Jacobian conjecture, open since 1939, asks whether every polynomial map"
+    }
+   ]
+  },
+  {
+   "id": "jac.people",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Alpöge posted the counterexample on 19 July 2026 and said Claude found it.",
+   "values": {
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-alpoge",
+     "quote": "On July 19, 2026, he presented an explicit counterexample to the Jacobian conjecture in three-dimensional space, stating that it was discovered using Anthropic's Claude Fable 5"
+    },
+    {
+     "src": "gao",
+     "quote": "It was refuted in dimension three by Alpöge on July 19, 2026"
+    }
+   ]
+  },
+  {
+   "id": "jac.collision",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Three different inputs give the same output.",
+   "asserts": [
+    "K['jac.distinct'] is True",
+    "all(im == ['-1/4', '0', '0'] for im in K['jac.images'])",
+    "len(K['jac.images']) == 3"
+   ]
+  },
+  {
+   "id": "jac.det",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The Jacobian determinant of the recipe is the constant -2.",
+   "asserts": [
+    "K['jac.det'] == '-2'"
+   ]
+  },
+  {
+   "id": "jac.open2",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The counterexample settles three or more variables; two variables is still open.",
+   "sources": [
+    {
+     "src": "wp-alpoge",
+     "quote": "disproving the conjecture in dimensions three and above. The two-variable case of the conjecture remains open."
+    }
+   ]
+  },
+  {
+   "id": "had.story",
+   "kind": "fact",
+   "status": "checked",
+   "text": "668 was the smallest size with no known grid; grids for it and eleven other sizes were announced in August 2026.",
+   "values": {
+    "668": "K['had.order']",
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In August 2026, Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude, announced explicit constructions of Hadamard matrices for all twelve previously unknown orders below 2000, including order 668."
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "Order 668 had been the smallest open case of the Hadamard conjecture since 2005."
+    }
+   ]
+  },
+  {
+   "id": "had.size",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The grid has 446,224 cells and 222,778 pairs of rows; by hand at one cell a second that is more than four years.",
+   "values": {
+    "668": "K['had.order']",
+    "446,224": "K['had.order'] ** 2",
+    "222,778": "K['had.pairs']"
+   },
+   "asserts": [
+    "K['had.entries_ok'] is True",
+    "K['had.bad_pairs'] == 0",
+    "K['had.pairs'] * K['had.order'] / 31557600 > 4"
+   ]
+  },
+  {
+   "id": "had.flip",
+   "kind": "fact",
+   "status": "checked",
+   "text": "One flipped cell makes 667 pairs fail, and the check locates the row and column.",
+   "values": {
+    "446,224": "K['had.order'] ** 2",
+    "667": "K['had.flip_tests'][0][0]"
+   },
+   "asserts": [
+    "K['had.flip_tests'] == [[667, 0, 0], [667, 1, 5], [667, 333, 444], [667, 667, 667]]"
+   ]
+  },
+  {
+   "id": "had.provenance",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The grid data is from Ed Pegg's published reconstruction (September 2026) of the announced matrix.",
+   "values": {
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "pegg",
+     "quote": "This notebook reconstructs the Hadamard matrix of order 668 announced in 2026 by Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, with assistance from Claude."
+    },
+    {
+     "src": "pegg",
+     "quote": "by Ed Pegg Wolfram Community, STAFF PICKS, September 19, 2026"
+    }
+   ]
+  },
+  {
+   "id": "had.code",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Any two rows differ in 334 cells, so up to 166 damaged cells can be corrected.",
+   "values": {
+    "334": "K['had.code_min_distance']",
+    "166": "(K['had.code_min_distance'] - 1) // 2"
+   }
+  },
+  {
+   "id": "had.mariner",
+   "kind": "fact",
+   "status": "cited",
+   "text": "A smaller code of the same kind carried Mariner 9's photos from Mars in 1971.",
+   "values": {
+    "1971": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-code",
+     "quote": "In 1971, the code was used to transmit photos of Mars back to Earth from the NASA space probe Mariner 9"
+    }
+   ]
+  },
+  {
+   "id": "d_benefit_code",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The new grid is a small gain, not a new everyday tool.",
+   "sources": [
+    {
+     "src": "research-notes",
+     "quote": "Neighbouring orders already existed, and modern codes are more efficient."
+    }
+   ]
+  },
+  {
+   "id": "rh.story",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The Riemann hypothesis dates from 1859; Alpöge announced a proof on 20 November 2026, found with Claude over about six weeks.",
+   "values": {
+    "1859": "quote",
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-rh",
+     "quote": "First posed in 1859 by Bernhard Riemann, pure mathematicians considered the hypothesis to be one of the most important open problems in the field."
+    },
+    {
+     "src": "mit-grh",
+     "quote": "Announced at alpo.ge/remark.pdf on 20 November 2026."
+    },
+    {
+     "src": "wp-alpoge",
+     "quote": "He had reportedly worked on the Riemann proof over a period of six weeks."
+    },
+    {
+     "src": "remark",
+     "quote": "I believe I have, working with Claude, discovered a proof"
+    }
+   ]
+  },
+  {
+   "id": "rh.size",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The proof is 17,374,215 lines of Lean; at five seconds a line that is 2.75 years of reading.",
+   "values": {
+    "17,374,215": "quote",
+    "2.75": "K['scale.read_years']"
+   },
+   "asserts": [
+    "K['scale.read_seconds'] == 17374215 * 5"
+   ],
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "The published Lean source is 175,187 files and 17,374,215 lines"
+    }
+   ]
+  },
+  {
+   "id": "d_phone",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The visitor cannot check the Riemann proof on a phone and is testing consequences instead.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "48 h 3 min on one thread; peak memory 82.6 GiB"
+    }
+   ]
+  },
+  {
+   "id": "rh.memory",
+   "kind": "fact",
+   "status": "cited",
+   "text": "One full check needed more than 80 gigabytes of memory.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "peak memory 82.6 GiB"
+    }
+   ]
+  },
+  {
+   "id": "rh.kernel",
+   "kind": "fact",
+   "status": "cited",
+   "text": "A kernel checks the proof without trusting its author.",
+   "sources": [
+    {
+     "src": "lean-blog",
+     "quote": "These checks ran on an inert export of the proof, out of reach of hypothetical malicious code in the Lean proof sources."
+    }
+   ]
+  },
+  {
+   "id": "rh.kernels",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Lean's kernel and the independently written nanoda and con-leche accepted the proof; lean4lean accepted every compiled module.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "two independently written kernels, nanoda and con-leche, accept the full exported proof, and lean4lean accepts every compiled module"
+    },
+    {
+     "src": "mit-grh",
+     "quote": "Lean's own kernel also accepts the full export"
+    }
+   ]
+  },
+  {
+   "id": "rh.nanoda",
+   "kind": "fact",
+   "status": "cited",
+   "text": "nanoda checked the whole proof in 27 minutes 42 seconds on a large machine.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "27 min 42 s on 80 threads"
+    }
+   ]
+  },
+  {
+   "id": "rh.match",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Two separate tools matched the proved statement against a short file stating the hypothesis.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "The --compare modes of con-leche and of its Rust port con-ron, independent implementations of Comparator's statement matching, each confirm all five theorems against the challenge."
+    },
+    {
+     "src": "mit-grh",
+     "quote": "Their statements are below exactly as they appear in the challenge file, which imports only Mathlib."
+    }
+   ]
+  },
+  {
+   "id": "rh.logs",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Sutherland ran the checks and published the logs; the Lean FRO and Mathlib Initiative have full confidence.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Andrew Sutherland (MIT), checks run with Claude Code."
+    },
+    {
+     "src": "lean-blog",
+     "quote": "We have full confidence that Alpöge's proof of the Riemann Hypothesis is correct"
+    }
+   ]
+  },
+  {
+   "id": "robin.claim",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Robin (1984): the Riemann hypothesis is equivalent to a bound on the sum of divisors for every number above 5040.",
+   "values": {
+    "1984": "quote",
+    "5040": "quote"
+   },
+   "asserts": [
+    "round(math.exp(0.5772156649015329), 2) == 1.78"
+   ],
+   "sources": [
+    {
+     "src": "gh-robin1984",
+     "quote": "Lean 4 formalization of Robin's 1984 equivalence between the Riemann hypothesis and the divisor-sum inequality above 5040."
+    }
+   ]
+  },
+  {
+   "id": "robin.stakes",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Robin's inequality has itself been machine-checked as a theorem with no hypotheses.",
+   "values": {
+    "5040": "quote"
+   },
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Importing both gives three theorems with no hypotheses and no mention of zeros of zeta or L-functions"
+    },
+    {
+     "src": "mit-grh",
+     "quote": "theorem robin_inequality : ∀ n : ℕ, 5040 < n →"
+    }
+   ]
+  },
+  {
+   "id": "robin.exceptions",
+   "kind": "fact",
+   "status": "checked",
+   "text": "5040 is the last number to break the limit; the largest eight exceptions are listed; 10080 and 720720 fall short.",
+   "values": {
+    "120": "K['robin.exceptions'][-8]",
+    "180": "K['robin.exceptions'][-7]",
+    "240": "K['robin.exceptions'][-6]",
+    "360": "K['robin.exceptions'][-5]",
+    "720": "K['robin.exceptions'][-4]",
+    "840": "K['robin.exceptions'][-3]",
+    "2520": "K['robin.exceptions'][-2]",
+    "5040": "K['robin.exceptions'][-1]",
+    "10080": "K['robin.max_above'][0]",
+    "720720": "720720 if (K['robin.count_above'] == 0 and 720720 <= 1000000) else None"
+   },
+   "asserts": [
+    "len(K['robin.exceptions']) == 26",
+    "K['robin.ratio_5040'] == '1.00556'",
+    "K['robin.margin_ok'] is True"
+   ]
+  },
+  {
+   "id": "robin.tested",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Both checkers tested every number up to one million: none above 5040 reaches the limit, and 10080 comes closest.",
+   "values": {
+    "5040": "K['robin.exceptions'][-1]",
+    "10080": "K['robin.max_above'][0]"
+   },
+   "asserts": [
+    "K['robin.count_above'] == 0",
+    "K['robin.max_above'][1] == '0.98582'"
+   ]
+  },
+  {
+   "id": "d_trying",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Trying numbers is not a proof.",
+   "values": {
+    "17,374,215": "quote"
+   },
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "The published Lean source is 175,187 files and 17,374,215 lines"
+    }
+   ]
+  },
+  {
+   "id": "psi.fence",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Schoenfeld's bound on the weighted prime count is a machine-checked theorem; both checkers tested it from 74 to one million.",
+   "asserts": [
+    "K['psi.holds'] is True",
+    "K['psi.max'] == [96, '0.9271']"
+   ],
+   "sources": [
+    {
+     "src": "mit-shortgrh",
+     "quote": "which is equivalent to the Riemann Hypothesis, has also been checked as a Lean theorem derived from the compact edition"
+    }
+   ]
+  },
+  {
+   "id": "miller.use",
+   "kind": "fact",
+   "status": "checked",
+   "text": "Bach (1990) bounded the steps of Miller's prime test assuming the hypothesis for a family the Lean proof covers; the test agrees with direct checking on the tested range.",
+   "values": {
+    "1990": "quote"
+   },
+   "asserts": [
+    "K['miller.mismatches'] == 0",
+    "K['miller.prime_count'] == 17983",
+    "K['miller.samples'] == ['composite', 'composite', 'prime', 'composite', 'composite', 'composite', 'composite', 'prime', 'prime']"
+   ],
+   "sources": [
+    {
+     "src": "wp-miller-rabin",
+     "quote": "The constant involved in the Big O notation was reduced to 2 by Eric Bach."
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "Bach, Eric (1990), \"Explicit bounds for primality testing and related problems\""
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "known as the Miller test, which is deterministic assuming the extended Riemann hypothesis"
+    },
+    {
+     "src": "wp-miller-rabin",
+     "quote": "it suffices to assume the validity of GRH for quadratic Dirichlet characters."
+    },
+    {
+     "src": "mit-grh",
+     "quote": "\"GRH\" here means Dirichlet L-functions: all moduli and all characters."
+    }
+   ]
+  },
+  {
+   "id": "d_benefit_prime",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The certain prime test is a small gain: older tests already gave enough confidence and ran faster.",
+   "sources": [
+    {
+     "src": "wp-miller-rabin",
+     "quote": "The Miller test is not used in practice. For most purposes, proper use of the probabilistic Miller–Rabin test or the Baillie–PSW primality test gives sufficient confidence while running much faster."
+    }
+   ]
+  },
+  {
+   "id": "miller.paper",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Bach's step from the hypothesis to the test was not part of the machine check.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Five theorems, proved in the submission's Main.lean."
+    }
+   ]
+  },
+  {
+   "id": "d_unread",
+   "kind": "limit",
+   "status": "cited",
+   "text": "No mathematician has read the proof through, and no paper explains it.",
+   "sources": [
+    {
+     "src": "grh-readme",
+     "quote": "No mathematician has read it through, and no paper comes with it."
+    }
+   ]
+  },
+  {
+   "id": "d_understanding",
+   "kind": "limit",
+   "status": "cited",
+   "text": "A checked proof is not an understood proof.",
+   "sources": [
+    {
+     "src": "tartan",
+     "quote": "there's beginning to be a distinction between trust and understanding"
+    },
+    {
+     "src": "tartan",
+     "quote": "The Tartan spoke to Sidharth Hariharan, a Carnegie Mellon doctoral student studying formal mathematics."
+    }
+   ]
+  },
+  {
+   "id": "d_scope",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The check covers the Riemann hypothesis and Dirichlet L-functions only.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Dedekind zeta functions, Hecke L-functions and automorphic L-functions in general are not among the statements that were checked."
+    }
+   ]
+  },
+  {
+   "id": "d_residual_trust",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Trust has moved to small, independently written checking programs, run by a few people, partly with an AI coding tool.",
+   "sources": [
+    {
+     "src": "mit-grh",
+     "quote": "Andrew Sutherland (MIT), checks run with Claude Code."
+    },
+    {
+     "src": "mit-grh",
+     "quote": "two independently written kernels, nanoda and con-leche"
+    }
+   ]
+  },
+  {
+   "id": "d_closed_models",
+   "kind": "limit",
+   "status": "cited",
+   "text": "The AI systems used are not public, and how person and AI worked together is largely undocumented.",
+   "sources": [
+    {
+     "src": "wp-alpoge",
+     "quote": "developed with the assistance of an internal version of Claude"
+    },
+    {
+     "src": "kerr",
+     "quote": "As Philip Engel wrote in Footnote 1 of his $S^6$ verification paper, “The precise nature of the interaction between Alpöge and Claude is not, at present, documented.”"
+    }
+   ]
+  },
+  {
+   "id": "human.role",
+   "kind": "fact",
+   "status": "cited",
+   "text": "What Alpöge did and said about it.",
+   "sources": [
+    {
+     "src": "remark",
+     "quote": "It was my secret in my student days that my plans were for this problem in decades"
+    },
+    {
+     "src": "remark",
+     "quote": "I had us on the line of combining two quite different ideas present in a toy setting"
+    },
+    {
+     "src": "remark",
+     "quote": "I guided us to the right situation analogous to that toy setting"
+    },
+    {
+     "src": "remark",
+     "quote": "Claude far outpaced me near the finish line"
+    },
+    {
+     "src": "remark",
+     "quote": "a loss of a principal guiding light"
+    }
+   ]
+  },
+  {
+   "id": "human.next",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Understanding the proof is still to be done, by people.",
+   "sources": [
+    {
+     "src": "remark",
+     "quote": "to understand and impart understanding of this argument"
+    },
+    {
+     "src": "lean-blog",
+     "quote": "help explain the new ideas in this proof"
+    }
+   ]
+  },
+  {
+   "id": "ex.route",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Everyday example: a travel plan.",
+   "check": "A8"
+  },
+  {
+   "id": "ex.sum",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Everyday example: a bill, budget or tax sum.",
+   "check": "A8"
+  },
+  {
+   "id": "ex.source",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Everyday example: a fact or quote.",
+   "check": "A8"
+  },
+  {
+   "id": "d_benefit",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Each of these results is a small tool today.",
+   "sources": [
+    {
+     "src": "research-notes",
+     "quote": "No single 2026 theorem, taken as a tool, yet delivers a benefit a regular person would call significant."
+    }
+   ]
+  },
+  {
+   "id": "d_unverified",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Other 2026 claims are unverified or disputed and are not relied on.",
+   "sources": [
+    {
+     "src": "wp-list",
+     "quote": "The proposed solution has, as of 2026, not been verified by the wider mathematical community. Priority for the discovery is disputed."
+    }
+   ],
+   "values": {
+    "2026": "quote"
+   }
+  },
+  {
+   "id": "d_feelings",
+   "kind": "limit",
+   "status": "cited",
+   "text": "Whether the page changes how anyone feels about AI is unknown and needs a study.",
+   "sources": [
+    {
+     "src": "criteria",
+     "quote": "A claim about how people will react can only be settled by asking people."
+    }
+   ]
+  },
+  {
+   "id": "ui.inputs",
+   "kind": "illustration",
+   "status": "checked",
+   "text": "Ranges and suggested inputs of the page's controls. These are things to try, not claims.",
+   "values": {
+    "667": "input range",
+    "300": "input range",
+    "5040": "suggested input",
+    "10080": "suggested input",
+    "55440": "suggested input",
+    "720720": "suggested input",
+    "100,000": "range of the chart drawn on the device"
+   },
+   "check": "A5"
+  },
+  {
+   "id": "credits.gao",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The formulas are taken from Gao's paper, arXiv:2608.00222.",
+   "values": {
+    "2608": "quote",
+    "00222": "quote"
+   },
+   "sources": [
+    {
+     "src": "gao",
+     "quote": "arXiv:2608.00222v2 [math.AG] 4 Nov 2026"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "kind": "human",
+   "status": "sorry",
+   "text": "Regular people can appreciate it (H2).",
+   "discharge": "At least 30 non-mathematicians use the page unaided; at least 80% complete two of the three checks and say correctly in one sentence what they checked."
+  },
+  {
+   "id": "C2",
+   "kind": "human",
+   "status": "sorry",
+   "text": "It blows their minds (H2).",
+   "discharge": "Median answer to 'How surprising was this?' is 4 or more out of 5."
+  },
+  {
+   "id": "C3",
+   "kind": "human",
+   "status": "sorry",
+   "text": "It calms people afraid of AI and gives them hope (H4).",
+   "discharge": "Among at least 30 people per group who began at 3 or more on worry: worry falls by 0.5 or more, hope and overall feeling rise by 0.5 or more, each beating a comparison group by 0.3. A rise in worry of 0.25 or a fall in overall feeling of 0.25 counts against."
+  },
+  {
+   "id": "C4",
+   "kind": "human",
+   "status": "sorry",
+   "text": "Mathematicians who welcome AI and those troubled by it both endorse it (H3).",
+   "discharge": "At least 10 in each group; both group means 4 or more on agreement; the means differ by less than 1 point."
+  },
+  {
+   "id": "C5",
+   "kind": "human",
+   "status": "sorry",
+   "text": "It helps: people go on to ask for answers they can check (H1).",
+   "discharge": "Two weeks later, at least 30% of those reached say they have since asked an AI for a checkable answer, or checked one, because of this."
+  }
+ ]
+}

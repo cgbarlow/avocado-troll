@@ -1,0 +1,148 @@
+[
+ {
+  "id": "gao",
+  "title": "S. Gao, Counterexamples to the Jacobian conjecture in dimensions greater than two, arXiv:2608.00222v2",
+  "url": "https://arxiv.org/pdf/2608.00222",
+  "retrieved": "2026-12-11",
+  "file": "gao-2608.00222.pdf",
+  "sha256": "52cc1495bcd224be1624a1756a035082792282f34bce1d795694ee4a17b1d322"
+ },
+ {
+  "id": "pegg",
+  "title": "E. Pegg, Hadamard matrix of order 668, Wolfram Community, 19 September 2026",
+  "url": "https://www.wolframcloud.com/obj/8075b524-dc52-4376-8e28-3063a00cc825",
+  "retrieved": "2026-12-11",
+  "file": "pegg-wolfram.html",
+  "sha256": "b072ef48472ebcc330f73142a8dacad45c6f64dc84412b5efa6512bb405030fb"
+ },
+ {
+  "id": "mit-grh",
+  "title": "A. Sutherland, Verification files for the Lean proof of the Riemann Hypothesis",
+  "url": "https://math.mit.edu/~drew/grh/",
+  "retrieved": "2026-12-11",
+  "file": "mit-grh.html",
+  "sha256": "c77830e01e90c059f2b7f7919a328d647720c51db886cd89e3bddfc2110d1d69"
+ },
+ {
+  "id": "mit-shortgrh",
+  "title": "A. Sutherland, Verification files for the shorter Lean proof",
+  "url": "https://math.mit.edu/~drew/shortgrh/",
+  "retrieved": "2026-12-11",
+  "file": "mit-shortgrh.html",
+  "sha256": "b19fb2febcf84f1cf0edfaf1981f0c13398f3affadea00f72c0c98a8c93e08d9"
+ },
+ {
+  "id": "remark",
+  "title": "L. Alpöge, remark, 20 November 2026",
+  "url": "https://alpo.ge/remark.pdf",
+  "retrieved": "2026-12-11",
+  "file": "alpoge-remark.pdf",
+  "sha256": "3fc97784b71ddd44ff8aa0a177e99622a1c61b13cfa843a0989ee4a7a0cfeb8d"
+ },
+ {
+  "id": "grh-readme",
+  "title": "lsernau/grh-lean README",
+  "url": "https://raw.githubusercontent.com/lsernau/grh-lean/main/README.md",
+  "retrieved": "2026-12-11",
+  "file": "grh-readme.md",
+  "sha256": "64013d96486fb6b91793cfb522f9ab0b221ed8c81e96690a4f4c41ca5b8a7851"
+ },
+ {
+  "id": "lean-blog",
+  "title": "Joint statement by the Lean FRO and the Mathlib Initiative, 21 November 2026",
+  "url": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/",
+  "retrieved": "2026-12-11",
+  "file": "lean-blog.html",
+  "sha256": "9d92c082d5e04692ffe48e567bbe8bb032b87f2e3ee19e9f9675d3836296339f"
+ },
+ {
+  "id": "wp-alpoge",
+  "title": "Wikipedia, Levent Alpöge",
+  "url": "https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge",
+  "retrieved": "2026-12-11",
+  "file": "wp-alpoge.html",
+  "sha256": "5dab5d819ab22fb8ab6a36a3175fe3d4233907ab294638a4761cf3d4549e996e"
+ },
+ {
+  "id": "wp-list",
+  "title": "Wikipedia, List of mathematical discoveries made with artificial intelligence",
+  "url": "https://en.wikipedia.org/wiki/List_of_mathematical_discoveries_made_with_artificial_intelligence",
+  "retrieved": "2026-12-11",
+  "file": "wp-list.html",
+  "sha256": "1e36216d9161cc774c72bcd91919a6405b8341bcb7f3a458733496ed8691e589"
+ },
+ {
+  "id": "wp-hadamard-code",
+  "title": "Wikipedia, Hadamard code",
+  "url": "https://en.wikipedia.org/wiki/Hadamard_code",
+  "retrieved": "2026-12-11",
+  "file": "wp-hadamard-code.html",
+  "sha256": "29993c30a534f5172d6a9e5c499cc3b52c4e00894cbe2ecd5b9952424a2fd4d0"
+ },
+ {
+  "id": "wp-hadamard-matrix",
+  "title": "Wikipedia, Hadamard matrix",
+  "url": "https://en.wikipedia.org/wiki/Hadamard_matrix",
+  "retrieved": "2026-12-11",
+  "file": "wp-hadamard-matrix.html",
+  "sha256": "2b96051677ae5daf70e4f52c79b540ec92859a143b623238d36f9f1edf75412b"
+ },
+ {
+  "id": "wp-miller-rabin",
+  "title": "Wikipedia, Miller–Rabin primality test",
+  "url": "https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test",
+  "retrieved": "2026-12-11",
+  "file": "wp-miller-rabin.html",
+  "sha256": "ae7da75c6fa0234184439117374a4dbd24417c29788d54e122549a9e8a38225c"
+ },
+ {
+  "id": "wp-jacobian",
+  "title": "Wikipedia, Jacobian conjecture",
+  "url": "https://en.wikipedia.org/wiki/Jacobian_conjecture",
+  "retrieved": "2026-12-11",
+  "file": "wp-jacobian.html",
+  "sha256": "1f8f7bee3a5d2d52e2481699c0e3beadfe6ec0d26b7410b2c7a250c2150454af"
+ },
+ {
+  "id": "wp-rh",
+  "title": "Wikipedia, Riemann hypothesis",
+  "url": "https://en.wikipedia.org/wiki/Riemann_hypothesis",
+  "retrieved": "2026-12-11",
+  "file": "wp-rh.html",
+  "sha256": "788b7cf647e219f27f4b8548eea669411a187cd54c0cf7a01a684bb9eb2c66d5"
+ },
+ {
+  "id": "tartan",
+  "title": "The Tartan, 7 December 2026",
+  "url": "https://the-tartan.org/2026/12/07/alpoge-proves-the-riemann-hypothesis-using-ai-assistance-campus-reacts-with-optimism/",
+  "retrieved": "2026-12-11",
+  "file": "tartan.html",
+  "sha256": "a88ecec72a4d821b4469954f231536b7aa35c539f1445fe601756182c33a196e"
+ },
+ {
+  "id": "kerr",
+  "title": "B. Kerr, Who Found the Right Definition?",
+  "url": "https://bretkerr.substack.com/p/who-found-the-right-definition-inside",
+  "retrieved": "2026-12-11",
+  "file": "kerr.html",
+  "sha256": "0e06cca29efee37b42e221ad9ccea0ad0c79ab4a56d1874624f245271b1ee81f"
+ },
+ {
+  "id": "gh-robin1984",
+  "title": "kimihiro64/Robin1984 repository page",
+  "url": "https://github.com/kimihiro64/Robin1984",
+  "retrieved": "2026-12-11",
+  "file": "gh-robin1984.html",
+  "sha256": "32dc1713808f734f62cd662ef75bfead0f3ea1a64319d3bda75e3da9de715e94"
+ },
+ {
+  "id": "research-notes",
+  "title": "This project's research notes",
+  "path": "docs/01-research.md"
+ },
+ {
+  "id": "criteria",
+  "title": "This project's success criteria",
+  "path": "docs/02-success-criteria.md"
+ }
+]

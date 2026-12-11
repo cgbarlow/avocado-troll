@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check it yourself</title>
+<meta name="claude:search" content="An interactive page where you check three real mathematical results that AI systems helped find in 2026: a counterexample to the Jacobian conjecture, a new Hadamard matrix of order 668, and consequences of the Riemann hypothesis proof. You press buttons, type numbers and try to make each check fail. It looks like a printed audit with receipt-style results. No AI runs inside the page and nothing leaves your device.">
+<style>
+:root {
+  /* Layout idea: one reading column, three numbered rungs, every check prints a receipt. */
+  --paper: #eef1f4;
+  --sheet: #ffffff;
+  --ink: #13202c;
+  --muted: #55636f;
+  --line: #c3ccd4;
+  --accent: #1b3fb8;
+  --pass: #0b6a3a;
+  --fail: #b0271f;
+  --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10161c; --sheet: #18212a; --ink: #e6ebf0; --muted: #9aa8b4; --line: #33404c;
+    --accent: #8fa8ff; --pass: #5fd08f; --fail: #ff8b80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10161c; --sheet: #18212a; --ink: #e6ebf0; --muted: #9aa8b4; --line: #33404c;
+  --accent: #8fa8ff; --pass: #5fd08f; --fail: #ff8b80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; }
+main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+h1, h2, h3, .label, .receipt, button, input, select, textarea, .formula { font-family: var(--font-mono); }
+h1 { font-size: clamp(1.9rem, 6.5vw, 3.1rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 1rem; margin: 0.5rem 0 0; text-transform: uppercase; letter-spacing: 0.06em; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
+a { color: var(--accent); }
+.lead { font-size: 1.25rem; }
+.habit { font-family: var(--font-mono); font-weight: 700; font-size: 1.15rem; border-left: 0.35rem solid var(--accent); padding: 0.6rem 0 0.6rem 1rem; }
+.note { color: var(--muted); font-size: 1rem; }
+.label { color: var(--accent); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+section { display: flex; flex-direction: column; gap: 1rem; padding-top: 2rem; border-top: 2px solid var(--ink); margin-top: 1.5rem; }
+.panel { background: var(--sheet); border: 1px solid var(--line); padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.formula { font-size: 0.95rem; overflow-x: auto; white-space: nowrap; padding: 0.25rem 0; line-height: 1.9; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; }
+.row > * { min-width: 0; }
+label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.2rem; }
+input[type="text"], input[type="number"], textarea, select { font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 2px; width: 100%; }
+input.pt { width: 5.2rem; }
+input.wide { min-width: 16rem; }
+button { font-size: 0.95rem; font-weight: 700; padding: 0.6rem 0.9rem; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 2px; cursor: pointer; }
+button.quiet { background: transparent; color: var(--ink); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, canvas:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--sheet); border-top: 2px dashed var(--line); border-bottom: 2px dashed var(--line); padding: 0.85rem 0.25rem; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; min-height: 3.2rem; }
+.receipt .pass { color: var(--pass); font-weight: 700; }
+.receipt .fail { color: var(--fail); font-weight: 700; }
+canvas { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); background: #fff; display: block; }
+#had-grid { width: 100%; cursor: crosshair; touch-action: manipulation; }
+.wide-scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.3rem 0.6rem 0.3rem 0; vertical-align: top; }
+fieldset { border: 1px solid var(--line); padding: 0.75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: 0.7rem; background: var(--sheet); }
+legend { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; padding: 0 0.4rem; }
+.scale { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-mono); font-size: 0.9rem; }
+.scale label { flex-direction: row; align-items: center; gap: 0.3rem; color: var(--ink); font-size: 0.9rem; }
+.q { display: flex; flex-direction: column; gap: 0.3rem; }
+.q > span { font-size: 1rem; }
+blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--ink); }
+.sources { font-size: 0.95rem; }
+footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; }
+@media (max-width: 420px) { body { font-size: 1.05rem; } input.pt { width: 4.4rem; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:1.1rem">
+  <p class="label" data-claim="intro.years">Three results from 2026 that you can test</p>
+  <h1>A machine found it. You can check it.</h1>
+  <p class="lead" data-claim="intro.years">In 2026, AI systems helped prove mathematics that people had failed to prove for decades. One problem had stood for 167 years. You do not have to take anyone's word for this. On this page you test three of those results yourself.</p>
+  <p class="habit" data-claim="habit.start">The idea to keep: ask a machine for an answer you can check.</p>
+  <p class="note" data-claim="page.noai">This page has no AI inside it. It sends nothing over the network. Every check runs on your own device.</p>
+</header>
+
+<fieldset id="before" data-nofk>
+  <legend>Before you start: four quick questions (optional)</legend>
+  <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
+  <div class="q"><span id="q-group-l">Which describes you best?</span>
+    <select id="q-group" aria-labelledby="q-group-l">
+      <option value="">Choose one</option>
+      <option value="reader">I am not a mathematician</option>
+      <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
+      <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
+      <option value="math-other">I am a mathematician and neither fits</option>
+    </select></div>
+  <div class="q"><span>I worry people will not be able to tell when AI is wrong.</span><div class="scale" data-scale="pre-worry" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+  <div class="q"><span>I feel hopeful about what AI could do for people.</span><div class="scale" data-scale="pre-hope" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+  <div class="q"><span>Overall, AI makes me feel</span><div class="scale" data-scale="pre-overall" data-lo="mostly afraid" data-hi="mostly hopeful"></div></div>
+</fieldset>
+
+<!-- ================= RUNG 1 ================= -->
+<section id="rung-1">
+  <p class="label">Rung 1 of 3</p>
+  <h2>You check it by hand</h2>
+  <p>Think of a recipe that takes three numbers and gives back three numbers. Call the inputs x, y and z. Here is one such recipe.</p>
+  <div class="formula" data-nofk aria-label="The recipe">
+    first output &nbsp;= (1 + xy)<sup>3</sup>·z + y<sup>2</sup>(1 + xy)(4 + 3xy)<br>
+    second output = y + 3x(1 + xy)<sup>2</sup>·z + 3xy<sup>2</sup>(4 + 3xy)<br>
+    third output &nbsp;= 2x − 3x<sup>2</sup>y − x<sup>3</sup>z
+  </div>
+  <p data-claim="jac.story">In 1939 Ott-Heinrich Keller asked a question about recipes like this, built only from adding and multiplying. Some recipes can be undone close to any point you pick. The tool that measures this is the <span data-define="determinant">Jacobian determinant: a single number, worked out from the recipe, that says how much the recipe stretches space near a point</span>. If that number is the same everywhere and is not zero, the recipe can be undone near every point. Keller's question was whether such a recipe must also send different inputs to different outputs. The guess that it must is called the Jacobian <span data-define="conjecture">conjecture. A conjecture is a claim that people believe but have not proved</span>. For 87 years nobody could prove this one or break it.</p>
+  <p data-claim="jac.people">On 19 July 2026 Levent Alpöge posted the recipe above. He said Anthropic's AI system Claude had found it. It is a <span data-define="counterexample">counterexample: one example that shows the claim is false</span>. To see that, you need two checks.</p>
+  <ol>
+    <li><strong>Three different inputs give the same output.</strong> So the recipe does not always send different inputs to different outputs.</li>
+    <li><strong>The determinant is −2 everywhere.</strong> So the recipe can be undone near every point, which is what Keller's question requires.</li>
+  </ol>
+  <div class="panel">
+    <div class="wide-scroll">
+      <table aria-label="Three inputs">
+        <thead><tr><th>Input</th><th>x</th><th>y</th><th>z</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A</th><td><input class="pt" type="text" id="jac-a-x" aria-label="Input A, x" inputmode="text"></td><td><input class="pt" type="text" id="jac-a-y" aria-label="Input A, y"></td><td><input class="pt" type="text" id="jac-a-z" aria-label="Input A, z"></td></tr>
+          <tr><th scope="row">B</th><td><input class="pt" type="text" id="jac-b-x" aria-label="Input B, x"></td><td><input class="pt" type="text" id="jac-b-y" aria-label="Input B, y"></td><td><input class="pt" type="text" id="jac-b-z" aria-label="Input B, z"></td></tr>
+          <tr><th scope="row">C</th><td><input class="pt" type="text" id="jac-c-x" aria-label="Input C, x"></td><td><input class="pt" type="text" id="jac-c-y" aria-label="Input C, y"></td><td><input class="pt" type="text" id="jac-c-z" aria-label="Input C, z"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <label>First output, written for the computer<input class="wide" type="text" id="jac-f1" spellcheck="false"></label>
+    <label>Second output<input class="wide" type="text" id="jac-f2" spellcheck="false"></label>
+    <label>Third output<input class="wide" type="text" id="jac-f3" spellcheck="false"></label>
+    <div class="row">
+      <button type="button" id="jac-run">Run both checks</button>
+      <button type="button" class="quiet" id="jac-break">Change one number in the recipe</button>
+      <button type="button" class="quiet" id="jac-reset">Put the recipe back</button>
+    </div>
+    <div class="receipt" id="jac-out" role="status" aria-live="polite" data-nofk>Not run yet. Press "Run both checks".</div>
+  </div>
+  <p data-claim="jac.collision jac.det">Both checks pass for the recipe as posted. The first check is plain arithmetic with fractions. You can redo input B on paper in about five minutes. The second check is longer, since it means multiplying out many terms, but every step is school algebra.</p>
+  <p>Now change any number in the recipe, or any input, and run the checks again. They fail. A check that cannot fail tells you nothing. This one can.</p>
+  <p data-claim="jac.open2">What you just checked settles Keller's question for recipes with three or more inputs. The case with two inputs is still open.</p>
+</section>
+
+<!-- ================= RUNG 2 ================= -->
+<section id="rung-2">
+  <p class="label">Rung 2 of 3</p>
+  <h2>Your device checks it</h2>
+  <p>Picture a square grid. Every cell is black or white. Pick any two rows and compare them cell by cell. In a special kind of grid, the two rows match in exactly half of their cells. That holds for every pair of rows you could pick. Such a grid is called a <span data-define="Hadamard matrix">Hadamard matrix, after Jacques Hadamard, who studied them</span>.</p>
+  <p data-claim="had.story">These grids are hard to find. People think one exists for every size that divides by four, but nobody has proved it. For years, size 668 was the smallest size for which no grid was known. In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle, working with Claude, announced grids for 668 and for eleven other missing sizes.</p>
+  <p data-claim="had.size">Here is the 668 grid. It has 446,224 cells. To check it you must compare 222,778 pairs of rows. By hand, at one cell a second, that is more than four years of work. Your device does it while you watch.</p>
+  <div class="panel">
+    <canvas id="had-grid" width="668" height="668" tabindex="0" role="img" data-claim="had.size" aria-label="The grid of size 668, drawn as black and white cells. Click or tap a cell to flip it."></canvas>
+    <div class="row">
+      <button type="button" id="had-run">Check every pair of rows</button>
+      <button type="button" class="quiet" id="had-flip">Flip one cell at random</button>
+      <button type="button" class="quiet" id="had-reset">Put the grid back</button>
+    </div>
+    <div class="receipt" id="had-out" role="status" aria-live="polite" data-nofk>Not run yet. Press "Check every pair of rows".</div>
+  </div>
+  <p data-claim="had.flip">Now try to fool the check. Tap one cell of the grid to flip it, or use the button. Then check again. One flipped cell out of 446,224 makes 667 pairs fail. The check also tells you which row and which column you touched.</p>
+  <p data-claim="had.provenance">The grid data on this page comes from a copy that Ed Pegg published in September 2026. You did not need to trust him, the three authors, or Claude. Whether a grid has the matching property is a fact your device just worked out.</p>
+  <h3>What a grid like this is good for</h3>
+  <p data-claim="had.code">Each row can stand for a message. Any two rows differ in 334 cells. So if up to 166 cells of a row get damaged on the way, the receiver can still tell which row was sent.</p>
+  <div class="panel">
+    <div class="row">
+      <label data-claim="ui.inputs">Row to send (0 to 667)<input type="number" id="code-row" min="0" max="667" step="1" value="412" style="width:7rem"></label>
+      <label data-claim="ui.inputs">Cells to damage (0 to 300)<input type="number" id="code-dmg" min="0" max="300" step="1" value="166" style="width:7rem"></label>
+      <button type="button" id="code-run">Damage it and recover it</button>
+    </div>
+    <canvas id="code-strip" width="668" height="40" role="img" aria-label="The sent row drawn as a strip of cells. Damaged cells are marked."></canvas>
+    <div class="receipt" id="code-out" role="status" aria-live="polite" data-nofk>Not run yet. Press "Damage it and recover it".</div>
+  </div>
+  <p data-claim="had.mariner d_benefit_code">A much smaller grid of the same kind carried the photos from the Mariner 9 space probe back from Mars in 1971. Codes used today do this job with far less waste, so the new grid is a small gain, not a new tool for daily life.</p>
+</section>
+
+<!-- ================= RUNG 3 ================= -->
+<section id="rung-3">
+  <p class="label">Rung 3 of 3</p>
+  <h2>Others checked it, and you can test it</h2>
+  <p data-claim="rh.story">The Riemann <span data-define="hypothesis">hypothesis (a hypothesis here is a claim that has not yet been proved)</span> was first posed in 1859. It is a claim about how the <span data-define="prime">prime numbers are spread out. A prime number is a whole number above 1 that only 1 and itself divide</span>. It was one of the most important open problems in mathematics. On 20 November 2026 Levent Alpöge announced a proof, found with Claude over about six weeks.</p>
+  <p data-claim="rh.size">The proof is written in <span data-define="Lean">Lean, a language for writing proofs so that a computer can check every step</span>. It is 17,374,215 lines long. If you read one line every five seconds and never slept, you would need 2.75 years.</p>
+  <p data-claim="d_phone rh.memory">You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?</p>
+
+  <h3>Who checked it</h3>
+  <ul>
+    <li data-claim="rh.kernel">The checking is done by a small program called a <span data-define="kernel">kernel. A kernel knows the rules of logic and nothing else</span>. It does not need to understand the proof. It does not need to trust whoever wrote it.</li>
+    <li data-claim="rh.kernels">Lean's own kernel accepted the proof. So did nanoda and con-leche, two kernels that other people wrote from scratch. Another checker, lean4lean, accepted every part of it.</li>
+    <li data-claim="rh.nanoda">One of them, nanoda, went through the whole proof in 27 minutes and 42 seconds on a large machine.</li>
+    <li data-claim="rh.match">Two separate tools compared what was proved against a short file that states the Riemann hypothesis and nothing more. They matched.</li>
+    <li data-claim="rh.logs">Andrew Sutherland at MIT ran these checks and published every log. The Lean FRO and the Mathlib Initiative, the groups that look after Lean, said they have "full confidence" in the proof.</li>
+  </ul>
+
+  <h3>Try to break it</h3>
+  <p data-claim="robin.claim">In 1984 Guy Robin showed that the Riemann hypothesis is the same as a claim about ordinary whole numbers. Take a number. Add up every number that divides it, including 1 and the number itself. Robin's claim is that for every number above 5040 this total stays under a limit. The limit is about 1.78 times the number, times the logarithm of its logarithm.</p>
+  <p data-claim="robin.stakes">Since November this claim has been checked by the kernels as well. So here is the game. Find one number above 5040 that reaches the limit, and the Riemann hypothesis is false. Something in all those lines would have to be wrong.</p>
+  <div class="panel">
+    <div class="row">
+      <label>A whole number from 3 up to a million billion<input type="text" id="robin-n" inputmode="numeric" value="5040" style="width:14rem"></label>
+      <button type="button" id="robin-run">Test this number</button>
+    </div>
+    <div class="row" aria-label="Numbers to try" data-claim="ui.inputs">
+      <button type="button" class="quiet" data-robin="5040">5040</button>
+      <button type="button" class="quiet" data-robin="10080">10080</button>
+      <button type="button" class="quiet" data-robin="55440">55440</button>
+      <button type="button" class="quiet" data-robin="720720">720720</button>
+      <button type="button" class="quiet" data-robin="random">A random big number</button>
+    </div>
+    <div class="receipt" id="robin-out" role="status" aria-live="polite" data-nofk>Not run yet. Press "Test this number". Start with the number already in the box.</div>
+  </div>
+  <p data-claim="robin.exceptions">Try 5040 first. It breaks the limit. It is the last number that ever does. The numbers that break it are all small: 120, 180, 240, 360, 720, 840, 2520 and 5040 are the largest eight. Numbers with many divisors, like 10080 or 720720, get close and still fall short.</p>
+  <p data-claim="robin.tested">When this page was built, two programs tested every number up to one million. None above 5040 reached the limit. The closest was 10080.</p>
+  <p data-claim="d_trying">Trying numbers is not a proof. You could try for a lifetime and prove nothing. That is the job the 17,374,215 lines do. What you can see for yourself is that the claim is the kind of thing that could fail, and does not.</p>
+
+  <h3>The same proof fences in the primes</h3>
+  <p data-claim="psi.fence">Here is a second thing that follows. Count the primes and their powers up to some number, giving bigger primes a bit more weight. The count stays close to the number itself. The proof fixes how close: the gap can never pass a known limit. In the chart, the line is the gap and the two dashed lines are the limit. Two programs tested every whole number from 74 up to one million. The line never touched the limit.</p>
+  <div class="panel">
+    <canvas id="psi-chart" width="668" height="260" role="img" data-claim="ui.inputs" aria-label="Chart. A jagged line, the gap between the weighted prime count and the number itself, stays between two dashed lines marking the proved limit, for numbers from 74 to 100,000."></canvas>
+    <div class="receipt" id="psi-out" role="status" data-nofk>Drawing the chart.</div>
+  </div>
+
+  <h3>One use: a prime test with no doubt left</h3>
+  <p data-claim="miller.use">For decades there has been a short, simple test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So the short test now gives an answer that is certain.</p>
+  <div class="panel">
+    <div class="row">
+      <label>A whole number with up to 40 digits<input type="text" id="prime-n" inputmode="numeric" value="170141183460469231731687303715884105727" class="wide"></label>
+      <button type="button" id="prime-run">Is it prime?</button>
+    </div>
+    <div class="receipt" id="prime-out" role="status" aria-live="polite" data-nofk>Not run yet. Press "Is it prime?".</div>
+  </div>
+  <p data-claim="d_benefit_prime miller.paper">This gain is small too. Older tests already gave all the confidence anyone needed, and ran faster. And one link in this chain was not part of the machine check. Bach's step from the hypothesis to the test is a published proof on paper.</p>
+
+  <h3>What the checks do not give you</h3>
+  <ul>
+    <li data-claim="d_unread">No mathematician has read the proof through, not even its shortest version. No paper explains it yet.</li>
+    <li data-claim="d_understanding">A checked proof is not an understood proof. The kernels say the steps are valid. They do not say why the claim is true. Sidharth Hariharan, a doctoral student who works with Lean, told Carnegie Mellon's student newspaper: "there's beginning to be a distinction between trust and understanding."</li>
+    <li data-claim="d_scope">The check covers the Riemann hypothesis and one family of related problems, called <span data-define="L-function">Dirichlet L-functions</span>. Wider versions of the claim are not covered.</li>
+    <li data-claim="d_residual_trust">You are still trusting something. The full checks were run by programs, on large machines, by a few people. Some of that work was done with an AI coding tool. What makes the checks worth trusting is that the kernels are small, anyone can read them, and they were written more than once by people working apart.</li>
+    <li data-claim="d_closed_models">The AI systems that found these proofs are not public. Nobody outside can rerun the search. Philip Engel, a mathematician who checked another result from the same pair, wrote that how the two worked together "is not, at present, documented."</li>
+  </ul>
+
+  <h3>What the person did, and what is left for people</h3>
+  <p data-claim="human.role">Alpöge chose the problem. He had been getting ready for it since he was a student. He set the line of attack: join two ideas that had worked in a simpler, toy version of the problem. Then he steered the work to the matching place in the real problem. Near the end, he wrote, "Claude far outpaced me." He also wrote that it is natural to feel "a loss of a principal guiding light."</p>
+  <p data-claim="human.next">What is left is the part only people can do. He wrote that he intends "to understand and impart understanding of this argument." The groups that look after Lean said they look forward to work that will "help explain the new ideas in this proof." The proof is checked. Understanding it has barely begun.</p>
+</section>
+
+<!-- ================= WHAT IT ADDS UP TO ================= -->
+<section id="adds-up">
+  <p class="label">What it adds up to</p>
+  <h2>Finding was beyond us. Checking was not.</h2>
+  <p>No person found these three results alone. But you checked two of them, and tested the third, in a few minutes. That gap between finding and checking is the useful thing here. It is why a machine can be far better than us at a task and still be held to account.</p>
+  <p>You can use the same idea away from mathematics.</p>
+  <ul>
+    <li data-claim="ex.route"><strong>A travel plan.</strong> Ask for each leg with its times. Then add the times up yourself and look up one connection.</li>
+    <li data-claim="ex.sum"><strong>A bill, a budget or a tax sum.</strong> Ask for the working, line by line. Then redo the lines on a calculator.</li>
+    <li data-claim="ex.source"><strong>A fact or a quote.</strong> Ask where it comes from. Then open the source and look.</li>
+  </ul>
+  <p>Not every answer can come with a check. Noticing which ones cannot is half of the habit.</p>
+  <p class="habit" data-claim="habit.end">Ask a machine for an answer you can check.</p>
+</section>
+
+<!-- ================= LIMITS ================= -->
+<section id="limits">
+  <p class="label">Read this too</p>
+  <h2>What this page does not show</h2>
+  <ul>
+    <li data-claim="d_benefit">Each of these results is a small tool today. None of them cures an illness or lowers a bill. What matters is what they show together.</li>
+    <li data-claim="d_unverified">Other claims from 2026 are not settled. One example is a claimed solution to a famous problem about how fluids flow, which has not been verified and whose credit is disputed. This page does not rely on any of them.</li>
+    <li data-claim="d_feelings">Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions below are one way you can help.</li>
+  </ul>
+</section>
+
+<!-- ================= AFTER ================= -->
+<section id="after-section">
+  <p class="label">Optional</p>
+  <h2>Now that you have tried it</h2>
+  <fieldset id="after" data-nofk>
+    <legend>Six questions</legend>
+    <div class="q"><span>How surprising was this?</span><div class="scale" data-scale="post-surprise" data-lo="not at all" data-hi="very"></div></div>
+    <div class="q"><span>I worry people will not be able to tell when AI is wrong.</span><div class="scale" data-scale="post-worry" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+    <div class="q"><span>I feel hopeful about what AI could do for people.</span><div class="scale" data-scale="post-hope" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+    <div class="q"><span>Overall, AI makes me feel</span><div class="scale" data-scale="post-overall" data-lo="mostly afraid" data-hi="mostly hopeful"></div></div>
+    <div class="q"><span>I agree with this page's main claim.</span><div class="scale" data-scale="post-agree" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+    <div class="q"><span>I would share this with someone who disagrees with me about AI.</span><div class="scale" data-scale="post-share" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
+    <label for="post-sentence">In one sentence, what did you check?<textarea id="post-sentence" rows="2"></textarea></label>
+    <div class="row"><button type="button" id="answers-copy">Copy my answers</button></div>
+    <label for="answers-text">Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to.<textarea id="answers-text" rows="6" readonly></textarea></label>
+    <p class="note" id="answers-status" role="status" aria-live="polite"></p>
+  </fieldset>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nofk>
+  <p class="label">Credit and sources</p>
+  <h2>Whose work this is</h2>
+  <ul class="sources">
+    <li data-claim="credits.gao">The counterexample: Levent Alpöge, with Claude. Formulas as written out by Shuhong Gao, <a href="https://arxiv.org/abs/2608.00222">arXiv:2608.00222</a>.</li>
+    <li>The grid: Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle, with Claude. Data from <a href="https://www.wolframcloud.com/obj/8075b524-dc52-4376-8e28-3063a00cc825">Ed Pegg's notebook</a>.</li>
+    <li>The Riemann proof: Levent Alpöge, with Claude (<a href="https://alpo.ge/remark.pdf">his note</a>). A shorter version by Luke Sernau and colleagues at Anthropic (<a href="https://github.com/lsernau/grh-lean">code</a>).</li>
+    <li>The checks of that proof: Andrew Sutherland, <a href="https://math.mit.edu/~drew/grh/">verification files</a>; the <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">statement by the Lean FRO and the Mathlib Initiative</a>.</li>
+    <li>The claims you tested: Guy Robin; Lowell Schoenfeld; Eric Bach. The Lean version of Robin's result is by <a href="https://github.com/kimihiro64/Robin1984">kimihiro64</a>.</li>
+    <li>The question about recipes: Ott-Heinrich Keller. The hypothesis: Bernhard Riemann.</li>
+  </ul>
+  <p class="note">Every figure on this page is tied to a source or to a check that anyone can run again. The list, the two checking programs and the test of this page's own code are at <a href="https://github.com/cgbarlow/avocado-troll">github.com/cgbarlow/avocado-troll</a>.</p>
+</section>
+
+<footer data-nofk>
+  <p>This page was written by Claude, an AI system made by Anthropic, at the request of the repository's owner. That is one more reason not to take it on trust. Run the checks.</p>
+</footer>
+
+</main>
+
+<script id="data" type="application/json">
+{"jacobian":{"map":["(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)","y + 3*x*(1+x*y)^2*z + 3*x*y^2*(4+3*x*y)","2*x - 3*x^2*y - x^3*z"],"points":[["0","0","-1/4"],["1","-3/2","13/2"],["-1","3/2","13/2"]]},
+"hadamard":{"order":668,"n":166,
+"a":"+++-+-+-+-+--+--+++-++----++--+----+-----+++---++-+---+++++++-+--+-+-+--++-+--+--+----+-+-+-+-++-++---+--++++--++-++++-+++++--+---++-+---+++++++++--+-+-+--++-+--+--+-",
+"b":"+++-----+++++---++--+-+-+-+--+---+-+-++-++-+-++++++-++-++-+--+-+--+-+--+---+---+++++++-----+++++---++--+-+-+-+--+---+-+-++-+--++------+--+--+-++-++++-+-++-+++-+++----",
+"c":"---+++---++----+++-++----+---+--+-++++++++-+++-+++-++-----+++-++++--+-+++--+-+-++++---+++---++----+++-++----+---+--+-+++++++-++--+---+--+++++---+----++-+---++-+-+----",
+"d":"-+-+--++---+---++--+--+++-+--++--+-++++++++---++++++--++-+---+-++-++++--++-+-+++----+-+--++---+---++--+---++-+--++--+-++++++--+++------++--+-+++-+--+----++--+-+---+++",
+"k":[[-1,1,1,-1],[1,-1,1,-1],[1,1,-1,-1],[-1,-1,-1,-1]],
+"tb":[[-1,-1,-1,1],[-1,-1,1,-1],[-1,1,-1,-1],[1,-1,-1,-1]],
+"lb":[[1,1,1,-1],[-1,-1,1,-1],[-1,1,-1,-1],[1,-1,-1,-1]]}}
+</script>
+
+<script id="core">
+/* The checking code. It touches nothing on the page, so the same text can be run and tested outside a browser. */
+var Core = (function () {
+  'use strict';
+
+  // ---------- exact fractions ----------
+  function gcd(a, b) { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) { var t = a % b; a = b; b = t; } return a; }
+  function Q(n, d) {
+    if (d === undefined) d = 1n;
+    if (d === 0n) throw new Error('Division by zero.');
+    if (d < 0n) { n = -n; d = -d; }
+    var g = gcd(n, d); if (g === 0n) g = 1n;
+    return { n: n / g, d: d / g };
+  }
+  function qadd(a, b) { return Q(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function qmul(a, b) { return Q(a.n * b.n, a.d * b.d); }
+  function qneg(a) { return { n: -a.n, d: a.d }; }
+  function qstr(a) { return a.d === 1n ? String(a.n) : a.n + '/' + a.d; }
+  function qparse(s) {
+    s = String(s).trim().replace(/−/g, '-');
+    var m;
+    if ((m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(s))) return Q(BigInt(m[1]), BigInt(m[2]));
+    if ((m = /^(-?)(\d*)\.(\d+)$/.exec(s))) {
+      var num = BigInt((m[2] || '0') + m[3]);
+      return Q(m[1] ? -num : num, 10n ** BigInt(m[3].length));
+    }
+    if (/^-?\d+$/.test(s)) return Q(BigInt(s));
+    throw new Error('"' + s + '" is not a number I can read. Write a whole number, a fraction like -3/2, or a decimal like 6.5.');
+  }
+
+  // ---------- polynomials in x, y, z with fraction coefficients ----------
+  function pconst(c) { var m = new Map(); if (c.n !== 0n) m.set('0,0,0', c); return m; }
+  function pvar(i) { var e = [0, 0, 0]; e[i] = 1; var m = new Map(); m.set(e.join(','), Q(1n)); return m; }
+  function padd(a, b, sign) {
+    var out = new Map(a);
+    b.forEach(function (c, key) {
+      var v = qadd(out.get(key) || Q(0n), sign < 0 ? qneg(c) : c);
+      if (v.n === 0n) out.delete(key); else out.set(key, v);
+    });
+    return out;
+  }
+  function pmul(a, b) {
+    var out = new Map();
+    a.forEach(function (c1, k1) {
+      var e1 = k1.split(',');
+      b.forEach(function (c2, k2) {
+        var e2 = k2.split(',');
+        var key = (+e1[0] + +e2[0]) + ',' + (+e1[1] + +e2[1]) + ',' + (+e1[2] + +e2[2]);
+        var v = qadd(out.get(key) || Q(0n), qmul(c1, c2));
+        if (v.n === 0n) out.delete(key); else out.set(key, v);
+      });
+    });
+    return out;
+  }
+  function ppow(a, e) { var r = pconst(Q(1n)); for (var i = 0; i < e; i++) r = pmul(r, a); return r; }
+  function pdiff(a, i) {
+    var out = new Map();
+    a.forEach(function (c, key) {
+      var e = key.split(',').map(Number);
+      if (e[i] > 0) { var k = BigInt(e[i]); e[i] -= 1; out.set(e.join(','), qmul(c, Q(k))); }
+    });
+    return out;
+  }
+  function peval(a, pt) {
+    var total = Q(0n);
+    a.forEach(function (c, key) {
+      var e = key.split(',').map(Number), term = c;
+      for (var i = 0; i < 3; i++) for (var j = 0; j < e[i]; j++) term = qmul(term, pt[i]);
+      total = qadd(total, term);
+    });
+    return total;
+  }
+  function pdegree(a) { var d = 0; a.forEach(function (c, key) { var s = key.split(',').reduce(function (x, y) { return x + +y; }, 0); if (s > d) d = s; }); return d; }
+
+  function parsePoly(text) {
+    var toks = [], i = 0;
+    text = String(text);
+    while (i < text.length) {
+      var ch = text[i];
+      if (/\s/.test(ch)) { i++; }
+      else if (/\d/.test(ch)) { var j = i; while (j < text.length && /\d/.test(text[j])) j++; toks.push(['num', text.slice(i, j)]); i = j; }
+      else if ('xyz'.indexOf(ch) >= 0) { toks.push(['var', 'xyz'.indexOf(ch)]); i++; }
+      else if ('+-*^()'.indexOf(ch) >= 0) { toks.push([ch, null]); i++; }
+      else throw new Error('I cannot read "' + ch + '" in the recipe. Use numbers, x, y, z, + - * ^ and brackets.');
+    }
+    var pos = 0;
+    function peek() { return pos < toks.length ? toks[pos][0] : null; }
+    function take(kind) {
+      if (pos >= toks.length) throw new Error('The recipe ends too soon.');
+      var t = toks[pos];
+      if (kind && t[0] !== kind) throw new Error('The recipe has "' + t[0] + '" where I expected "' + kind + '".');
+      pos++; return t;
+    }
+    function expr() { var out = term(); while (peek() === '+' || peek() === '-') { var op = take()[0]; out = padd(out, term(), op === '+' ? 1 : -1); } return out; }
+    function term() { var out = unary(); while (peek() === '*') { take(); out = pmul(out, unary()); } return out; }
+    function unary() { if (peek() === '-') { take(); return padd(new Map(), unary(), -1); } return power(); }
+    function power() {
+      var base = atom();
+      if (peek() === '^') { take(); var e = Number(take('num')[1]); if (e > 12) throw new Error('Powers above 12 are too big for this page.'); return ppow(base, e); }
+      return base;
+    }
+    function atom() {
+      var k = peek();
+      if (k === 'num') return pconst(Q(BigInt(take()[1])));
+      if (k === 'var') return pvar(take()[1]);
+      if (k === '(') { take(); var out = expr(); take(')'); return out; }
+      throw new Error('The recipe has something I cannot read. Write multiplication with *, like 3*x*y.');
+    }
+    var result = expr();
+    if (pos !== toks.length) throw new Error('The recipe has extra text at the end. Write multiplication with *, like 3*x*y.');
+    return result;
+  }
+
+  // Both halves of the counterexample: the collision, and the determinant.
+  function jacobianCheck(formulas, points) {
+    var f = formulas.map(parsePoly);
+    var pts = points.map(function (p) { return p.map(qparse); });
+    var images = pts.map(function (p) { return f.map(function (fi) { return qstr(peval(fi, p)); }); });
+    var keys = pts.map(function (p) { return p.map(qstr).join(' '); });
+    var distinct = new Set(keys).size === keys.length;
+    var same = images.every(function (im) { return im.join(' ') === images[0].join(' '); });
+    var J = f.map(function (fi) { return [0, 1, 2].map(function (c) { return pdiff(fi, c); }); });
+    function minor(c0, c1) { return padd(pmul(J[1][c0], J[2][c1]), pmul(J[1][c1], J[2][c0]), -1); }
+    var det = padd(padd(pmul(J[0][0], minor(1, 2)), pmul(J[0][1], minor(0, 2)), -1), pmul(J[0][2], minor(0, 1)), 1);
+    var constant = true; det.forEach(function (c, key) { if (key !== '0,0,0') constant = false; });
+    var detText = constant ? qstr(det.get('0,0,0') || Q(0n)) : 'not constant';
+    var detOk = constant && detText !== '0';
+    return { images: images, distinct: distinct, same: same, det: detText, detTerms: det.size, detOk: detOk,
+             degrees: f.map(pdegree), pass: distinct && same && detOk };
+  }
+
+  // ---------- the grid of size 668 ----------
+  function buildH(d) {
+    var n = d.n;
+    function sign(s) { return Array.prototype.map.call(s, function (ch) { return ch === '+' ? 1 : -1; }); }
+    var a = sign(d.a), b = sign(d.b), c = sign(d.c), dd = sign(d.d);
+    function rotl(x, i) { var o = new Array(n); for (var j = 0; j < n; j++) o[j] = x[(j + i) % n]; return o; }
+    function rotr(x, i) { var o = new Array(n); for (var j = 0; j < n; j++) o[j] = x[((j - i) % n + n) % n]; return o; }
+    function L(x) { var o = []; for (var i = 0; i < n; i++) o.push(rotl(x, i)); return o; }
+    function R(x) { var o = []; for (var i = 0; i < n; i++) o.push(rotr(x, i)); return o; }
+    function T(x) { var o = new Array(n); for (var j = 0; j < n; j++) o[j] = x[((n - 2 - j) % n + n) % n]; return o; }
+    function neg(x) { return x.map(function (v) { return -v; }); }
+    var blocks = [
+      [R(a), L(b), L(c), L(dd)],
+      [L(neg(b)), R(a), L(T(dd)), L(neg(T(c)))],
+      [L(neg(c)), L(neg(T(dd))), R(a), L(T(b))],
+      [L(neg(dd)), L(T(c)), L(neg(T(b))), R(a)]
+    ];
+    var h0 = [], I, i, j;
+    for (i = 0; i < 4; i++) { var top = d.k[i].slice(); for (j = 0; j < 4; j++) for (var t = 0; t < n; t++) top.push(d.tb[i][j]); h0.push(top); }
+    for (I = 0; I < 4; I++) for (i = 0; i < n; i++) h0.push(d.lb[I].concat(blocks[I][0][i], blocks[I][1][i], blocks[I][2][i], blocks[I][3][i]));
+    var p = [];
+    for (i = 0; i < 4; i++) { p.push(i); for (j = 0; j < n; j++) p.push(4 + i * n + j); }
+    return p.map(function (r) { return p.map(function (cc) { return h0[r][cc]; }); });
+  }
+  function entriesOk(H) { return H.every(function (row) { return row.length === H.length && row.every(function (v) { return v === 1 || v === -1; }); }); }
+  function pack(H) {
+    var n = H.length, w = Math.ceil(n / 32), bits = new Uint32Array(n * w);
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (H[r][c] === 1) bits[r * w + (c >>> 5)] |= (1 << (c & 31));
+    return { n: n, w: w, bits: bits };
+  }
+  function pop32(v) { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+  function differ(P, i, j) { var s = 0, a = i * P.w, b = j * P.w; for (var k = 0; k < P.w; k++) s += pop32(P.bits[a + k] ^ P.bits[b + k]); return s; }
+  function getCell(P, r, c) { return (P.bits[r * P.w + (c >>> 5)] >>> (c & 31)) & 1; }
+  function flipCell(P, r, c) { P.bits[r * P.w + (c >>> 5)] ^= (1 << (c & 31)); }
+  // Two rows "match in exactly half their cells" when they differ in exactly n/2 cells.
+  function checkPairs(P) {
+    var n = P.n, pairs = 0, bad = 0, first = [], perRow = new Uint32Array(n);
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) {
+      pairs++;
+      if (2 * differ(P, i, j) !== n) { bad++; perRow[i]++; perRow[j]++; if (first.length < 3) first.push([i, j]); }
+    }
+    return { pairs: pairs, bad: bad, first: first, perRow: perRow };
+  }
+  function locateFlip(P, res) {
+    res = res || checkPairs(P);
+    if (res.bad < 2) return null;
+    var rows = [];
+    for (var r = 0; r < P.n; r++) if (res.perRow[r] === res.bad) rows.push(r);
+    if (rows.length !== 1) return null;
+    var row = rows[0], cols = [];
+    for (var c = 0; c < P.n; c++) {
+      flipCell(P, row, c);
+      var ok = true;
+      for (var i = 0; i < P.n && ok; i++) if (i !== row && 2 * differ(P, row, i) !== P.n) ok = false;
+      flipCell(P, row, c);
+      if (ok) cols.push(c);
+    }
+    return cols.length === 1 ? { row: row, col: cols[0] } : null;
+  }
+  // The code: 2n words, the rows and their opposites. Word index i < n is row i; index n + i is its opposite.
+  function codeword(P, index) {
+    var w = new Uint32Array(P.w), r = index % P.n, k;
+    for (k = 0; k < P.w; k++) w[k] = P.bits[r * P.w + k];
+    if (index >= P.n) { for (k = 0; k < P.w; k++) w[k] = ~w[k] >>> 0; var extra = P.w * 32 - P.n; if (extra) w[P.w - 1] &= (0xFFFFFFFF >>> extra); }
+    return w;
+  }
+  function damage(word, positions) { var w = new Uint32Array(word); positions.forEach(function (c) { w[c >>> 5] ^= (1 << (c & 31)); }); return w; }
+  function decode(P, word) {
+    var best = -1, bestDist = P.n + 1, tie = false;
+    for (var r = 0; r < P.n; r++) {
+      var s = 0, a = r * P.w; for (var k = 0; k < P.w; k++) s += pop32(P.bits[a + k] ^ word[k]);
+      var cands = [[r, s], [P.n + r, P.n - s]];
+      for (var t = 0; t < 2; t++) {
+        if (cands[t][1] < bestDist) { bestDist = cands[t][1]; best = cands[t][0]; tie = false; }
+        else if (cands[t][1] === bestDist) tie = true;
+      }
+    }
+    return { index: best, distance: bestDist, tie: tie };
+  }
+  function minDistance(P) {
+    var best = P.n;
+    for (var i = 0; i < P.n; i++) for (var j = i + 1; j < P.n; j++) { var s = differ(P, i, j); best = Math.min(best, s, P.n - s); }
+    return best;
+  }
+
+  // ---------- Robin's inequality ----------
+  var GAMMA = 0.5772156649015329;
+  function factor(n) {
+    var f = [], m = n;
+    for (var p = 2; p * p <= m; p += (p === 2 ? 1 : 2)) {
+      if (m % p === 0) { var e = 0; while (m % p === 0) { m = m / p; e++; } f.push([p, e]); }
+    }
+    if (m > 1) f.push([m, 1]);
+    return f;
+  }
+  function sigmaFromFactors(f) {
+    var s = 1n;
+    f.forEach(function (pe) { var p = BigInt(pe[0]); s *= (p ** BigInt(pe[1] + 1) - 1n) / (p - 1n); });
+    return s;
+  }
+  function robinLimit(n) { return Math.exp(GAMMA) * n * Math.log(Math.log(n)); }
+  function robin(n) {
+    if (!Number.isSafeInteger(n) || n < 3 || n > 1e15) throw new Error('Type a whole number from 3 up to a million billion (1 followed by 15 zeros).');
+    var f = factor(n), s = sigmaFromFactors(f), limit = robinLimit(n), ratio = Number(s) / limit;
+    return { n: n, factors: f, sigma: s.toString(), limit: limit, ratio: ratio, breaks: ratio >= 1 };
+  }
+  function robinScan(N) {
+    var sigma = new Float64Array(N + 1), d, m;
+    for (d = 1; d <= N; d++) for (m = d; m <= N; m += d) sigma[m] += d;
+    var exceptions = [], countAbove = 0, best = [0, 0];
+    for (var n = 3; n <= N; n++) {
+      var r = sigma[n] / robinLimit(n);
+      if (n <= 5040) { if (r >= 1) exceptions.push(n); }
+      else { if (r >= 1) countAbove++; if (r > best[1]) best = [n, r]; }
+    }
+    return { exceptions: exceptions, countAbove: countAbove, maxAbove: best };
+  }
+
+  // ---------- the weighted prime count and its limit ----------
+  function psiTable(N) {
+    var spf = new Int32Array(N + 1), i, j;
+    for (i = 0; i <= N; i++) spf[i] = i;
+    for (i = 2; i * i <= N; i++) if (spf[i] === i) for (j = i * i; j <= N; j += i) if (spf[j] === j) spf[j] = i;
+    var psi = new Float64Array(N + 1), run = 0;
+    for (var x = 2; x <= N; x++) {
+      var p = spf[x], m = x; while (m % p === 0) m = m / p;
+      if (m === 1) run += Math.log(p);
+      psi[x] = run;
+    }
+    return psi;
+  }
+  function psiLimit(x) { var l = Math.log(x); return Math.sqrt(x) * l * l / (8 * Math.PI); }
+  function psiCheck(N) {
+    var psi = psiTable(N), holds = true, best = [0, 0];
+    for (var x = 74; x <= N; x++) {
+      var r = Math.max(Math.abs(psi[x] - x), Math.abs(psi[x] - (x + 1))) / psiLimit(x);
+      if (!(r < 1)) holds = false;
+      if (r > best[1]) best = [x, r];
+    }
+    return { holds: holds, max: best };
+  }
+
+  // ---------- Miller's test with Bach's bound ----------
+  function modpow(b, e, m) { var r = 1n; b = b % m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+  function miller(n) {
+    if (typeof n !== 'bigint') n = BigInt(n);
+    if (n < 2n) throw new Error('Type a whole number from 2 up.');
+    if (n === 2n || n === 3n) return { verdict: 'prime', bases: 0, top: 0 };
+    if (n % 2n === 0n) return { verdict: 'composite', witness: '2', even: true, bases: 0 };
+    var d = n - 1n, s = 0;
+    while (d % 2n === 0n) { d /= 2n; s++; }
+    var ln = Math.log(Number(n)), top = BigInt(Math.floor(2 * ln * ln) + 1); // one base more than Bach's bound needs, in case the logarithm rounds down
+    if (top > n - 2n) top = n - 2n;
+    for (var a = 2n; a <= top; a++) {
+      var x = modpow(a, d, n);
+      if (x === 1n || x === n - 1n) continue;
+      var passed = false;
+      for (var r = 1; r < s; r++) { x = x * x % n; if (x === n - 1n) { passed = true; break; } }
+      if (!passed) return { verdict: 'composite', witness: a.toString(), bases: Number(a) - 1 };
+    }
+    return { verdict: 'prime', bases: Number(top) - 1, top: Number(top) };
+  }
+
+  return {
+    qparse: qparse, qstr: qstr, parsePoly: parsePoly, jacobianCheck: jacobianCheck,
+    buildH: buildH, entriesOk: entriesOk, pack: pack, checkPairs: checkPairs, locateFlip: locateFlip,
+    getCell: getCell, flipCell: flipCell, codeword: codeword, damage: damage, decode: decode, minDistance: minDistance,
+    robin: robin, robinScan: robinScan, robinLimit: robinLimit, psiTable: psiTable, psiLimit: psiLimit, psiCheck: psiCheck, miller: miller
+  };
+})();
+</script>
+
+<script id="ui">
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var DATA = JSON.parse($('data').textContent);
+  var done = { rung1: false, rung2: false, rung3: false };
+  function commas(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function verdict(ok, text) { return '<span class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</span>  ' + esc(text); }
+  function show(el, lines) { el.innerHTML = lines.join('\n'); }
+
+  // ----- answer scales -----
+  Array.prototype.forEach.call(document.querySelectorAll('.scale'), function (box) {
+    var name = box.getAttribute('data-scale'), html = '';
+    for (var v = 1; v <= 5; v++) {
+      var word = v === 1 ? ' ' + box.getAttribute('data-lo') : v === 5 ? ' ' + box.getAttribute('data-hi') : '';
+      html += '<label><input type="radio" name="' + name + '" id="' + name + '-' + v + '" value="' + v + '">' + v + word + '</label>';
+    }
+    box.innerHTML = html;
+    box.setAttribute('role', 'radiogroup');
+  });
+
+  // ----- rung 1 -----
+  var ptIds = ['a', 'b', 'c'], axes = ['x', 'y', 'z'];
+  function jacReset() {
+    DATA.jacobian.points.forEach(function (p, i) { p.forEach(function (v, j) { $('jac-' + ptIds[i] + '-' + axes[j]).value = v; }); });
+    DATA.jacobian.map.forEach(function (f, i) { $('jac-f' + (i + 1)).value = f; });
+  }
+  function jacRun() {
+    var out = $('jac-out');
+    try {
+      var formulas = [1, 2, 3].map(function (i) { return $('jac-f' + i).value; });
+      var points = ptIds.map(function (id) { return axes.map(function (ax) { return $('jac-' + id + '-' + ax).value; }); });
+      var t0 = performance.now(), r = Core.jacobianCheck(formulas, points), ms = Math.round(performance.now() - t0);
+      var lines = [];
+      points.forEach(function (p, i) { lines.push('input ' + 'ABC'[i] + '  (' + esc(p.join(', ')) + ')  gives  (' + esc(r.images[i].join(', ')) + ')'); });
+      lines.push('');
+      lines.push('CHECK 1  ' + verdict(r.distinct && r.same, !r.distinct ? 'two of the inputs are the same, so this shows nothing' : r.same ? 'three different inputs, one output' : 'the outputs are not all the same'));
+      lines.push('CHECK 2  ' + verdict(r.detOk, r.det === 'not constant' ? 'the determinant changes from point to point (' + r.detTerms + ' terms left after multiplying out)' : r.det === '0' ? 'the determinant is 0' : 'the determinant is ' + r.det + ' everywhere'));
+      lines.push('');
+      lines.push(r.pass ? '<span class="pass">Both checks pass. This recipe breaks the conjecture.</span>' : '<span class="fail">A check failed. This recipe and these inputs do not break the conjecture.</span>');
+      lines.push('worked out exactly, with fractions, in ' + ms + ' ms on this device');
+      show(out, lines);
+      if (r.pass) done.rung1 = true;
+    } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
+  }
+  $('jac-run').addEventListener('click', jacRun);
+  $('jac-reset').addEventListener('click', function () { jacReset(); jacRun(); });
+  $('jac-break').addEventListener('click', function () { $('jac-f1').value = DATA.jacobian.map[0].replace('(4+3*x*y)', '(5+3*x*y)'); jacRun(); });
+  jacReset();
+
+  // ----- rung 2 -----
+  var H = Core.buildH(DATA.hadamard), P = Core.pack(H), touched = null;
+  var grid = $('had-grid'), gctx = grid.getContext('2d');
+  function drawGrid() {
+    var n = P.n, img = gctx.createImageData(n, n), px = img.data;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      var v = Core.getCell(P, r, c) ? 0 : 255, o = 4 * (r * n + c);
+      px[o] = px[o + 1] = px[o + 2] = v; px[o + 3] = 255;
+    }
+    gctx.putImageData(img, 0, 0);
+    if (touched) { gctx.strokeStyle = '#d0271f'; gctx.lineWidth = 3; gctx.strokeRect(touched.col - 9.5, touched.row - 9.5, 20, 20); }
+  }
+  function hadRun() {
+    var out = $('had-out');
+    var t0 = performance.now(), res = Core.checkPairs(P), ms = Math.round(performance.now() - t0);
+    var lines = ['pairs of rows compared   ' + commas(res.pairs), 'pairs that do not match in exactly half their cells   ' + commas(res.bad), ''];
+    if (res.bad === 0) {
+      lines.push(verdict(true, 'every pair of rows matches in exactly half its cells'));
+      if (!touched) done.rung2 = true;
+    } else {
+      var loc = Core.locateFlip(P, res);
+      lines.push(verdict(false, 'this is not a grid of the special kind'));
+      if (loc) lines.push('every failing pair involves row ' + loc.row + '; the changed cell is in column ' + loc.col + (touched ? ' (you flipped row ' + touched.row + ', column ' + touched.col + ')' : ''));
+      else lines.push('more than one cell has been changed');
+    }
+    lines.push('checked in ' + ms + ' ms on this device');
+    show(out, lines);
+  }
+  function hadFlip(r, c) { Core.flipCell(P, r, c); touched = { row: r, col: c }; drawGrid(); show($('had-out'), ['You flipped the cell in row ' + r + ', column ' + c + '. It is marked with a red square. Now press "Check every pair of rows".']); }
+  $('had-run').addEventListener('click', hadRun);
+  $('had-flip').addEventListener('click', function () { hadFlip(Math.floor(Math.random() * P.n), Math.floor(Math.random() * P.n)); });
+  $('had-reset').addEventListener('click', function () { P = Core.pack(H); touched = null; drawGrid(); show($('had-out'), ['The grid is back as published. Press "Check every pair of rows".']); });
+  grid.addEventListener('click', function (ev) {
+    var box = grid.getBoundingClientRect();
+    var c = Math.min(P.n - 1, Math.max(0, Math.floor((ev.clientX - box.left) / box.width * P.n)));
+    var r = Math.min(P.n - 1, Math.max(0, Math.floor((ev.clientY - box.top) / box.height * P.n)));
+    hadFlip(r, c);
+  });
+  grid.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('had-flip').click(); } });
+  drawGrid();
+
+  // the code demo always uses the grid as published
+  var Pclean = Core.pack(H);
+  function codeRun() {
+    var out = $('code-out'), row = Math.round(Number($('code-row').value)), k = Math.round(Number($('code-dmg').value));
+    if (!(row >= 0 && row <= 667) || !(k >= 0 && k <= 300)) { show(out, ['<span class="fail">Could not run.</span>  Choose a row from 0 to 667 and from 0 to 300 cells to damage.']); return; }
+    var all = [], i; for (i = 0; i < Pclean.n; i++) all.push(i);
+    for (i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
+    var hit = all.slice(0, k), word = Core.damage(Core.codeword(Pclean, row), hit), got = Core.decode(Pclean, word);
+    var cv = $('code-strip'), ctx = cv.getContext('2d'), hitSet = new Set(hit);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    for (i = 0; i < Pclean.n; i++) {
+      var bit = (word[i >>> 5] >>> (i & 31)) & 1;
+      ctx.fillStyle = bit ? '#111' : '#fff'; ctx.fillRect(i, 0, 1, 28);
+      if (hitSet.has(i)) { ctx.fillStyle = '#d0271f'; ctx.fillRect(i, 30, 1, 10); }
+    }
+    var ok = got.index === row && !got.tie;
+    show(out, [
+      'sent row ' + row + '; damaged ' + k + ' of 668 cells (marked under the strip)',
+      'nearest row to what arrived: ' + (got.index < Pclean.n ? 'row ' + got.index : 'the opposite of row ' + (got.index - Pclean.n)) + ', ' + got.distance + ' cells away' + (got.tie ? ' (tied with another)' : ''),
+      '',
+      verdict(ok, ok ? 'recovered the row that was sent' : 'did not recover the row that was sent'),
+      k <= 166 ? 'With 166 or fewer damaged cells, recovery is guaranteed.' : 'Above 166 damaged cells there is no guarantee. It often still works, and sometimes fails.'
+    ]);
+  }
+  $('code-run').addEventListener('click', codeRun);
+
+  // ----- rung 3 -----
+  function robinRun() {
+    var out = $('robin-out');
+    try {
+      var text = $('robin-n').value.replace(/[,\s_]/g, '');
+      if (!/^\d+$/.test(text)) throw new Error('Type a whole number from 3 up to a million billion (1 followed by 15 zeros).');
+      var t0 = performance.now(), r = Core.robin(Number(text)), ms = Math.round(performance.now() - t0);
+      var pct = (100 * r.ratio).toFixed(2);
+      var fac = r.factors.map(function (pe) { return pe[0] + (pe[1] > 1 ? '^' + pe[1] : ''); }).join(' x ');
+      var lines = ['number                        ' + commas(r.n) + '  =  ' + fac,
+                   'sum of everything dividing it  ' + commas(r.sigma),
+                   'the limit                      ' + commas(r.limit.toFixed(1)),
+                   'the sum is ' + pct + '% of the limit', ''];
+      if (r.n > 5040) {
+        lines.push(r.breaks ? '<span class="fail">This number reaches the limit. If this page has no bug, the Riemann hypothesis is false. Check it again elsewhere before telling anyone.</span>'
+                            : verdict(true, 'below the limit, as the proof says it must be'));
+        if (!r.breaks) done.rung3 = true;
+      } else {
+        lines.push(r.breaks ? '<span class="fail">REACHES THE LIMIT</span>  ' + (r.n === 5040 ? 'This is allowed: 5040 is the last number that does.' : 'This is allowed: the claim only covers numbers above 5040.')
+                            : 'Below the limit. The claim only covers numbers above 5040, so this one does not count either way.');
+      }
+      lines.push('worked out in ' + ms + ' ms on this device');
+      show(out, lines);
+    } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
+  }
+  $('robin-run').addEventListener('click', robinRun);
+  $('robin-n').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') robinRun(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-robin]'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-robin');
+      $('robin-n').value = v === 'random' ? String(5041 + Math.floor(Math.random() * 999999990000)) : v;
+      robinRun();
+    });
+  });
+
+  function drawPsi() {
+    var N = 100000, psi = Core.psiTable(N), cv = $('psi-chart'), ctx = cv.getContext('2d');
+    var css = getComputedStyle(document.documentElement);
+    var ink = css.getPropertyValue('--ink').trim() || '#13202c', accent = css.getPropertyValue('--accent').trim() || '#1b3fb8', muted = css.getPropertyValue('--muted').trim() || '#55636f', sheet = css.getPropertyValue('--sheet').trim() || '#fff';
+    var W = cv.width, Hh = cv.height, padL = 8, padR = 8, mid = Hh / 2, amp = (Hh / 2 - 26) / 1.0;
+    ctx.fillStyle = sheet; ctx.fillRect(0, 0, W, Hh);
+    function X(x) { return padL + (Math.log(x) - Math.log(74)) / (Math.log(N) - Math.log(74)) * (W - padL - padR); }
+    ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.setLineDash([6, 5]);
+    [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(padL, mid - s * amp); ctx.lineTo(W - padR, mid - s * amp); ctx.stroke(); });
+    ctx.setLineDash([]); ctx.strokeStyle = muted; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(padL, mid); ctx.lineTo(W - padR, mid); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent; ctx.lineWidth = 1.2; ctx.beginPath();
+    var worst = 0, worstX = 74;
+    for (var x = 74; x <= N; x++) {
+      var g = (psi[x] - x) / Core.psiLimit(x), y = mid - g * amp;
+      if (x === 74) ctx.moveTo(X(x), y); else ctx.lineTo(X(x), y);
+      if (Math.abs(g) > worst) { worst = Math.abs(g); worstX = x; }
+    }
+    ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = '12px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillText('limit', padL + 2, mid - amp - 6); ctx.fillText('limit', padL + 2, mid + amp + 15);
+    ctx.textAlign = 'right'; ctx.fillText('numbers from 74 to 100,000', W - padR - 2, Hh - 6); ctx.textAlign = 'left';
+    show($('psi-out'), ['worked out on this device for every whole number from 74 to 100,000',
+      'largest gap: ' + (100 * worst).toFixed(1) + '% of the limit, at ' + commas(worstX),
+      verdict(worst < 1, worst < 1 ? 'the line stays inside the limit' : 'the line crossed the limit')]);
+  }
+  drawPsi();
+
+  function primeRun() {
+    var out = $('prime-out');
+    try {
+      var text = $('prime-n').value.replace(/[,\s_]/g, '');
+      if (!/^\d+$/.test(text) || text.length > 40) throw new Error('Type a whole number with up to 40 digits.');
+      var n = BigInt(text);
+      if (n < 2n) throw new Error('Type a whole number from 2 up.');
+      var t0 = performance.now(), r = Core.miller(n), ms = Math.round(performance.now() - t0);
+      var lines = ['number  ' + commas(text)];
+      if (r.verdict === 'prime') lines.push('<span class="pass">PRIME, for certain.</span>  It passed the test for every base from 2 to ' + commas(r.top) + '.');
+      else if (r.even) lines.push('<span class="fail">NOT PRIME.</span>  It is even, so 2 divides it.');
+      else lines.push('<span class="fail">NOT PRIME, for certain.</span>  It fails the test at base ' + r.witness + '. Anyone can confirm that one step.');
+      lines.push('worked out in ' + ms + ' ms on this device');
+      show(out, lines);
+    } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
+  }
+  $('prime-run').addEventListener('click', primeRun);
+  $('prime-n').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') primeRun(); });
+
+  // ----- answers -----
+  function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? Number(el.value) : null; }
+  function answers() {
+    var a = { page: 'check-it-yourself', version: 1, group: $('q-group').value || null, checks_completed: done };
+    ['pre-worry', 'pre-hope', 'pre-overall', 'post-surprise', 'post-worry', 'post-hope', 'post-overall', 'post-agree', 'post-share'].forEach(function (k) { a[k.replace('-', '_')] = picked(k); });
+    a.sentence = $('post-sentence').value.trim() || null;
+    return JSON.stringify(a, null, 1);
+  }
+  $('answers-copy').addEventListener('click', function () {
+    var text = answers(), status = $('answers-status');
+    $('answers-text').value = text;
+    var fallback = function () { $('answers-text').focus(); $('answers-text').select(); status.textContent = 'Your answers are in the box above. Select the text and copy it.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Nothing was sent anywhere. Paste it into a message to whoever shared this page.'; }, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

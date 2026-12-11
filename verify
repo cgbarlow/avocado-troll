@@ -1,0 +1,454 @@
+#!/usr/bin/env python3
+"""Replays every checkable statement in this project and prints the verdict.
+
+Needs python3 and node (version 20 or later). No packages.
+
+    ./verify              run everything, print the summary
+    ./verify --ledger     also print every leaf of the ledger
+    ./verify --json       print the result as JSON
+
+What it decides is defined in docs/02-success-criteria.md. Exit status 0 means every A criterion
+passed; it does not mean the hypothesis is proved (see the verdict line).
+"""
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unicodedata
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SOURCE_CACHE = os.environ.get("AVT_SOURCE_CACHE", "/mnt/data/avocado-troll-scratch/src")
+DISCLOSURES = ["d_phone", "d_unread", "d_scope", "d_understanding", "d_benefit", "d_unverified",
+               "d_feelings", "d_residual_trust", "d_closed_models"]
+HABIT = "ask a machine for an answer you can check"
+JARGON = {  # term -> pattern that finds it in prose
+    "conjecture": r"\bconjectures?\b", "counterexample": r"\bcounterexamples?\b", "determinant": r"\bdeterminants?\b",
+    "hypothesis": r"\bhypothes[ie]s\b", "prime": r"\bprimes?\b", "kernel": r"\bkernels?\b",
+    "Lean": r"\bLean\b", "Hadamard matrix": r"\bHadamard matri(x|ces)\b", "L-function": r"\bL-functions?\b",
+}
+NETWORK = [r"\bfetch\s*\(", r"XMLHttpRequest", r"WebSocket", r"sendBeacon", r"EventSource", r"importScripts",
+           r"\bimport\s*\(", r"localStorage", r"sessionStorage", r"indexedDB", r"document\.cookie",
+           r"<script[^>]+\bsrc=", r"<link\b", r"<iframe\b", r"<img\b", r"<object\b", r"<embed\b", r"@import", r"url\s*\("]
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def norm(text):
+    """Normalise text for quote matching: punctuation variants, citation markers, spacing."""
+    text = unicodedata.normalize("NFC", text)
+    for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), ("−", "-"),
+                 ("–", "-"), ("—", "-"), (" ", " "), ("​", ""), ("ﬁ", "fi"), ("ﬂ", "fl")):
+        text = text.replace(a, b)
+    text = re.sub(r"\[\s*\d+\s*\]", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s+([,.;:!?)\"'])", r"\1", text)
+    text = re.sub(r"([(\"'])\s+", r"\1", text)
+    return text.strip()
+
+
+def source_text(path):
+    if path.endswith(".pdf"):
+        raw = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout
+    else:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            raw = fh.read()
+        if not path.endswith(".md"):
+            raw = re.sub(r"<script.*?</script>", " ", raw, flags=re.S)
+            raw = re.sub(r"<style.*?</style>", " ", raw, flags=re.S)
+            raw = re.sub(r"<[^>]+>", " ", raw)
+            import html as _html
+            raw = _html.unescape(raw)
+    return norm(raw)
+
+
+class Page(HTMLParser):
+    """Collects visible text with, for each piece, the claims, section and flags that apply to it."""
+    VOID = {"meta", "link", "br", "input", "img", "hr", "source", "wbr", "area", "base", "col", "embed", "track"}
+    CAPTION = {"button", "label", "option", "legend"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []      # (tag, attrs)
+        self.pieces = []     # dict(text, claims, section, nofk, caption, ident, define)
+        self.tags = []       # every element: (tag, attrs)
+        self.claim_text = {}  # claim id -> text inside elements tagged with it
+        self.define = {}     # section id -> set of defined terms
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if tag not in self.VOID:
+            self.stack.append((tag, attrs))
+        if attrs.get("aria-label") and "main" in [t for t, _ in self.stack] + [tag]:
+            claims = []
+            for _, a in self.stack + ([] if tag not in self.VOID else [(tag, attrs)]):
+                claims += a.get("data-claim", "").split()
+            self.pieces.append({"text": attrs["aria-label"], "claims": claims, "section": self.section(),
+                                "nofk": True, "caption": True, "ident": False})
+        if "data-define" in attrs:
+            self.define.setdefault(self.section(), set()).add(attrs["data-define"])
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+    def section(self):
+        for tag, attrs in self.stack:
+            if tag in ("section", "header", "footer") and (attrs.get("id") or tag != "section"):
+                return attrs.get("id") or tag
+            if tag == "fieldset" and attrs.get("id"):
+                return attrs["id"]
+        return ""
+
+    def handle_data(self, data):
+        names = [t for t, _ in self.stack]
+        if "script" in names or "style" in names or "title" in names or "main" not in names:
+            return
+        claims = []
+        for _, attrs in self.stack:
+            claims += attrs.get("data-claim", "").split()
+        piece = {
+            "text": data, "claims": claims, "section": self.section(),
+            "nofk": any("data-nofk" in a for _, a in self.stack),
+            "caption": any(t in self.CAPTION for t in names),
+            "ident": any("data-id" in a for _, a in self.stack),
+        }
+        self.pieces.append(piece)
+        for c in claims:
+            self.claim_text[c] = self.claim_text.get(c, "") + data
+
+
+def syllables(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if not word:
+        return 1
+    count = len(re.findall(r"[aeiouy]+", word))
+    if word.endswith("e") and not word.endswith(("le", "ee")) and count > 1:
+        count -= 1
+    return max(count, 1)
+
+
+def fk_grade(text):
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if re.search(r"[A-Za-z]", s)]
+    words = re.findall(r"[A-Za-z0-9][A-Za-z0-9,.'’-]*", text)
+    syl = sum(syllables(w) if re.search(r"[A-Za-z]", w) else 1 for w in words)
+    return 0.39 * len(words) / len(sentences) + 11.8 * syl / len(words) - 15.59, len(words), len(sentences)
+
+
+class Result:
+    def __init__(self):
+        self.criteria = {}
+        self.notes = []
+
+    def check(self, criterion, name, ok, detail=""):
+        self.criteria.setdefault(criterion, []).append({"name": name, "ok": bool(ok), "detail": detail})
+
+    def passed(self, criterion):
+        items = self.criteria.get(criterion, [])
+        return bool(items) and all(i["ok"] for i in items)
+
+
+def run_kernels(res):
+    a = subprocess.run([sys.executable, os.path.join(ROOT, "kernel/kernel_a.py")], capture_output=True, text=True)
+    b = subprocess.run(["node", os.path.join(ROOT, "kernel/kernel_b.mjs")], capture_output=True, text=True)
+    res.check("A2", "checker A (Python) runs", a.returncode == 0, a.stderr.strip()[-300:])
+    res.check("A2", "checker B (Node, written independently) runs", b.returncode == 0, b.stderr.strip()[-300:])
+    if a.returncode or b.returncode:
+        return None
+    ka, kb = json.loads(a.stdout), json.loads(b.stdout)
+    ids = [f["id"] for f in json.loads(read("specs/facts.json"))["facts"]]
+    res.check("A2", f"both checkers report all {len(ids)} facts", set(ka) == set(ids) == set(kb))
+    differing = [i for i in ids if ka.get(i) != kb.get(i)]
+    res.check("A2", "the two checkers agree on every fact", not differing, ", ".join(differing))
+    return ka
+
+
+def evaluate(expr, K):
+    return eval(expr, {"__builtins__": {}}, {"K": K, "abs": abs, "round": round, "len": len, "all": all,
+                                              "any": any, "sorted": sorted, "math": math, "str": str, "int": int})
+
+
+def check_ledger(res, K, ledger, sources, page):
+    leaves = {l["id"]: l for l in ledger["leaves"]}
+    src = {s["id"]: s for s in sources}
+    cache_ok = os.path.isdir(SOURCE_CACHE)
+    quotes_checked = quotes_skipped = 0
+    cache_text = {}
+
+    def text_of(sid):
+        s = src[sid]
+        if sid not in cache_text:
+            if "path" in s:
+                cache_text[sid] = norm(read(s["path"]))
+            else:
+                p = os.path.join(SOURCE_CACHE, s["file"])
+                cache_text[sid] = source_text(p) if cache_ok and os.path.exists(p) else None
+        return cache_text[sid]
+
+    # sources: structure, and hashes where the fetched copy is at hand
+    for s in sources:
+        if "path" in s:
+            res.check("A3", f"source {s['id']}: project file exists", os.path.exists(os.path.join(ROOT, s["path"])))
+            continue
+        ok = bool(s.get("url")) and bool(s.get("retrieved")) and re.fullmatch(r"[0-9a-f]{64}", s.get("sha256", "")) is not None
+        res.check("A1", f"source {s['id']}: URL, retrieval date and SHA-256 recorded", ok)
+        p = os.path.join(SOURCE_CACHE, s["file"])
+        if cache_ok and os.path.exists(p):
+            with open(p, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            res.check("A1", f"source {s['id']}: cached copy matches the recorded SHA-256", digest == s["sha256"])
+
+    for leaf in ledger["leaves"]:
+        lid, status, kind = leaf["id"], leaf["status"], leaf["kind"]
+        if kind == "human":
+            res.check("C", f"{lid} is an open sorry with a stated way to discharge it", status == "sorry" and bool(leaf.get("discharge")))
+            continue
+        if kind == "illustration":
+            continue
+        problems = []
+        if status not in ("checked", "cited"):
+            problems.append(f"status {status}")
+        has_expr = bool(leaf.get("asserts")) or any(v != "quote" for v in leaf.get("values", {}).values()) or bool(leaf.get("check"))
+        quotes = leaf.get("sources", [])
+        if status == "checked" and not has_expr:
+            problems.append("marked checked but nothing is computed")
+        if status == "cited" and not quotes:
+            problems.append("marked cited but no source quoted")
+        joined = norm(" ".join(q["quote"] for q in quotes)).replace(",", "")
+        for shown, expr in leaf.get("values", {}).items():
+            plain = shown.replace(",", "")
+            if expr == "quote":
+                if plain not in joined:
+                    problems.append(f"value {shown} is not in the quoted source text")
+            elif K is None:
+                problems.append("checkers did not run")
+            else:
+                try:
+                    got = evaluate(expr, K)
+                    if str(got) != plain:
+                        problems.append(f"value {shown}: checkers give {got}")
+                except Exception as e:  # noqa: BLE001
+                    problems.append(f"value {shown}: {e}")
+        for expr in leaf.get("asserts", []):
+            try:
+                if K is None or evaluate(expr, K) is not True:
+                    problems.append(f"assertion fails: {expr}")
+            except Exception as e:  # noqa: BLE001
+                problems.append(f"assertion {expr}: {e}")
+        for q in quotes:
+            if q["src"] not in src:
+                problems.append(f"unknown source {q['src']}")
+                continue
+            body = text_of(q["src"])
+            if body is None:
+                quotes_skipped += 1
+            else:
+                quotes_checked += 1
+                if norm(q["quote"]) not in body:
+                    problems.append(f"quote not found in {q['src']}: {q['quote'][:50]}")
+        res.check("A3", f"leaf {lid} ({status})", not problems, "; ".join(problems))
+
+    res.notes.append(f"quotes confirmed against fetched copies: {quotes_checked}; not re-checked because no cached copy is present: {quotes_skipped}"
+                     + ("" if cache_ok else " (run tools/fetch_sources.py to fetch them)"))
+
+    # page <-> ledger
+    used = set()
+    for p in page.pieces:
+        used.update(p["claims"])
+    unknown = sorted(c for c in used if c not in leaves)
+    res.check("A3", "every tag on the page names a ledger leaf", not unknown, ", ".join(unknown))
+    bad_status = sorted(c for c in used if c in leaves and leaves[c]["kind"] != "illustration" and leaves[c]["status"] not in ("checked", "cited"))
+    res.check("A3", "every tagged fact is checked or cited", not bad_status, ", ".join(bad_status))
+    loose = []
+    for p in page.pieces:
+        for m in re.finditer(r"\d[\d,]{2,}", p["text"]):
+            number = m.group(0).strip(",")
+            if len(number.replace(",", "")) < 3:
+                continue
+            allowed = set()
+            for c in p["claims"]:
+                allowed.update(v.replace(",", "") for v in leaves.get(c, {}).get("values", {}))
+            if number.replace(",", "") not in allowed:
+                loose.append(f"{number} in “{p['text'].strip()[:40]}”")
+    res.check("A3", "every number of three or more digits in the prose is tied to its leaf", not loose, "; ".join(loose[:6]))
+
+    # A1: exhibits
+    full_text = norm(" ".join(p["text"] for p in page.pieces))
+    for ex in ledger["exhibits"]:
+        ok = ex.get("first_obtained") == 2026 and all(s in src for s in ex["sources"])
+        res.check("A1", f"exhibit {ex['id']}: first obtained in 2026, sources recorded", ok)
+        missing = [n for n in ex["credited"] if n not in full_text]
+        res.check("A1", f"exhibit {ex['id']}: everyone credited is named on the page", not missing, ", ".join(missing))
+
+    # A6
+    for d in DISCLOSURES:
+        ok = d in leaves and leaves[d]["kind"] == "limit" and d in used and len(page.claim_text.get(d, "").strip()) > 40
+        res.check("A6", f"disclosure {d} is on the page", ok)
+
+    # A8
+    start, end = norm(page.claim_text.get("habit.start", "")).lower(), norm(page.claim_text.get("habit.end", "")).lower()
+    first_section = next((p["section"] for p in page.pieces if "habit.start" in p["claims"]), None)
+    last_section = next((p["section"] for p in page.pieces if "habit.end" in p["claims"]), None)
+    res.check("A8", "the habit is stated near the start", HABIT in start and first_section == "header")
+    res.check("A8", "the habit is stated again at the end", HABIT in end and last_section not in (None, "header"))
+    shown = [l["id"] for l in ledger["leaves"] if l["kind"] == "illustration" and l["id"].startswith("ex.") and l["id"] in used]
+    res.check("A8", "three everyday examples are given", len(shown) >= 3, ", ".join(shown))
+    return leaves
+
+
+def check_page_static(res, html, page):
+    # A4
+    files = [f for f in os.listdir(os.path.join(ROOT, "site")) if not f.startswith(".")]
+    res.check("A4", "the artifact is one file", files == ["index.html"], ", ".join(files))
+    hits = [pat for pat in NETWORK if re.search(pat, html)]
+    res.check("A4", "no network, storage or externally loaded resource appears in the file", not hits, ", ".join(hits))
+    external = sorted(set(re.findall(r"""(?:src|action|data|poster)\s*=\s*["'](https?:[^"']+)""", html)))
+    res.check("A4", "no element loads from another address (plain links are allowed)", not external, ", ".join(external))
+
+    # A7
+    prose = " ".join(p["text"] for p in page.pieces if not p["nofk"] and not p["caption"])
+    prose = re.sub(r"\s+", " ", prose)
+    grade, words, sentences = fk_grade(prose)
+    res.check("A7", "reading grade of the prose is 9 or lower", grade <= 9, f"Flesch-Kincaid grade {grade:.1f} over {words} words in {sentences} sentences")
+    by_section = {}
+    for p in page.pieces:
+        if not p["nofk"]:
+            by_section.setdefault(p["section"], []).append(p["text"])
+    undefined = []
+    for sec, parts in by_section.items():
+        text = " ".join(parts)
+        for term, pat in JARGON.items():
+            if re.search(pat, text) and term not in page.define.get(sec, set()):
+                undefined.append(f"{term} in {sec or 'page'}")
+    res.check("A7", "every jargon term is explained in the exhibit that uses it", not undefined, "; ".join(undefined))
+    res.check("A7", "the page declares a phone-width viewport", any(t == "meta" and a.get("name") == "viewport" and "width=device-width" in a.get("content", "") for t, a in page.tags))
+    ids_with_label = {a.get("for") for t, a in page.tags if t == "label"}
+    unlabeled, in_label = [], re.findall(r"<label[^>]*>(?:(?!</label>).)*?<(?:input|select|textarea)[^>]*\bid=\"([^\"]+)\"", html, flags=re.S)
+    for t, a in page.tags:
+        if t in ("input", "select", "textarea"):
+            if not (a.get("aria-label") or a.get("aria-labelledby") or a.get("id") in ids_with_label or a.get("id") in in_label):
+                unlabeled.append(a.get("id", "?"))
+    res.check("A7", "every control has a label", not unlabeled, ", ".join(unlabeled))
+    fake = [a.get("id", t) for t, a in page.tags if (a.get("role") == "button" or "onclick" in a) and t != "button"]
+    res.check("A7", "every control is a native button or input", not fake, ", ".join(fake))
+    ui = re.search(r'<script id="ui">(.*?)</script>', html, flags=re.S).group(1)
+    colour_only = re.findall(r'class="(?:pass|fail)">\s*(?:<|\'\s*\+\s*\'<)', ui)
+    res.check("A7", "every pass or fail result is stated in words", "PASS" in ui and "FAIL" in ui and not colour_only)
+
+
+def check_page_core(res, K):
+    if K is None:
+        res.check("A5", "the page's own checking code was run", False, "checkers did not run")
+        return
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump(K, fh)
+        kpath = fh.name
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "tools/page_core_test.mjs"), kpath], capture_output=True, text=True)
+    finally:
+        os.unlink(kpath)
+    try:
+        report = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        res.check("A5", "the page's own checking code was run", False, (out.stderr or out.stdout)[-300:])
+        return
+    for t in report["tests"]:
+        res.check("A5", t["name"], t["ok"], t["detail"])
+
+
+def check_reviews(res):
+    council = read("docs/03-council.md")
+    rows = [r for r in council.splitlines() if re.match(r"\|\s*\d+\s*\|", r)]
+    res.check("B2", "every Council objection is logged with a disposition", len(rows) > 0 and all(len(r.split("|")) >= 6 and r.split("|")[4].strip() for r in rows), f"{len(rows)} objections")
+    path = os.path.join(ROOT, "proof/findings.json")
+    if not os.path.exists(path):
+        res.check("B1", "the Dragon has reviewed the work", False, "no review recorded yet")
+        return
+    data = json.loads(read("proof/findings.json"))
+    rounds = data.get("rounds", [])
+    res.check("B1", "the Dragon has reviewed the work", len(rounds) > 0, f"{len(rounds)} round(s)")
+    open_critical = [f["id"] for r in rounds for f in r["findings"] if f["severity"] == "critical" and f["open"]]
+    res.check("B1", "no critical finding is open", not open_critical, ", ".join(open_critical))
+    last = rounds[-1] if rounds else {}
+    res.check("B1", "the latest review covers the current artifact", last.get("artifact_sha256") == hashlib.sha256(read("site/index.html").encode("utf-8")).hexdigest(),
+              "the page changed after the last review" if rounds else "")
+
+
+def main():
+    res = Result()
+    K = run_kernels(res)
+    html = read("site/index.html")
+    page = Page()
+    page.feed(html)
+    ledger = json.loads(read("proof/ledger.json"))
+    sources = json.loads(read("proof/sources.json"))
+    leaves = check_ledger(res, K, ledger, sources, page)
+    check_page_static(res, html, page)
+    check_page_core(res, K)
+    check_reviews(res)
+
+    A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+    a_ok = all(res.passed(c) for c in A)
+    b1 = res.passed("B1")
+    sorries = [l for l in ledger["leaves"] if l["status"] == "sorry"]
+    counts = {}
+    for l in ledger["leaves"]:
+        counts[l["status"]] = counts.get(l["status"], 0) + 1
+    if not a_ok or not b1:
+        verdict = "incomplete"
+    elif sorries:
+        verdict = "constructive_proved"
+    else:
+        verdict = "needs human data to be evaluated"
+    summary = {"verdict": verdict, "A": {c: res.passed(c) for c in A}, "B1": b1, "B2": res.passed("B2"),
+               "sorries": [l["id"] for l in sorries], "leaves": counts, "notes": res.notes,
+               "failures": [{"criterion": c, **i} for c, items in res.criteria.items() for i in items if not i["ok"]]}
+
+    if "--json" in sys.argv:
+        print(json.dumps({"summary": summary, "criteria": res.criteria}, indent=1))
+        return 0 if a_ok else 1
+
+    titles = {"A1": "Real and credited", "A2": "True (two independent checkers agree)", "A3": "Traceable",
+              "A4": "Self-contained", "A5": "Checkable by the visitor, and able to fail", "A6": "Honest about limits",
+              "A7": "Plain and usable", "A8": "Carries over", "B1": "Survives attack (the Dragon)", "B2": "Plan reviewed (the Council)"}
+    print("avocado-troll: replaying the ledger\n")
+    for c in A + ["B1", "B2"]:
+        items = res.criteria.get(c, [])
+        ok = res.passed(c)
+        print(f"  {'PASS' if ok else 'FAIL'}  {c}  {titles[c]}  ({sum(i['ok'] for i in items)}/{len(items)} checks)")
+        for i in items:
+            if not i["ok"]:
+                print(f"          x {i['name']}" + (f": {i['detail']}" if i["detail"] else ""))
+            elif i["detail"] and c in ("A7", "B1", "B2") and "--ledger" not in sys.argv:
+                print(f"          . {i['name']}: {i['detail']}")
+    print("\n  Ledger: " + ", ".join(f"{n} {s}" for s, n in sorted(counts.items())))
+    print(f"\n  sorry count: {len(sorries)}   (statements only people can settle)")
+    for l in sorries:
+        print(f"    sorry  {l['id']}  {l['text']}")
+    if "--ledger" in sys.argv:
+        print("\n  Every leaf:")
+        for l in ledger["leaves"]:
+            print(f"    {l['status']:8} {l['kind']:12} {l['id']:20} {l['text']}")
+    for n in res.notes:
+        print(f"\n  note: {n}")
+    print("\n  VERDICT: " + {
+        "incomplete": "incomplete. A criterion or the Dragon's review has not passed.",
+        "constructive_proved": "constructive part proved. The hypothesis itself is NOT proved: "
+                               f"{len(sorries)} statements about people remain open (docs/05-study-protocol.md).",
+        "needs human data to be evaluated": "all leaves discharged; evaluate C thresholds from the study data.",
+    }[verdict])
+    return 0 if a_ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
