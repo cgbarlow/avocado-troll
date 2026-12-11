@@ -5,107 +5,91 @@ council-type: standalone
 
 # Council Report
 
-Second Council, convened at the owner's request. Question: Review the success criteria against what the owner asked for in the original prompt's hypothesis. Say whether the current criteria meet that brief and recommend how they might be improved. The owner's words after seeing the page: "I don't see how this helps humanity significantly, calms fears or gives hope to regular people. There is zero delight or wonder in what has been produced."
+Third Council, reconvened by the owner. The brief this time was creative: what should be made? The owner's words: "better but this just sounds like you're improving the audit. i accept if we can't significantly help humanity. instead leads into creating wonder based on these findings. something visually strikign that's never been seen before."
 
 ## Animal Perspectives
 
 ### Bear — Vision & Direction
-1. **The criteria aim at a different brief.** The hypothesis says the mathematics "could be used to do something that helps humanity in a significant way" and would "blow regular people's minds". That is a claim that something exists. You prove it by producing the something. The criteria define the something as "a page you can check". Six of the eight A criteria (real, true, traceable, self-contained, able to fail, honest about limits) are about honesty. The hypothesis never asks for honesty. It asks for help, amazement, unity, calm and hope, and those five words appear only in group C, which the criteria themselves call out of reach.
+1. **Make one piece, and make it out of the fold.** Of the three results, one is a shape. The recipe Alpöge posted on 19 July 2026 moves every point of space to a new place. It never creases space anywhere, and yet three different places land on one. For 87 years a famous conjecture said that could not happen. Nobody could have drawn it before July because it did not exist. That is the piece.
 
-2. **The verdict name oversells.** "Constructive part proved" can be reached with nobody helped and nobody moved. What it proves is that the page is honest and its checks work. Call it that.
+2. **The first five seconds: darkness, lines of light, three white lights.** No headline to read first. A black screen filled with fine glowing lines that bend like a cathedral window, already moving, and three bright points in it. Then one line of words: "Three lights. One place."
 
-3. **The prompt had a stop rule and the criteria dropped it.** The prompt says: "if you complete the task and it is not satisfactory, iterate again." The criteria say: stop when `./verify` passes and the Dragon has no open critical finding. The owner's satisfaction was never written down as a criterion. It should be the first one.
-
-4. **On the narrowing: the evidence was read faithfully and the ambition was a retreat.** The research finding stands. No single 2026 theorem is a significant tool for a regular person today. But the conclusion drawn from it was the smallest one on the table: a habit of asking for the working on a travel plan. The research notes held a much bigger true thing and the page shrank it to a tip. For the first time, people became sure of something far beyond their own reach without having to trust the machine that produced it. That is the hopeful fact. It deserves to be the centre, not the moral at the bottom.
+3. **It is a piece, not a page.** The last two versions explained and then showed. This one shows and barely explains. If a sentence does not make the picture stranger or truer, it goes in the drawer.
 
 ### Cat — Risk & Scope
-1. **We did this. The first Council, me included.** We raised 24 objections and most pushed toward caution: more disclosures, a backfire rule, stricter credit. The Puppy asked for things to try, and they were accepted as checks and written into A5. All 24 were accepted. Nobody objected that the plan had no wonder in it. We guarded so hard against claiming too much that we licensed delivering too little.
+1. **I tested the obvious idea and it fails.** The natural picture is "one ball over there is three bubbles here". We rendered it. There are no bubbles. What comes back are razor-thin curtains of light running off the edge of space ([sketch](../docs/img/curtains-sketch.png)). That is not a bug. The map can only do what it does because pieces of it escape to infinity. So do not promise bubbles. The curtains may be worth a second look later, as an aurora.
 
-2. **The only test of the hypothesis is one that will not be run.** C1 to C5 need 30 people per group, a comparison group, two samples of mathematicians and a two-week follow-up. No part of this project recruits anyone. A test nobody will run is a deferral with thresholds on it.
+2. **"Never been seen" is a claim, and we have not checked it.** Three earlier searches looked for interactive pages, not for pictures of this map. Search again before the piece says it. The safe true sentence is different and stronger: this thing did not exist before 19 July 2026.
 
-3. **There is real evidence about people now, and the ledger ignores it.** One regular reader has seen the page: the owner. Their answer was "zero delight or wonder". A sample of one cannot prove the hypothesis. It can certainly tell you the page is failing. The criteria have no place to record that, so `./verify` still prints eight passes.
+3. **Pretty is not wonder.** A rainbow shader is a screensaver. What makes this picture impossible is one fact a person can see with their own eyes: everywhere you look, the lines cross cleanly. Nothing is pinched, nothing is folded. And still three places are the same place. The piece lives or dies on making that land.
 
-4. **Easy to read is not worth reading.** A7 measures reading grade: 5.1 across 2,913 words. It measures nothing about whether a person would want to keep going. A visitor meets 516 words, including a four-question study form in the header, before the first button.
-
-5. **Mind the swing the other way.** The fix must not be adjectives, or a simulated reader declaring itself amazed. Keep the rule that no program and no simulated person can pass a C criterion. And do not invent a "significant tool" the research says does not exist. A criterion that can only be met by lying is worse than a `sorry`.
+4. **Do not fake the proof.** We do not hold the 17 million lines, only their count. Anything about the Riemann proof can show its size and nothing that pretends to be its content.
 
 ### Owl — Process & Structure
-1. **Clause by clause.**
+1. **Order it in time, not in sections.** Zero to five seconds: the picture, moving. Then one sentence. Then the visitor's finger: drag to steer the window through space. Then the reveal: tilt away and the three lights slide out of view, tilt back and they return. Then, for those who want it, the drawer.
 
-| Clause of the hypothesis | A criterion that aims the work at it | What only guards or defers |
-| --- | --- | --- |
-| helps humanity significantly | A8, weakly: a habit and three examples | C5. "Significantly" is never defined. |
-| regular people appreciate it | A7 (plain words), A5 (they can do the checks) | C1 |
-| blows their minds | none | C2 |
-| unifies the two camps of mathematicians | none | A6 keeps the page from offending sceptics. C4. |
-| calms people afraid of AI | A4 (no AI inside, no network) and A6, indirectly | C3 |
-| gives them hope | none | C3 |
+2. **The honesty machinery goes in one closed drawer labelled "Is this real?"** Inside: the recipe, the two checks the visitor can run, the credits, the limits. It is the existing page, shortened. Closed by default. `./verify` keeps running underneath and nobody has to see it.
 
-Three of the six clauses have nothing aiming at them.
+3. **One recipe, two uses.** The picture must be drawn from the same text in `data/jacobian.json` that the checkers read, turned into drawing code when the page opens. Then the picture cannot drift from the mathematics, and "your device is drawing the real thing" is simply true.
 
-2. **The process had no step for experience.** The order was criteria, then verifier, then page. The verifier is 595 lines. It plants 59 faults, presses the buttons 81 ways and pins 73 statements. Two Dragon rounds attacked truth. The Dragon's brief lists eight lines of attack and one mentions the reader, and only to ask whether they are "misled or lost". Nobody was ever asked whether the reader is bored.
-
-3. **Amending is allowed.** The freeze forbids changing a criterion "in order to make a failing check pass". Adding requirements the page currently fails is the opposite of that. It needs a dated amendment with the owner's words as the reason.
-
-4. **What is missing is a third kind of criterion.** Today there are things a program decides (A) and things only a study decides (C). There is nothing between. A middle group is needed: design requirements that a program can partly check and a fresh reviewer can fail but never pass on the reader's behalf.
+4. **Picture first.** Build the moving picture and put it in front of the owner before touching the ledger, the verifier or the criteria.
 
 ### Puppy — Opportunities & Momentum
-1. **The material is astonishing and the page files it under receipts!** A question open for 167 years. A proof 17 million lines long that nobody has read, that would take years to read, and that we know is right anyway. A grid of 446,224 cells where every pair of rows agrees in exactly half. On the page these arrive as figures in a monospace box.
+1. **We drew it and it is gorgeous!** A slice of space through the three points, with every point marked by where the recipe sends it ([sketch](../docs/img/three-lights-sketch.png)). It looks like a neon cathedral window: blue, pink and gold lines sweeping in arcs, and three white lights, two high and one low. Those three lights are the three places that share one address. Nobody designed that picture. It is what the recipe looks like.
 
-2. **The best moment is already built and hidden.** The page can take a message, wreck it, and have the 668 grid repair it. It reports this as "any two messages differ in at least 334 cells". Turn it round: let the visitor type their name or draw with a finger, watch nearly a quarter of it get destroyed, and watch it come back exact. Then tell them the first close-up pictures of Mars came home in 1971 on a small cousin of this grid, and that this size was missing until this year.
+2. **Let people fly it.** The window is a flat cut through a solid thing. Drag and the cut moves, and the whole pattern flows. The three lights only line up on one special cut, so finding them feels like finding them.
 
-3. **Let people hear the primes.** Riemann's own formula turns the hypothesis into waves. Add the waves one by one and the staircase of the primes draws itself. The hypothesis says every wave keeps time. That can run on a phone, be seen and be heard, and both checkers can verify the arithmetic like everything else. That is the mind-blown moment for the third exhibit, which today is a table about divisor sums.
+3. **Second idea, from the grid of 668: four voices and a flat horizon.** We computed something hidden in the grid's data. It is built from four strings of 166 black and white beads. Take each string's spectrum, the strength of each rhythm in it. Each is ragged. The first swings between about 3 and 450. Add the four together and the total is exactly 668 at every one of the 165 rhythms. Dead level. Four jagged ribbons of colour that stack into a perfectly flat horizon. That is why the grid works, and it is a picture.
 
-4. **Hope is something the visitor does, not something they are told.** Today the page says the machine can be "held to account". Let the visitor catch it: hand them a wrong answer, dressed up exactly like the right one, and let their own device expose it in a blink. "You just caught a machine far cleverer than you at this. You did not need to be cleverer. You needed a check."
-
-5. **Unity has an opening nobody has used.** Enthusiasts say the proof is true. Sceptics say nobody understands it. Both are right, and the page already says so. That is not a quarrel. It is a job: seventeen million lines waiting for people to explain them. A page that ends with that invitation gives the troubled mathematician a role instead of a footnote.
+4. **Third idea, for the proof nobody has read: the unread sky.** 17,374,215 points of light, one for each line. You can zoom forever and never reach a line a person has read. It is the sceptics' point and the enthusiasts' point in a single image, and it ends with an invitation: this sky has no map yet.
 
 ### Rabbit — Resources & Stakeholders
-1. **Count the stakeholders consulted.** The hypothesis names regular people, frightened people, and two camps of mathematicians. One person from any of those groups has been asked anything: the owner, on day two, after the page was built.
+1. **Everything needed is already here.** The recipe is in `data/jacobian.json`. The page already has a parser for it. A phone's graphics chip should be able to work out the recipe for every pixel many times a second, and that needs testing on a real phone. The page's network ban does not block it. No library is needed.
 
-2. **Resources sitting unused.** The owner is a regular reader and is right here: they can be the first reader of every iteration. The page already has a working questionnaire that exports its answers. A private link can go to five people in an afternoon. None of this needs a 30-person study to begin.
+2. **What we lack is the owner's eyes.** Three sketches exist as of this morning. They should go to the owner now, before anyone writes another word about them.
 
-3. **A source on the central question was found and left unread.** During the novelty search a 2026 position paper turned up arguing that formal checking does not by itself win public trust. It bears directly on "calms fear and gives hope". It was noted and never opened. The worry item in C3 was chosen by reasoning about what people fear, with no source on what they say they fear.
+3. **The people behind it belong on the face of the piece, small.** Keller asked the question in 1939. Alpöge posted the recipe, found with Claude. Gao wrote the formulas out. One quiet line, not a credits section.
 
-4. **The research asked a narrow question.** It asked "which theorem is a tool?" and correctly answered "none yet". It did not ask who is already using the same find-then-check method outside mathematics, though the notes record the Claude Code team proving properties of its own software with the same checker. If significant help to humanity is anywhere near, it is probably there: software in medicine, money and infrastructure that is proved and not just tested. That needs its own research pass and its own sources before a word of it goes on the page.
+4. **Sound is available and optional.** The device can make sound with no files. Keep it for later. A picture that needs sound to work does not work.
 
 ### Wolf — Cohesion & Balance
-1. **The balance is six to two.** Six A criteria serve honesty. A7 serves ease. A8 serves help, thinly. Wonder, unity and hope get none. The pack fed one animal.
+1. **One hero, and the other two earn their place or wait.** Three exhibits of equal weight is how the last page became a list. The fold leads. The horizon of 668 and the unread sky join as second and third movements only if each is as strong to look at as the first. If not, they stay in the drawer as checks.
 
-2. **The page has one voice: the auditor's.** A frightened reader gets a section headed "What this page does not show" and ten limits. All ten are true and should stay. But honesty and warmth are not rivals, and the criteria only required one of them.
+2. **One visual language.** Darkness and light throughout. No panels, no receipts, no monospace boxes on the face of the piece.
 
-3. **"Do not offend" is not "unite".** The sceptical mathematician's points are on the page as disclosures. Nothing on it treats their concern as valuable or gives them something to do. The welcoming mathematician gets nothing they could not get from the announcement.
+3. **Keep the face under a hundred words.** The last page had 2,913. The limits stay true and stay available, inside the drawer. One honest line stays on the face: your device is drawing this from the recipe, and you can check it.
 
-4. **Keep the machinery. Move it.** The ledger, the two checkers, `./verify` and the Dragon are exactly what will let a wondrous page be believed by the people most inclined to doubt it. They are the foundation. At present they are also the shop window.
+4. **Both camps get something real.** The mathematician who welcomes AI gets a new object, shown beautifully. The one who is troubled gets the drawer, with everything checkable, and the unread sky, which says their point out loud.
 
 ## Consensus
 
-**Common themes.** All six agree on the main point. The criteria do not meet the brief. They meet a different brief, "make an honest, checkable page about 2026 mathematics", and meet it well. Bear, Owl and Wolf each counted and reached the same figure from different sides: honesty has six criteria, and three of the hypothesis's six clauses have none. Cat and Rabbit agree that the owner's reaction is the first real evidence about people this project has, and that it is negative.
+**Where the Council agrees.** One piece, led by the fold. Picture before words, and picture before process. The machinery stays and goes out of sight. Cat's test changed the plan: the bubbles idea is dead, and the slice is the image.
 
-**Key tensions.**
+**The one tension.** Puppy wants three movements. Wolf and Bear want one hero. Resolved this way: build the hero alone first. Add a movement only when it can stand beside it.
 
-- *Wonder against honesty.* Puppy wants moments. Cat fears hype. This tension is smaller than it looks. Every moment Puppy proposes is made of true, checkable material. The rule that resolves it: nothing goes on the page that the ledger cannot carry, and the limits stay, all ten.
-- *Requiring delight against pretending to measure it.* A program cannot detect wonder. But there is an asymmetry the criteria missed. A reviewer or a single reader can *fail* a page for being dull. Only a real study can *pass* it. So the new requirements should be fail-only gates.
-- *"Significant help" against the research finding.* No theorem here is a significant tool today. The honest position is to build the strongest true use, state its size, and say where the significance lies: in the method. Then source that claim properly.
+**Pictures or full 3D?** The owner asked this while we sat. Full 3D, and live. The thing itself is a map of solid space, so a flat picture is one cut through it, the way a single X-ray is one cut through a body. Our sketches are stills of single cuts. The piece should let you move through the solid. A still is what you take home afterwards.
 
-**Assessment.** The narrowing of "helps humanity significantly" to "teaches a checking habit" was a retreat. The evidence was read correctly and the smallest available conclusion was drawn from it. The work since then has been excellent at defending a page that the hypothesis did not ask for.
+**The recommended concept: "Three Lights".**
+
+The screen is dark and full. Fine lines of blue, pink and gold light sweep across it in long arcs, like the leading of a stained-glass window, and they are moving, slowly, because the window is drifting through a solid block of space. Every line is real: it marks the points that the 2026 recipe sends to the same height, the same width or the same depth. Three white lights burn in the pattern, two high and one low.
+
+One line of words fades in: *Three lights. One place.*
+
+You drag, and the window tilts and slides through space. The pattern flows like water. The lights drift apart and vanish, and you find them again. Pull back and you see where you are: the window is a sheet of glass hanging in a dark room, the three lights hang in the room with it, and you can move around them. Wherever you stop, look closely and the lines cross cleanly. Nothing is pinched or folded anywhere. A second line: *Nothing here is folded. For 87 years, a famous conjecture said that made this impossible.*
+
+Touch one light and the other two answer it. A last line: *This did not exist before 19 July 2026. Your device is drawing it from the recipe, right now.*
+
+Below, one closed drawer: *Is this real?* Inside are the recipe, the checks you can run, who found it, and what nobody knows yet.
+
+**Runner-up: "Four Voices".** The grid of 668 as four ragged ribbons of colour that stack into a perfectly level horizon at exactly 668, with the grid weaving itself beneath them.
 
 ## Recommended Next Steps
 
-1. **Rename the verdicts and add a rung.** "Constructive part proved" becomes "Honest and checkable": a floor. Above it, "Aimed at the hypothesis" requires the new groups D and E below. "Hypothesis supported" stays as it is, with C1 to C5 untouched.
+**The criteria for a piece of wonder. Four, and no more.**
 
-2. **Add group E: people in the loop now.**
-   - E1, the owner's gate. Each iteration ends with the owner's reaction in their own words, recorded in the repository. The work cannot be called satisfactory while that reaction is negative. Today's reaction is the first entry.
-   - E2, a first-readers round. Before any claim above the floor, at least five people the owner chooses use the page and the existing questionnaire. It is recorded as a pilot and can never be reported as a C result.
+1. **Five seconds.** On opening, the picture fills the screen and is already moving, with no more than one line of words.
+2. **Only the mathematics.** Every point of light is worked out on the visitor's device from the 2026 data. Nothing is decoration. Everything underneath still passes `./verify`.
+3. **True about being new.** The piece says only what can be sourced about its novelty, after a proper search for earlier pictures.
+4. **The owner looks at it.** Whether it is wonder is decided by the owner's eyes, and later by other people's. Nothing else can decide it.
 
-3. **Add group D: design requirements that aim at each clause.** A program checks the structural part. A fresh reviewer playing a tired, sceptical reader on a phone can fail any of them and cannot pass C.
-   - D1, wonder first. The first thing a visitor does is an experience, inside the first screen and within about 60 words. Study forms and limits come later.
-   - D2, a moment in every exhibit. In each one the visitor brings something of their own (a name, a drawing, a number) and the 2026 result visibly does something to it.
-   - D3, what it is for. Each exhibit says in a sentence what it has done or could do for people, with a sourced story, and states the honest size of the benefit beside it.
-   - D4, hope that is earned. The page names the fear in words frightened people use, from a source, and answers it with something the visitor has just done themselves.
-   - D5, a place for both camps. The sceptics' strongest point appears as an open job and an invitation, as well as a limit.
-   - D6, the big claim at the centre. The page's main statement is the one the research supports: people became sure of something beyond their reach without trusting the machine. The habit becomes its consequence.
-
-4. **Do a second research pass before building.** Read the unread paper on public trust. Find what people afraid of AI say they fear in 2026. Find who is using find-then-check outside mathematics, with sources. Check Puppy's "hear the primes" mathematics in both checkers before promising it.
-
-5. **Keep everything in A, B and C.** No criterion is loosened. A7 gains one line: a limit on the words before the first interaction.
+**Next step.** Build "Three Lights" as a live prototype and put it in front of the owner.
