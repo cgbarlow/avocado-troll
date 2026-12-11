@@ -16,7 +16,7 @@ The idea the page teaches is one sentence: **ask a machine for an answer you can
 
 **Changing direction.** The owner, the first real reader, found no delight or wonder in the iteration-2 checking page, and has set a new goal: wonder, made from these findings, visually striking and new. "Helps humanity significantly" is no longer required. A third Council proposed one piece, ["Three Lights"](docs/07-council-wonder.md), and a first live 3D prototype is in [`prototypes/three-lights.html`](prototypes/three-lights.html). The checking page below still passes all eight machine-decided criteria and becomes the evidence underneath the piece.
 
-![A sheet of glowing lines with three white lights, drawn from the 2026 recipe](docs/img/three-lights-prototype.jpg)
+![Three curved sheets of light, drawn from the 2026 recipe](docs/img/three-lights-curved.jpg)
 
 Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
 

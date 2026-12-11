@@ -149,3 +149,13 @@ The second review of the checking page came back after the direction had changed
 - What it found sound: all the mathematics, recomputed independently; both checkers and their independence; every quotation but three; the nine disclosures; and the printed verdict, which claims no more than is shown. The self-test's 59 of 59 held, and every new gap was a neighbour of a case it replays.
 
 None of this is repaired. The owner has redirected the work, and this page is frozen at the reviewed version. The findings carry over to whatever becomes the evidence under the new piece. The lesson is the same as round 1's, one level up: I wrote tests for the attacks I had been shown.
+
+## Three Lights goes curved (2026-12-12)
+
+The owner's reaction to the first prototype: "yeah that's pretty cool. does it have to be a flat plane though or could it work in 3d?"
+
+It does not have to be flat, and the flat glass was an arbitrary choice. The natural surface is every point the recipe sends to the same first number as the three lights. On the far side of the recipe that is one flat sheet. On our side it is three separate curved sheets, because the recipe's first formula is zero wherever xy = −1 and that curve splits space into three regions. Each sheet carries one light. On these sheets the pink and gold lines are the far sheet's squared paper, so they cross cleanly everywhere with no exception, which is exactly what the constant determinant says.
+
+The prototype now opens on the flat cut and unfolds into the three sheets, with a slider to move between them by hand. The device walks along each line of sight and catches every crossing of the surface, up to five deep, so sheets show through one another. It ran at about 116 frames a second in Chrome on the development machine, and it lowers its own resolution on a device that cannot keep up. Still untested on a phone, still outside `./verify`.
+
+![Three curved sheets with crossing lines of light](img/three-lights-curved.jpg)

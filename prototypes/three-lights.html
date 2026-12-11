@@ -21,6 +21,9 @@
   .words::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; background: linear-gradient(to top, rgba(4,6,11,.88), rgba(4,6,11,0)); }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center; justify-content: space-between;
          padding: 12px clamp(20px, 5vw, 64px) max(14px, env(safe-area-inset-bottom)); font: 13px/1.3 system-ui, sans-serif; color: #8d9ab0; }
+  .morph { display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 6px; white-space: nowrap; }
+  .morph input { width: clamp(90px, 18vw, 220px); accent-color: #9fd6ff; }
+  @media (max-width: 560px) { #hint { display: none; } .morph { margin-left: 0; } }
   button { font: inherit; color: #cfd8e6; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
   button:hover { background: rgba(255,255,255,.12); }
   button:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
@@ -37,17 +40,19 @@
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="A sheet of glowing lines hanging in dark space, with three white lights on it. Drag to move around it."></canvas>
+<canvas id="view" aria-label="A sheet of glowing lines hanging in dark space, with three white lights on it. It unfolds into three curved sheets, one light on each. Drag to move around it."></canvas>
 <div class="nogl" id="nogl">This piece needs a browser that can draw with the graphics chip (WebGL 2). It could not start here.</div>
 
 <div class="words" aria-live="polite">
   <p id="w1">Three lights. One place.</p>
-  <p id="w2">Nothing here is folded.<small>Look anywhere: the lines always cross cleanly. For 87 years, a famous conjecture said that then no two places could become one.</small></p>
-  <p id="w3">This did not exist before 19 July 2026.<small>Your device is drawing it from the recipe, right now. Drag to move around it.</small></p>
+  <p id="w2">One sheet becomes three.<small>On the far side of the recipe this is a single flat sheet of squared paper. On our side it is three sheets, and the same square is on each of them: the lights.</small></p>
+  <p id="w3">Nothing here is folded.<small>Look anywhere: the lines always cross cleanly. For 87 years, a famous conjecture said that then no two places could become one.</small></p>
+  <p id="w4">This did not exist before 19 July 2026.<small>Your device is drawing it from the recipe, right now. Drag to move around it.</small></p>
 </div>
 
 <div class="bar">
   <span id="hint">drag to turn · scroll or pinch to move closer</span>
+  <label class="morph">flat cut <input id="morph" type="range" min="0" max="100" value="0" aria-label="From a flat cut to the true shape"> true shape</label>
   <button id="drawer-btn" type="button" aria-expanded="false" aria-controls="drawer">Is this real?</button>
 </div>
 
@@ -55,7 +60,7 @@
   <h2>Is this real?</h2>
   <p>Yes, and you do not have to take that on trust. This is the recipe. It takes any point in space, given by three numbers x, y and z, and moves it to a new point.</p>
   <div class="recipe" id="recipe"></div>
-  <p>The picture is this recipe and nothing else. Each coloured line joins points that the recipe sends to the same first, second or third number. The three white lights are three different points that it sends to exactly the same place.</p>
+  <p>The picture is this recipe and nothing else. Each coloured line joins points that the recipe sends to the same first, second or third number. The curved sheets are all the points it sends to the same first number as the lights. The three white lights are three different points that it sends to exactly the same place.</p>
   <button id="check-btn" type="button">Work out where the three lights go</button>
   <div class="out" id="check-out"></div>
   <p>The recipe was posted by Levent Alpöge on 19 July 2026 and is credited to Claude, an AI system. The formulas are as written out by Shuhong Gao. It answers a question Ott-Heinrich Keller asked in 1939.</p>
@@ -115,8 +120,8 @@
   function show(q) { return q.d === 1n ? String(q.n) : q.n + '/' + q.d; }
 
   // ---- words ----
-  var words = ['w1', 'w2', 'w3'].map(function (id) { return document.getElementById(id); });
-  var schedule = [[1.2, 8], [9.5, 19], [20.5, 34]];
+  var words = ['w1', 'w2', 'w3', 'w4'].map(function (id) { return document.getElementById(id); });
+  var schedule = [[1.2, 9], [12, 23], [24.5, 35], [36.5, 48]];
   function setWords(t) { words.forEach(function (el, i) { el.classList.toggle('on', t > schedule[i][0] && t < schedule[i][1]); }); }
 
   // ---- drawer ----
@@ -149,59 +154,70 @@
     '#version 300 es',
     'precision highp float;',
     'out vec4 o;',
-    'uniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd; uniform float uTheta, uTwinX, uTime, uBeat, uHaze;',
+    'uniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd; uniform float uTheta, uTwinX, uTime, uBeat, uMorph;',
     'const float ZS = 0.4;                       // heights are drawn at two fifths of their size so the piece fits a screen',
     'vec3 recipe(vec3 p){ return vec3(' + F[0] + ', ' + F[1] + ', ' + F[2] + '); }',
-    'float lineOf(float v, float dens){',
-    '  float t = asinh(v * 3.0) * dens; float w = fwidth(t);',
+    'float first(vec3 p){ return ' + F[0] + '; }',
+    'vec3 toMath(vec3 d){ return vec3(d.xy, d.z / ZS); }',
+    'vec3 strand(float x){ return vec3(x, -1.5 / x, 6.5 / (x * x)); }   // every point here matches a point (0, 0, -1/(4x^2)) below',
+    '// The surface drawn is where this is zero. At uMorph 0 it is a flat cut through the three lights.',
+    '// At uMorph 1 it is every point the recipe sends to the same first number as the lights: one flat sheet on the far side.',
+    'float field(vec3 d){',
+    '  vec2 n = vec2(-sin(uTheta), cos(uTheta));',
+    '  float flat_ = dot(d.xy, n) * 2.2;',
+    '  float home = -0.25 / (uTwinX * uTwinX);',
+    '  float curved = asinh((first(toMath(d)) - home) * 2.0);',
+    '  return mix(flat_, curved, uMorph);',
+    '}',
+    'vec3 marks(vec3 d){ return asinh(recipe(toMath(d)) * 3.0) * 1.4; }   // a line is drawn wherever one of these is a whole number',
+    'float lineOf(float t, float w){',
     '  float d = abs(fract(t - 0.5) - 0.5);',
     '  float core = 1.0 - smoothstep(0.0, 1.6 * w + 0.004, d);',
     '  float halo = exp(-pow(d * 7.0, 2.0)) * 0.42;',
-    '  float calm = 1.0 - smoothstep(0.18, 0.55, w);          // where lines crowd closer than a pixel, show their average glow',
+    '  float calm = 1.0 - smoothstep(0.18, 0.55, w);            // where lines crowd closer than a pixel, show their average glow',
     '  return (core + halo) * calm + (1.0 - calm) * 0.16;',
     '}',
-    'vec3 strand(float x){ return vec3(x, -1.5 / x, 6.5 / (x * x)); }   // every point here matches a point (0, 0, -1/(4x^2)) below',
     'float halo(vec3 ro, vec3 rd, vec3 c){ vec3 v = c - ro; float t = max(dot(v, rd), 0.0); vec3 d = v - rd * t; float k = dot(d, d); return 0.06 / (k * 9.0 + 0.06) * exp(-k * 1.6); }',
     'float glow(vec3 ro, vec3 rd, vec3 c, float r){ vec3 v = c - ro; float t = max(dot(v, rd), 0.0); vec3 d = v - rd * t; return r * r / (dot(d, d) + r * r * 0.02); }',
+    'vec3 shade(vec3 h, vec3 rd, float dist){',
+    '  vec3 m = toMath(h);',
+    '  float edge = (1.0 - smoothstep(3.0, 3.8, length(h.xy))) * smoothstep(-4.4, -3.4, m.z) * (1.0 - smoothstep(10.6, 12.4, m.z));',
+    '  if (edge <= 0.0) return vec3(0.0);',
+    '  float e = 0.002, f0 = field(h);',
+    '  vec3 n = normalize(vec3(field(h + vec3(e, 0.0, 0.0)) - f0, field(h + vec3(0.0, e, 0.0)) - f0, field(h + vec3(0.0, 0.0, e)) - f0) + 1e-9);',
+    '  vec3 t1 = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(n, t1);',
+    '  float facing = abs(dot(n, rd));',
+    '  float foot = dist * (2.0 / (1.7 * min(uRes.x, uRes.y))) / max(facing, 0.22);      // how much of the surface one pixel covers',
+    '  vec3 k0 = marks(h), k1 = (marks(h + t1 * e) - k0) / e, k2 = (marks(h + t2 * e) - k0) / e;',
+    '  vec3 w = sqrt(k1 * k1 + k2 * k2) * foot;',
+    '  float a = lineOf(k0.x, w.x) * (1.0 - uMorph), b = lineOf(k0.y, w.y), c = lineOf(k0.z, w.z);',
+    '  vec3 lines = a * vec3(0.10, 0.62, 1.00) + b * vec3(1.00, 0.16, 0.50) + c * vec3(1.00, 0.70, 0.18);',
+    '  float rim = pow(1.0 - facing, 3.0);',
+    '  vec3 body = vec3(0.016, 0.022, 0.04) + uMorph * (vec3(0.10, 0.22, 0.42) * rim + vec3(0.018, 0.034, 0.07) * (0.5 + 0.5 * n.z));',
+    '  return edge * (lines * (0.85 + 0.5 * rim) + body);',
+    '}',
     'void main(){',
     '  vec2 uv = (gl_FragCoord.xy * 2.0 - uRes) / min(uRes.x, uRes.y);',
     '  vec3 rd = normalize(uFwd * 1.7 + uRight * uv.x + uUp * uv.y), ro = uEye;',
-    '  vec3 col = vec3(0.012, 0.017, 0.032) * (1.0 - 0.35 * dot(uv, uv) * 0.25);',
-    '  // the sheet of glass: a flat cut through space that holds the upright axis and turns about it',
-    '  vec3 e = vec3(cos(uTheta), sin(uTheta), 0.0), n = vec3(-e.y, e.x, 0.0);',
-    '  float dn = dot(rd, n);',
-    '  if (abs(dn) > 1e-5) {',
-    '    float t = -dot(ro, n) / dn;',
-    '    if (t > 0.0) {',
-    '      vec3 h = ro + rd * t; float s = dot(h, e), z = h.z / ZS;',
-    '      float edge = (1.0 - smoothstep(3.1, 3.9, abs(s))) * smoothstep(-4.2, -3.4, z) * (1.0 - smoothstep(11.4, 12.6, z));',
-    '      if (edge > 0.0) {',
-    '        vec3 q = recipe(vec3(h.xy, z));',
-    '        float a = lineOf(q.x, 1.4), b = lineOf(q.y, 1.4), c = lineOf(q.z, 1.4);',
-    '        vec3 lines = a * vec3(0.10, 0.62, 1.00) + b * vec3(1.00, 0.16, 0.50) + c * vec3(1.00, 0.70, 0.18);',
-    '        float skim = pow(1.0 - abs(dn), 3.0);',
-    '        col += edge * (lines * (0.85 + 0.5 * skim) + vec3(0.016, 0.022, 0.04));',
+    '  vec3 col = vec3(0.012, 0.017, 0.032) * (1.0 - 0.09 * dot(uv, uv));',
+    '  // walk along the line of sight through the room and catch every place it crosses the surface',
+    '  vec3 lo = vec3(-3.8, -3.8, -1.8), hi = vec3(3.8, 3.8, 5.0);',
+    '  vec3 inv = 1.0 / rd, ta3 = (lo - ro) * inv, tb3 = (hi - ro) * inv, tmn = min(ta3, tb3), tmx = max(ta3, tb3);',
+    '  float ta = max(max(tmn.x, tmn.y), max(tmn.z, 0.0)), tb = min(tmx.x, min(tmx.y, tmx.z));',
+    '  if (tb > ta) {',
+    '    const int N = 168;',
+    '    float dt = (tb - ta) / float(N), jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
+    '    float tp = ta + jit * dt * 0.3, fp = field(ro + rd * tp), through = 1.0; int hits = 0;',
+    '    for (int i = 1; i <= N; i++) {',
+    '      float tc = ta + (float(i) + jit * 0.3) * dt, fc = field(ro + rd * tc);',
+    '      if (fp * fc < 0.0) {',
+    '        float a = tp, b = tc, fa = fp;',
+    '        for (int k = 0; k < 6; k++) { float mid = 0.5 * (a + b), fm = field(ro + rd * mid); if (fa * fm <= 0.0) { b = mid; } else { a = mid; fa = fm; } }',
+    '        float th = 0.5 * (a + b);',
+    '        col += through * shade(ro + rd * th, rd, th);',
+    '        through *= 0.72; hits++; if (hits >= 5) break;',
     '      }',
-    '    }',
-    '  }',
-    '  // the haze: every point in the room glows by how close the recipe sends it to the place the three lights share',
-    '  vec3 tw = strand(uTwinX); vec3 home = vec3(-0.25 / (uTwinX * uTwinX), 0.0, 0.0);',
-    '  vec3 C = vec3(0.0, 0.0, 1.55); float R = 4.4;',
-    '  vec3 oc = ro - C; float bq = dot(oc, rd), cq = dot(oc, oc) - R * R, disc = bq * bq - cq;',
-    '  if (disc > 0.0) {',
-    '    float sq = sqrt(disc), ta = max(-bq - sq, 0.0), tb = -bq + sq;',
-    '    if (tb > ta) {',
-    '      float dt = (tb - ta) / 44.0, jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
-    '      vec3 acc = vec3(0.0);',
-    '      for (int i = 0; i < 44; i++) {',
-    '        vec3 p = ro + rd * (ta + (float(i) + jit) * dt);',
-    '        vec3 f = recipe(vec3(p.xy, p.z / ZS)) - home; float d2 = dot(f, f);',
-    '        float w = 1.0 / (1.0 + d2 * 1.4); w *= w;',
-    '        float hue = atan(f.z, f.y) * 0.15915494;',
-    '        vec3 tint = 0.55 + 0.45 * cos(6.2831853 * (hue + vec3(0.0, 0.33, 0.67)));',
-    '        vec3 r3 = p - C; acc += tint * w * exp(-dot(r3, r3) * 0.09);',
-    '      }',
-    '      col += acc * dt * uHaze;',
+    '      tp = tc; fp = fc;',
     '    }',
     '  }',
     '  // the three strands of matching points, as strings of faint beads',
@@ -213,6 +229,7 @@
     '  }',
     '  col += vec3(0.55, 0.75, 1.0) * min(beads, 6.0) * 0.05;',
     '  // the three lights: three different places that the recipe sends to one',
+    '  vec3 tw = strand(uTwinX);',
     '  vec3 L1 = vec3(tw.xy, tw.z * ZS), L2 = vec3(-tw.xy, tw.z * ZS), L3 = vec3(0.0, 0.0, -0.25 / (uTwinX * uTwinX) * ZS);',
     '  float pulse = 0.82 + 0.18 * uBeat;',
     '  float g = glow(ro, rd, L1, 0.075) + glow(ro, rd, L2, 0.075) + glow(ro, rd, L3, 0.075);',
@@ -231,7 +248,7 @@
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTheta', 'uTwinX', 'uTime', 'uBeat', 'uHaze'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  var U = {}; ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTheta', 'uTwinX', 'uTime', 'uBeat', 'uMorph'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cam = { yaw: 0, pitch: 0.06, dist: 3.4, held: false, lastTouch: -100 };
@@ -241,8 +258,18 @@
   // start face on to the glass, close, so the pattern fills the screen
   cam.yaw = thetaOf(twinX(0)) - Math.PI / 2;
 
+  var quality = 1, slow = 0, quick = 0, lastFrame = 0;
+  var slider = document.getElementById('morph'), sliderHeld = false;
+  slider.addEventListener('input', function () { sliderHeld = true; });
+  function ease(v) { return v * v * (3 - 2 * v); }
+  function morphNow(t) {
+    if (sliderHeld) return Number(slider.value) / 100;
+    var v = still ? 1 : ease(Math.max(0, Math.min(1, (t - 11) / 9)));
+    slider.value = String(Math.round(v * 100));
+    return v;
+  }
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
     var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   }
@@ -260,8 +287,15 @@
 
   var t0 = performance.now() / 1000, pulled = false;
   function frame() {
-    resize();
     var now = performance.now() / 1000, t = still ? 0 : now - t0;
+    if (lastFrame) {                                   // draw fewer pixels on a device that cannot keep up, more on one that can
+      var ms = (now - lastFrame) * 1000;
+      if (ms > 30) { slow++; quick = 0; } else if (ms < 13) { quick++; slow = 0; } else { slow = 0; quick = 0; }
+      if (slow > 12 && quality > 0.35) { quality *= 0.82; slow = 0; }
+      if (quick > 120 && quality < 1) { quality = Math.min(1, quality * 1.12); quick = 0; }
+    }
+    lastFrame = now;
+    resize();
     var x = twinX(t), theta = thetaOf(x);
     if (!cam.held && !still) {
       if (now - cam.lastTouch > 4) cam.yaw += 0.0011;                                   // a slow drift, so depth shows without a touch
@@ -276,12 +310,15 @@
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, fwd);
     gl.uniform1f(U.uTheta, theta); gl.uniform1f(U.uTwinX, x); gl.uniform1f(U.uTime, t);
-    gl.uniform1f(U.uHaze, 4.0);
+    gl.uniform1f(U.uMorph, morphNow(t));
     gl.uniform1f(U.uBeat, Math.pow(0.5 + 0.5 * Math.sin(t * 2.4), 6));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    setWords(still ? 2 : t % 40);
+    setWords(still ? 13 : t % 52);
+    frames++;
     requestAnimationFrame(frame);
   }
+  var frames = 0; canvas.dataset.ready = '1';
+  setInterval(function () { canvas.dataset.fps = String(frames) + ' at ' + quality.toFixed(2); frames = 0; }, 1000);
   requestAnimationFrame(frame);
 })();
 </script>
