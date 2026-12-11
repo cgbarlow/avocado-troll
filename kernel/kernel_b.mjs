@@ -8,6 +8,10 @@
 //
 // Node standard library only. No network. No file is written.
 // Exact arithmetic (BigInt rationals) for everything in the jac.* and scale.* facts.
+// Second edition (41 facts): the three jac.*_identity facts are decided symbolically
+// as identities of Laurent polynomials over the rationals, never by sampling; the
+// had.seq/paf/level/flips facts are integer arithmetic; only had.spectrum_ranges and
+// had.flip_example use doubles, as definitions.spectrum prescribes.
 // No expected value appears anywhere in this file: every output is computed.
 
 import fs from 'node:fs';
@@ -732,11 +736,373 @@ function computeScale() {
 }
 
 // ---------------------------------------------------------------------------
+// Second edition: curves through F (jac.strand_*, jac.axis_*, jac.wall_*).
+//
+// The polynomial maps above add exponent vectors on multiplication and never
+// require an exponent to be non-negative, so the same padd/pmul/ppow work for
+// Laurent polynomials (integer exponents of either sign). A Laurent polynomial
+// is zero as a rational function exactly when it has no terms, so comparing
+// term maps decides an identity for all x; nothing here samples.
+// ---------------------------------------------------------------------------
+
+function qinv(a) {
+  if (qzero(a)) throw new Error('division by zero');
+  return Q(a.d, a.n);
+}
+function qpowInt(a, e) { return e >= 0 ? qpow(a, e) : qpow(qinv(a), -e); }
+// Evaluate a Laurent polynomial at a rational point (negative exponents allowed).
+function lpeval(a, pt) {
+  let s = Q0;
+  for (const t of a.values()) {
+    let m = t.c;
+    for (let i = 0; i < NV; i++) if (t.e[i] !== 0) m = qmul(m, qpowInt(pt[i], t.e[i]));
+    s = qadd(s, m);
+  }
+  return s;
+}
+// c * (variable v)^e as a (Laurent) polynomial.
+function pmono(c, v, e) {
+  const p = new Map();
+  if (!qzero(c)) { const ex = new Array(NV).fill(0); ex[v] = e; p.set(ex.join(','), { e: ex, c }); }
+  return p;
+}
+// Route 1: substitute Laurent polynomials subs[i] for variable i in an expanded polynomial.
+function psubst(a, subs) {
+  let r = new Map();
+  for (const t of a.values()) {
+    let m = pconst(t.c);
+    for (let i = 0; i < NV; i++) {
+      assert(t.e[i] >= 0, 'substitution source has non-negative exponents');
+      if (t.e[i] > 0) m = pmul(m, ppow(subs[i], t.e[i]));
+    }
+    r = padd(r, m);
+  }
+  return r;
+}
+// Route 2: evaluate the unexpanded formula in the Laurent ring, variable i -> subs[i].
+function expandWith(a, subs) {
+  switch (a.op) {
+    case 'int': return pconst(Q(a.v));
+    case 'var': return subs[a.v];
+    case 'neg': return pneg(expandWith(a.a, subs));
+    case '+': return padd(expandWith(a.l, subs), expandWith(a.r, subs));
+    case '-': return psub(expandWith(a.l, subs), expandWith(a.r, subs));
+    case '*': return pmul(expandWith(a.l, subs), expandWith(a.r, subs));
+    case '^': return ppow(expandWith(a.a, subs), a.n);
+    default: throw new Error('bad node');
+  }
+}
+// Evaluate the unexpanded formula at a rational point (no derivative).
+function evalAst(a, pt) { return evalDual(a, pt, -1)[0]; }
+
+// A monomial in one variable as the definitions and statements write it:
+//   '0', '13', '-3/2'            constants
+//   'x', '-x', 'x^2'             powers
+//   '-3/(2x)', '13/(2x^2)'       p/(q x^k)
+//   '-1/x', '1/x^2'              p/x^k
+// Returns {c: rational, e: integer exponent of the variable}.
+function parseMono(src, name) {
+  const s = src.trim();
+  let m;
+  if ((m = /^(-?\d+)(?:\/(\d+))?$/.exec(s))) return { c: Q(BigInt(m[1]), m[2] === undefined ? 1n : BigInt(m[2])), e: 0 };
+  if ((m = new RegExp('^(-?)' + name + '(?:\\^(\\d+))?$').exec(s))) return { c: Q(m[1] ? -1n : 1n), e: m[2] === undefined ? 1 : Number(m[2]) };
+  if ((m = new RegExp('^(-?\\d+)/\\((\\d*)' + name + '(?:\\^(\\d+))?\\)$').exec(s))) {
+    return { c: Q(BigInt(m[1]), m[2] === '' ? 1n : BigInt(m[2])), e: -(m[3] === undefined ? 1 : Number(m[3])) };
+  }
+  if ((m = new RegExp('^(-?\\d+)/' + name + '(?:\\^(\\d+))?$').exec(s))) return { c: Q(BigInt(m[1])), e: -(m[2] === undefined ? 1 : Number(m[2])) };
+  throw new Error('not a monomial in ' + name + ': ' + JSON.stringify(src));
+}
+const monoEq = (a, b) => qeq(a.c, b.c) && (qzero(a.c) || a.e === b.e);
+const monoAt = (m, x) => qmul(m.c, qpowInt(x, m.e));
+
+function computeCurves() {
+  const X = VARS.indexOf('x'), Y = VARS.indexOf('y'), Z = VARS.indexOf('z');
+  assert(NV === 3 && X >= 0 && Y >= 0 && Z >= 0, 'variables x, y, z');
+  const asts = JAC.map.map(parseFormula);
+  const polys = asts.map(expand);
+  assert(polys.length === 3, 'three formulas');
+  const monoPoly = (m) => pmono(m.c, X, m.e);
+  const selfSubs = VARS.map((_, i) => pvar(i));
+
+  // Internal checks of the new machinery.
+  assert(monoEq(parseMono('-7/(5t)', 't'), { c: Q(-7n, 5n), e: -1 }) && monoEq(parseMono('11/(6t^4)', 't'), { c: Q(11n, 6n), e: -4 })
+    && monoEq(parseMono('9/(t^3)', 't'), { c: Q(9n), e: -3 }) && monoEq(parseMono('-2/t', 't'), { c: Q(-2n), e: -1 })
+    && monoEq(parseMono('8/t^2', 't'), { c: Q(8n), e: -2 }) && monoEq(parseMono(' t ', 't'), { c: Q1, e: 1 })
+    && monoEq(parseMono('-t^5', 't'), { c: Q(-1n), e: 5 }) && monoEq(parseMono('0', 't'), { c: Q0, e: 0 })
+    && monoEq(parseMono('-10/4', 't'), { c: Q(-5n, 2n), e: 0 }), 'monomial parser');
+  { let threw = false; try { parseMono('1/(2t+1)', 't'); } catch { threw = true; } assert(threw, 'non-monomials are rejected'); }
+  assert(qeq(monoAt(parseMono('11/(6t^4)', 't'), Q(-1n, 2n)), Q(88n, 3n)), 'monomial evaluation');
+  assert(pmul(pmono(Q(2n), X, -3), pmono(Q(1n, 2n), X, 3)).size === 1 && peq(pmul(pmono(Q(2n), X, -3), pmono(Q(1n, 2n), X, 3)), pconst(Q1)), 'Laurent product cancels');
+  assert(qeq(lpeval(pmono(Q(3n), X, -2), [Q(2n), Q0, Q0]), Q(3n, 4n)), 'Laurent evaluation');
+  for (let i = 0; i < 3; i++) {
+    assert(peq(psubst(polys[i], selfSubs), polys[i]) && peq(expandWith(asts[i], selfSubs), polys[i]), 'identity substitution returns f' + (i + 1));
+  }
+  // Substitute by both routes and require the same Laurent polynomial.
+  const substitute = (i, subs) => {
+    const r1 = psubst(polys[i], subs), r2 = expandWith(asts[i], subs);
+    assert(peq(r1, r2), 'two substitution routes agree for f' + (i + 1));
+    return r1;
+  };
+  // F at a rational point, through the expanded polynomials, checked against the unexpanded formulas.
+  const Fat = (pt) => polys.map((f, i) => {
+    const v = peval(f, pt);
+    assert(qeq(v, evalAst(asts[i], pt)), 'expanded f' + (i + 1) + ' agrees with the formula at a point');
+    return v;
+  });
+
+  // definitions.strand: the points S(x) and A(x).
+  const dm = /S\(x\) is the point \((.+?)\) and A\(x\) is the point \((.+?)\)\.\s*$/.exec(SPEC.definitions.strand);
+  assert(dm, 'S(x) and A(x) found in definitions.strand');
+  const Sdef = dm[1].split(',').map((s) => parseMono(s, 'x'));
+  const Adef = dm[2].split(',').map((s) => parseMono(s, 'x'));
+  assert(Sdef.length === 3 && Adef.length === 3, 'S(x) and A(x) have three coordinates');
+  const xList = (id) => {
+    const m = /for x = (.+?), in that order/.exec(statementOf(id));
+    assert(m, 'x values found in statement of ' + id);
+    const xs = m[1].split(',').map(qparse);
+    assert(xs.every((x) => !qzero(x)), 'x values are nonzero');
+    return xs;
+  };
+
+  // jac.strand_samples, jac.axis_samples
+  const strandXs = xList('jac.strand_samples'), axisXs = xList('jac.axis_samples');
+  const strandSamples = strandXs.map((x) => Fat(Sdef.map((m) => monoAt(m, x))));
+  const axisSamples = axisXs.map((x) => Fat(Adef.map((m) => monoAt(m, x))));
+
+  // jac.strand_identity: the substitution and the three targets are read from the statement.
+  const st = statementOf('jac.strand_identity');
+  const sm = /Substitute y = (\S+) and z = (\S+) into f1, f2, f3\./.exec(st);
+  const tm = /f1 equals (\S+), f2 equals (\S+) and f3 equals (\S+?)\.(?:\s|$)/.exec(st);
+  assert(sm && tm, 'substitution and targets found in statement of jac.strand_identity');
+  const ySub = parseMono(sm[1], 'x'), zSub = parseMono(sm[2], 'x');
+  const strandTargets = [tm[1], tm[2], tm[3]].map((s) => parseMono(s, 'x'));
+  const strandSubs = []; strandSubs[X] = pvar(X); strandSubs[Y] = monoPoly(ySub); strandSubs[Z] = monoPoly(zSub);
+  const strandImg = [0, 1, 2].map((i) => substitute(i, strandSubs));
+  const strandIdentity = strandImg.every((r, i) => peq(r, monoPoly(strandTargets[i])));
+  // The statement's curve is the definition's S(x); if so, the symbolic image must reproduce every sample.
+  const sameCurve = monoEq(Sdef[X], { c: Q1, e: 1 }) && monoEq(Sdef[Y], ySub) && monoEq(Sdef[Z], zSub);
+  note('jac: statement of strand_identity uses the curve S(x) of definitions.strand:', String(sameCurve),
+    '| its f1 target equals the z-coordinate of A(x):', String(monoEq(strandTargets[0], Adef[Z])));
+  if (sameCurve) {
+    strandXs.forEach((x, k) => strandImg.forEach((r, i) => {
+      assert(qeq(lpeval(r, [x, x, x]), strandSamples[k][i]), 'symbolic image of S agrees with sample ' + k + ' of f' + (i + 1));
+    }));
+  }
+  note('jac: f_i along the strand, as Laurent polynomials in x:', strandImg.map((r) => '{' + [...r.values()].map((t) => qstr(t.c) + '*x^' + t.e[X]).join(' + ') + '}').join(' '));
+
+  // jac.axis_identity: arguments and targets are read from the statement; both sides are in the formula grammar.
+  const am = [...statementOf('jac.axis_identity').matchAll(/f([123])\(([^()]*)\) = ([^\s,.]+)/g)];
+  assert(am.length === 3 && am.map((m) => m[1]).join('') === '123', 'three equations found in statement of jac.axis_identity');
+  const axisImg = [];
+  const axisIdentity = am.every((m, i) => {
+    const args = m[2].split(',');
+    assert(args.length === NV, 'three arguments');
+    const subs = args.map((s) => expand(parseFormula(s)));
+    const r = substitute(i, subs);
+    axisImg.push(r);
+    return peq(r, expand(parseFormula(m[3])));
+  });
+  // A(x) lies on that axis (first two coordinates zero), so f_i(0,0,z) at z = A(x)_z must reproduce every axis sample.
+  if (axisImg.length === 3 && qzero(Adef[X].c) && qzero(Adef[Y].c)) {
+    axisXs.forEach((x, k) => axisImg.forEach((r, i) => {
+      const zv = monoAt(Adef[Z], x);
+      if (am.every((m) => m[2].replace(/\s/g, '') === '0,0,z')) assert(qeq(lpeval(r, [zv, zv, zv]), axisSamples[k][i]), 'symbolic image of the axis agrees with sample ' + k + ' of f' + (i + 1));
+    }));
+  }
+
+  // jac.wall_identity: the substitution is read from the statement.
+  const wm = /Substitute y = (\S+) into f1\./.exec(statementOf('jac.wall_identity'));
+  assert(wm, 'substitution found in statement of jac.wall_identity');
+  const wallY = parseMono(wm[1], 'x');
+  const wallSubs = []; wallSubs[X] = pvar(X); wallSubs[Y] = monoPoly(wallY); wallSubs[Z] = pvar(Z);
+  const wallImg = substitute(0, wallSubs);
+  const wallIdentity = wallImg.size === 0;
+  note('jac: terms left in f1 after y =', wm[1] + ':', wallImg.size);
+
+  // jac.wall_samples: the points are read from the statement.
+  const wpts = [...statementOf('jac.wall_samples').matchAll(/\(([^()]+)\)/g)].map((m) => m[1].split(',').map(qparse));
+  assert(wpts.length === 2 && wpts.every((p) => p.length === NV), 'two points with three coordinates in statement of jac.wall_samples');
+  const wallSamples = wpts.map((pt) => {
+    const v = Fat(pt)[0];
+    // where the point lies on the surface y = (wall substitution)(x), the symbolic result must agree
+    if (!qzero(pt[X]) && qeq(pt[Y], monoAt(wallY, pt[X]))) assert(qeq(lpeval(wallImg, pt), v), 'symbolic wall image agrees with a sample');
+    return v;
+  });
+
+  return {
+    'jac.strand_samples': strandSamples.map((im) => im.map(qstr)),
+    'jac.axis_samples': axisSamples.map((im) => im.map(qstr)),
+    'jac.strand_identity': strandIdentity,
+    'jac.axis_identity': axisIdentity,
+    'jac.wall_identity': wallIdentity,
+    'jac.wall_samples': wallSamples.map(qstr),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Second edition: the four sequences (had.seq_sums, had.paf_*, had.level*,
+// had.flips_keeping_level, had.spectrum_ranges, had.flip_example).
+// Integer arithmetic for everything except the two spectrum facts, which are
+// double precision exactly as definitions.spectrum writes them.
+// ---------------------------------------------------------------------------
+
+function computeSequences() {
+  const n = HAD.n;
+  const NAMES = ['a', 'b', 'c', 'd'];
+  const seqs = NAMES.map((k) => {
+    const s = HAD[k];
+    assert(typeof s === 'string' && s.length === n, 'sequence ' + k + ' has length n');
+    return Int32Array.from(s, (ch) => { if (ch === '+') return 1; if (ch === '-') return -1; throw new Error('bad sign character ' + JSON.stringify(ch)); });
+  });
+  assert(SPEC.definitions.seqs.includes('n = ' + n), 'definitions.seqs states the same n as the data');
+  for (const id of ['had.paf_totals', 'had.flips_keeping_level', 'had.spectrum_ranges', 'had.flip_example']) {
+    assert(statementOf(id).includes('1..' + (n - 1)), 'statement of ' + id + ' ranges over 1..n-1');
+  }
+  assert(statementOf('had.level').includes('4*' + n + ' - c') && statementOf('had.level_zero').includes('4*' + n + ' + ' + (n - 1) + '*c')
+    && statementOf('had.flips_keeping_level').includes('4*' + n + ' of them'), 'statements use 4*n with the n of the data');
+
+  const mod = (v) => ((v % n) + n) % n;
+  // paf(v,s) = sum over j = 0..n-1 of v[j]*v[(j+s) mod n]
+  const paf = (v, s) => { let t = 0; for (let j = 0; j < n; j++) t += v[j] * v[mod(j + s)]; return t; };
+  // T(s) for s = 1..n-1 (index s-1)
+  const totals = (S) => { const T = []; for (let s = 1; s <= n - 1; s++) T.push(paf(S[0], s) + paf(S[1], s) + paf(S[2], s) + paf(S[3], s)); return T; };
+  const distinctSorted = (T) => [...new Set(T)].sort((x, y) => x - y);
+  const sameList = (u, v) => u.length === v.length && u.every((x, i) => x === v[i]);
+
+  const sums = seqs.map((v) => { let t = 0; for (let j = 0; j < n; j++) t += v[j]; return t; });
+  for (const v of seqs) assert(paf(v, 0) === n && paf(v, n) === n, 'paf at shift 0 is n');
+  const T0 = totals(seqs);
+  const pafTotals = distinctSorted(T0);
+  const single = pafTotals.length === 1;
+  const level = single ? 4 * n - pafTotals[0] : null;
+  const levelZero = single ? 4 * n + (n - 1) * pafTotals[0] : null;
+  // sum over s = 0..n-1 of paf(v,s) is (sum of v)^2, so 4n + sum of T(s) is the sum of the four squared sums
+  assert(4 * n + T0.reduce((x, y) => x + y, 0) === sums.reduce((x, y) => x + y * y, 0), 'totals agree with the squared sums');
+
+  // had.flips_keeping_level: for every (sequence, position), flip, recompute every T(s) in full, compare, restore.
+  let keeping = 0;
+  const changedCounts = new Map(); // how many shifts change T(s), tallied over the 4n flips (diagnostic)
+  for (let q = 0; q < 4; q++) for (let p = 0; p < n; p++) {
+    const v = seqs[q];
+    // prediction from the unflipped sequence: only products containing v[p] change sign
+    const predicted = T0.map((t, i) => { const s = i + 1; return t - 2 * v[p] * (v[mod(p + s)] + v[mod(p - s)]); });
+    v[p] = -v[p];
+    const T1 = totals(seqs);
+    v[p] = -v[p];
+    assert(sameList(T1, predicted), 'full recount after a flip agrees with the predicted change');
+    if (sameList(distinctSorted(T1), pafTotals)) keeping++;
+    const ch = T1.reduce((cnt, t, i) => cnt + (t !== T0[i] ? 1 : 0), 0);
+    changedCounts.set(ch, (changedCounts.get(ch) || 0) + 1);
+  }
+  assert(sameList(totals(seqs), T0), 'sequences restored after the flips');
+  note('had: T(s) distinct values', JSON.stringify(pafTotals), '| flips by number of shifts whose T(s) changes:',
+    JSON.stringify([...changedCounts.entries()].sort((x, y) => x[0] - y[0])));
+
+  // Spectrum, double precision, written as in definitions.spectrum:
+  //   P(v,w) = (sum_j v[j]*cos(2*pi*j*w/n))^2 + (sum_j v[j]*sin(2*pi*j*w/n))^2, j increasing from 0
+  //   Q(w)   = P(a,w) + P(b,w) + P(c,w) + P(d,w), added in that order
+  const P = (v, w) => {
+    let sc = 0, ss = 0;
+    for (let j = 0; j < n; j++) {
+      const ang = 2 * Math.PI * j * w / n;
+      sc += v[j] * Math.cos(ang);
+      ss += v[j] * Math.sin(ang);
+    }
+    return sc * sc + ss * ss;
+  };
+  const Qw = (S, w) => P(S[0], w) + P(S[1], w) + P(S[2], w) + P(S[3], w);
+  // Independent route for cross-checking only: P(v,w) = sum over s of paf(v,s)*cos(2*pi*s*w/n), paf in integers,
+  // angle reduced in integers first.
+  const Palt = (v, w) => { let t = 0; for (let s = 0; s < n; s++) t += paf(v, s) * Math.cos(2 * Math.PI * ((s * w) % n) / n); return t; };
+  const TOL = 1e-6;
+  // distance of x from the nearest point where rounding to 1 digit changes
+  const margin = (x) => { const y = x * 10; return Math.abs(y - Math.floor(y) - 0.5) / 10; };
+  let worstAlt = 0, minMargin = Infinity;
+  const minmax = (f) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let w = 1; w <= n - 1; w++) { const x = f(w); assert(Number.isFinite(x), 'finite spectrum value'); if (x < lo) lo = x; if (x > hi) hi = x; }
+    minMargin = Math.min(minMargin, margin(lo), margin(hi));
+    return [lo, hi];
+  };
+  seqs.forEach((v, q) => {
+    assert(Math.abs(P(v, 0) - sums[q] * sums[q]) < TOL, 'P(v,0) is the squared sum');
+    let tot = 0;
+    for (let w = 0; w < n; w++) { const x = P(v, w); tot += x; worstAlt = Math.max(worstAlt, Math.abs(x - Palt(v, w))); }
+    assert(Math.abs(tot - n * n) < TOL * n, 'sum of P(v,w) over all w is n^2');
+  });
+  assert(worstAlt < TOL, 'spectrum agrees with the cosine sum of integer pafs');
+  if (single) {
+    let dev = 0;
+    for (let w = 1; w <= n - 1; w++) dev = Math.max(dev, Math.abs(Qw(seqs, w) - level));
+    note('had: largest |Q(w) - level| over w = 1..' + (n - 1) + ':', dev, '| |Q(0) - level_zero|:', Math.abs(Qw(seqs, 0) - levelZero));
+    assert(dev < TOL && Math.abs(Qw(seqs, 0) - levelZero) < TOL, 'Q(w) equals the level computed in integers');
+  }
+  const ranges = seqs.map((v) => minmax((w) => P(v, w)));
+
+  // had.flip_example: the sequence and position are read from the statement.
+  const fm = /Multiply ([a-d])\[(\d+)\] by -1/.exec(statementOf('had.flip_example'));
+  assert(fm, 'flip found in statement of had.flip_example');
+  const fq = NAMES.indexOf(fm[1]), fp = Number(fm[2]);
+  assert(fq >= 0 && fp >= 0 && fp < n, 'flip position in range');
+  const flipped = seqs.map((v) => Int32Array.from(v));
+  flipped[fq][fp] = -flipped[fq][fp];
+  const flipRange = minmax((w) => Qw(flipped, w));
+  {
+    // cross-check through integers: Q(w) = 4n + sum over s = 1..n-1 of T(s)*cos(2*pi*s*w/n)
+    const T1 = totals(flipped);
+    let dev = 0;
+    for (let w = 1; w <= n - 1; w++) {
+      let t = 4 * n;
+      for (let s = 1; s <= n - 1; s++) t += T1[s - 1] * Math.cos(2 * Math.PI * ((s * w) % n) / n);
+      dev = Math.max(dev, Math.abs(t - Qw(flipped, w)));
+    }
+    assert(dev < TOL, 'flipped spectrum agrees with the cosine sum of integer totals');
+  }
+  note('had: spectrum cross-check worst difference', worstAlt, '| smallest distance of a reported value from a 1-digit rounding boundary:', minMargin,
+    '| unrounded ranges', JSON.stringify(ranges), '| unrounded flip range', JSON.stringify(flipRange));
+
+  return {
+    'had.seq_sums': sums,
+    'had.paf_shift1': seqs.map((v) => paf(v, 1)),
+    'had.paf_totals': pafTotals,
+    'had.level': level,
+    'had.level_zero': levelZero,
+    'had.flips_keeping_level': keeping,
+    'had.spectrum_ranges': ranges.map(([lo, hi]) => [roundDoubleStr(lo, 1), roundDoubleStr(hi, 1)]),
+    'had.flip_example': [roundDoubleStr(flipRange[0], 1), roundDoubleStr(flipRange[1], 1)],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Second edition: scale.lines_factors.
+// ---------------------------------------------------------------------------
+
+function computeLines() {
+  const m = /^\s*L = (\d+)\.\s*$/.exec(SPEC.definitions.lines);
+  assert(m, 'L found in definitions.lines');
+  const L = BigInt(m[1]);
+  assert(L >= 2n, 'L has a prime factorisation');
+  // trial division in BigInt, smallest divisor first, so every divisor found is prime
+  const factors = [];
+  let r = L;
+  for (let p = 2n; p * p <= r; p += (p === 2n ? 1n : 2n)) {
+    while (r % p === 0n) { factors.push(p); r /= p; }
+  }
+  if (r > 1n) factors.push(r);
+  // checks: product is L, order is non-decreasing, each factor is prime by a separate plain-number test
+  assert(factors.reduce((x, y) => x * y, 1n) === L, 'factors multiply to L');
+  const isPrime = (v) => { if (v < 2) return false; for (let q = 2; q * q <= v; q++) if (v % q === 0) return false; return true; };
+  const out = factors.map((f) => { const v = Number(f); assert(Number.isSafeInteger(v), 'safe integer'); return v; });
+  assert(out.every((v, i) => isPrime(v) && (i === 0 || out[i - 1] <= v)), 'factors are primes in increasing order');
+  return { 'scale.lines_factors': out };
+}
+
+// ---------------------------------------------------------------------------
 
 function main() {
   const t0 = Date.now();
   const computed = {};
-  for (const part of [computeJacobian, computeHadamard, computeRobin, computePsi, computeMiller, computeScale]) {
+  for (const part of [computeJacobian, computeCurves, computeHadamard, computeSequences, computeRobin, computePsi, computeMiller, computeScale, computeLines]) {
     const t = Date.now();
     Object.assign(computed, part());
     note(part.name, 'took', ((Date.now() - t) / 1000).toFixed(2), 's');

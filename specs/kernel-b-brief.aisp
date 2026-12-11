@@ -1,4 +1,4 @@
-𝔸1.0.avocado-troll.kernel-b-brief@2026-12-11
+𝔸1.0.avocado-troll.kernel-b-brief@2026-12-12
 γ≔avocado-troll.kernel.independent-checker
 ρ≔⟨brief,checker,independence,exact-arithmetic⟩
 ⊢independent∧exact∧complete
@@ -20,6 +20,9 @@
 ⟦Σ:Types⟧{
   Inputs≜{specs/facts.json,data/jacobian.json,data/hadamard668.json}
   Deliverable≜{kernel/kernel_b.mjs}
+  ;; second edition: kernel/kernel_b.mjs already exists (your own earlier work, 26 facts); extend it to all ids now in specs/facts.json
+  Existing≜{kernel/kernel_b.mjs}
+  Workdir≜/mnt/data/avocado-troll-scratch/kb2/repo
   Runtime≜node≥20
   FactId≜𝕊
   Output≜FactId→JSON
@@ -37,6 +40,14 @@
   imports(kernel_b)⊆Allowed
   writes(kernel_b)≡∅
   runtime(Invocation)≤120s
+  ;; second edition
+  read(executor)⊆Workdir ∧ write(executor)⊆Workdir
+  ∀id∈ids_before(Existing):stdout_after(id)≡stdout_before(id)
+  key_order(stdout)≡order(specs/facts.json.facts)
+  ;; identities (jac.strand_identity, jac.axis_identity, jac.wall_identity): decide symbolically with exact rationals for all x; sampling ≢ proof
+  ;; had.flips_keeping_level: integer arithmetic only
+  ;; had.spectrum_ranges, had.flip_example: double precision exactly as definitions.spectrum states; round per definitions.round
+  ¬git(commit∨push)
   ;; rationals: BigInt numerator and denominator, lowest terms
   ;; polynomials: parse the three formula strings by the grammar in data/jacobian.json; do not hard-code expansions
   ;; matrix: build H only from the construction text and constants in data/hadamard668.json
@@ -47,7 +58,7 @@
 ⟦Λ:Funcs⟧{
   main≜λ().print(JSON.stringify(compute_all(Inputs),null,1))
   compute_all≜λin.{id↦compute(id,in):id∈ids(specs/facts.json)}
-  self_test≜λ().run(Invocation)∧parse(stdout)∧|dom(stdout)|≡26
+  self_test≜λ().run(Invocation)∧parse(stdout)∧|dom(stdout)|≡|specs/facts.json.facts|≡41
   handback≜λ().⟨values:stdout,ambiguities:List⟨𝕊⟩,runtime_s:ℝ,files_read:List⟨𝕊⟩⟩
 }
 
@@ -63,7 +74,7 @@
 φ≜100
 τ≜◊⁺⁺
 ⊢Deliverable:kernel/kernel_b.mjs
-⊢Facts:26:computed
+⊢Facts:41:computed
 ⊢Independence:no_access_to_kernel_a
 ⊢Verification:self_test
 ⊢Ambig<0.02

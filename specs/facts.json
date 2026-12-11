@@ -11,7 +11,12 @@
   "schoenfeld_B": "B(x) = sqrt(x) * (ln x)^2 / (8*pi).",
   "psi_r": "For an integer x, r(x) = max(|psi(x) - x|, |psi(x) - (x+1)|) / B(x). If r(x) < 1 then |psi(t) - t| < B(t) for every real t in [x, x+1).",
   "miller": "For odd n >= 3 write n-1 = 2^s * d with d odd. A base a passes if a^d = 1 (mod n) or a^(2^r * d) = n-1 (mod n) for some 0 <= r < s. miller(n) is 'prime' if every integer a with 2 <= a <= min(n-2, floor(2*(ln n)^2)) passes, otherwise 'composite'.",
-  "round": "Rounded values are decimal strings with exactly the stated number of digits after the point, rounding half away from zero."
+  "round": "Rounded values are decimal strings with exactly the stated number of digits after the point, rounding half away from zero.",
+  "strand": "For a nonzero rational x, S(x) is the point (x, -3/(2x), 13/(2x^2)) and A(x) is the point (0, 0, -1/(4x^2)).",
+  "seqs": "a, b, c, d are the four strings in data/hadamard668.json read as sequences of length n = 166, with '+' as 1 and '-' as -1, indices from 0.",
+  "paf": "For a sequence v of length n and an integer shift s, paf(v,s) is the sum over j = 0..n-1 of v[j]*v[(j+s) mod n]. T(s) = paf(a,s) + paf(b,s) + paf(c,s) + paf(d,s).",
+  "spectrum": "P(v,w) = (sum over j of v[j]*cos(2*pi*j*w/n))^2 + (sum over j of v[j]*sin(2*pi*j*w/n))^2, in double precision, each sum taken with j increasing from 0. Q(w) = P(a,w) + P(b,w) + P(c,w) + P(d,w), added in that order.",
+  "lines": "L = 17374215."
  },
  "facts": [
   {
@@ -143,6 +148,81 @@
    "id": "age.riemann",
    "statement": "2026 - 1859.",
    "value": "Integer."
+  },
+  {
+   "id": "jac.strand_samples",
+   "statement": "F(S(x)) for x = 1/2, 2, 3, -5/3, in that order.",
+   "value": "List of four lists of three strings in fraction_format."
+  },
+  {
+   "id": "jac.axis_samples",
+   "statement": "F(A(x)) for x = 1/2, 2, 3, -5/3, in that order.",
+   "value": "List of four lists of three strings in fraction_format."
+  },
+  {
+   "id": "jac.strand_identity",
+   "statement": "Substitute y = -3/(2x) and z = 13/(2x^2) into f1, f2, f3. True exactly when, as rational functions of x, f1 equals -1/(4x^2), f2 equals 0 and f3 equals 0. Decide this symbolically for all x (for example by collecting powers of x, negative powers allowed), not by sampling.",
+   "value": "Boolean."
+  },
+  {
+   "id": "jac.axis_identity",
+   "statement": "True exactly when, as polynomials in z, f1(0,0,z) = z, f2(0,0,z) = 0 and f3(0,0,z) = 0.",
+   "value": "Boolean."
+  },
+  {
+   "id": "jac.wall_identity",
+   "statement": "Substitute y = -1/x into f1. True exactly when the result is zero as a rational function of x and z. Decide this symbolically, not by sampling.",
+   "value": "Boolean."
+  },
+  {
+   "id": "jac.wall_samples",
+   "statement": "f1 at the points (2, -1/2, 7) and (-3, 1/3, 1/5), in that order.",
+   "value": "List of two strings in fraction_format."
+  },
+  {
+   "id": "had.seq_sums",
+   "statement": "The sums of the entries of a, b, c, d, in that order.",
+   "value": "List of four integers."
+  },
+  {
+   "id": "had.paf_shift1",
+   "statement": "paf(a,1), paf(b,1), paf(c,1), paf(d,1), in that order.",
+   "value": "List of four integers."
+  },
+  {
+   "id": "had.paf_totals",
+   "statement": "The distinct values taken by T(s) over s = 1..165, in increasing order.",
+   "value": "List of integers."
+  },
+  {
+   "id": "had.level",
+   "statement": "If had.paf_totals has exactly one value c: the integer 4*166 - c. Otherwise null. (When T(s) = c for every s = 1..165, Q(w) equals 4*166 - c exactly for every w = 1..165, because the numbers cos(2*pi*s*w/166) for s = 1..165 add up to -1.)",
+   "value": "Integer or null."
+  },
+  {
+   "id": "had.level_zero",
+   "statement": "If had.paf_totals has exactly one value c: the integer 4*166 + 165*c. Otherwise null. (This is Q(0).)",
+   "value": "Integer or null."
+  },
+  {
+   "id": "had.flips_keeping_level",
+   "statement": "Count the pairs (sequence, position), 4*166 of them, with this property: after multiplying that one entry by -1, the list of distinct values of T(s) over s = 1..165 is the same list as had.paf_totals.",
+   "value": "Integer."
+  },
+  {
+   "id": "had.spectrum_ranges",
+   "statement": "For each of a, b, c, d in that order: the smallest and the largest value of P(v,w) over w = 1..165.",
+   "value": "List of four lists [min, max] of strings, rounded to 1 digit."
+  },
+  {
+   "id": "had.flip_example",
+   "statement": "Multiply a[10] by -1 and leave everything else unchanged. The smallest and the largest value of Q(w) over w = 1..165.",
+   "value": "List [min, max] of strings, rounded to 1 digit."
+  },
+  {
+   "id": "scale.lines_factors",
+   "statement": "The prime factorisation of L: its prime factors in increasing order, repeated according to multiplicity.",
+   "value": "List of integers."
   }
  ]
 }

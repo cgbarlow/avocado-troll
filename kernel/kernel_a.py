@@ -200,6 +200,30 @@ def jacobian_facts(out):
     out["jac.distinct"] = len({tuple(p) for p in pts}) == len(pts)
     out["jac.degrees"] = [p_degree(fi) for fi in f]
 
+    # the three strands: S(x) = (x, -3/(2x), 13/(2x^2)) and A(x) = (0, 0, -1/(4x^2))
+    xs = [Fraction(1, 2), Fraction(2), Fraction(3), Fraction(-5, 3)]
+    out["jac.strand_samples"] = [[frac(p_eval(fi, [x, Fraction(-3, 2) / x, Fraction(13, 2) / (x * x)])) for fi in f] for x in xs]
+    out["jac.axis_samples"] = [[frac(p_eval(fi, [Fraction(0), Fraction(0), Fraction(-1, 4) / (x * x)])) for fi in f] for x in xs]
+
+    def laurent_in_x(poly, cy, py, cz, pz):
+        """Put y = cy * x^py and z = cz * x^pz; collect powers of x (negative allowed)."""
+        acc = {}
+        for (i, j, k), c in poly.items():
+            e = i + j * py + k * pz
+            acc[e] = acc.get(e, 0) + c * cy ** j * cz ** k
+        return {e: c for e, c in acc.items() if c != 0}
+
+    on_strand = [laurent_in_x(fi, Fraction(-3, 2), -1, Fraction(13, 2), -2) for fi in f]
+    out["jac.strand_identity"] = on_strand == [{-2: Fraction(-1, 4)}, {}, {}]
+    on_axis = [{k: c for (i, j, k), c in fi.items() if i == 0 and j == 0 and c != 0} for fi in f]
+    out["jac.axis_identity"] = on_axis == [{1: 1}, {}, {}]
+    wall = {}
+    for (i, j, k), c in f[0].items():                      # y = -1/x, z left free
+        key = (i - j, k)
+        wall[key] = wall.get(key, 0) + c * (-1) ** j
+    out["jac.wall_identity"] = all(c == 0 for c in wall.values())
+    out["jac.wall_samples"] = [frac(p_eval(f[0], p)) for p in ([Fraction(2), Fraction(-1, 2), Fraction(7)], [Fraction(-3), Fraction(1, 3), Fraction(1, 5)])]
+
 
 # ---------- the 668 matrix ----------
 
@@ -260,6 +284,50 @@ def hadamard_facts(out):
     out["had.bad_pairs"] = len(bad_pairs(bits, n))
     text = "".join("".join("+" if v == 1 else "-" for v in r) + "\n" for r in H)
     out["had.sha256"] = hashlib.sha256(text.encode("ascii")).hexdigest()
+
+    # the four strings behind the grid, and the level they add up to
+    data = load("data/hadamard668.json")
+    m = data["n"]
+    seqs = [[1 if ch == "+" else -1 for ch in data[name]] for name in "abcd"]
+
+    def paf(v, shift):
+        return sum(v[j] * v[(j + shift) % m] for j in range(m))
+
+    def totals(ss):
+        return sorted({sum(paf(v, shift) for v in ss) for shift in range(1, m)})
+
+    out["had.seq_sums"] = [sum(v) for v in seqs]
+    out["had.paf_shift1"] = [paf(v, 1) for v in seqs]
+    base = totals(seqs)
+    out["had.paf_totals"] = base
+    out["had.level"] = 4 * m - base[0] if len(base) == 1 else None
+    out["had.level_zero"] = 4 * m + (m - 1) * base[0] if len(base) == 1 else None
+    per_seq = [[paf(v, shift) for shift in range(1, m)] for v in seqs]
+    keep = 0
+    for which, v in enumerate(seqs):
+        others = [sum(per_seq[o][i] for o in range(4) if o != which) for i in range(m - 1)]
+        for pos in range(m):
+            w = v[:]
+            w[pos] = -w[pos]
+            if sorted({paf(w, shift) + others[shift - 1] for shift in range(1, m)}) == base:
+                keep += 1
+    out["had.flips_keeping_level"] = keep
+
+    def power(v, w):
+        re = im = 0.0
+        for j in range(m):
+            ang = 2 * math.pi * j * w / m
+            re += v[j] * math.cos(ang)
+            im += v[j] * math.sin(ang)
+        return re * re + im * im
+
+    spectra = [[power(v, w) for w in range(1, m)] for v in seqs]
+    out["had.spectrum_ranges"] = [[rnd(min(p), 1), rnd(max(p), 1)] for p in spectra]
+    flipped = seqs[0][:]
+    flipped[10] = -flipped[10]
+    pf = [power(flipped, w) for w in range(1, m)]
+    q = [pf[i] + spectra[1][i] + spectra[2][i] + spectra[3][i] for i in range(m - 1)]
+    out["had.flip_example"] = [rnd(min(q), 1), rnd(max(q), 1)]
 
     mask = (1 << n) - 1
     words = bits + [b ^ mask for b in bits]
@@ -389,6 +457,15 @@ def scale_facts(out):
     out["scale.speedup"] = seconds // 1662
     out["age.jacobian"] = 2026 - 1939
     out["age.riemann"] = 2026 - 1859
+    left, p, factors = 17_374_215, 2, []
+    while p * p <= left:
+        while left % p == 0:
+            factors.append(p)
+            left //= p
+        p += 1
+    if left > 1:
+        factors.append(left)
+    out["scale.lines_factors"] = factors
 
 
 def main():
