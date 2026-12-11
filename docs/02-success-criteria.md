@@ -201,3 +201,23 @@ New facts go into `specs/facts.json` first. Checker A implements them. Checker B
 ## Council review of this edition
 
 Eighteen objections, numbered 25 to 42 in [03-council.md](03-council.md). All accepted. Frozen under the tag `criteria-v2-frozen`.
+
+## Amendments to the second edition
+
+### 1. What it is for (2026-12-12, by the owner's decision)
+
+After seeing the four pictures together the owner wrote: "if we are unable to demonstrate something that helps humanity, as part of this project as well as demonstrating wonder maybe we could introduce people to how these maths discoveries may help people so it's not just about pretty pictures".
+
+This adds a criterion. It does not bring back "helps humanity significantly", which stays released: the page introduces what the mathematics is for and does not claim to have shown a benefit.
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| W6 | **What it is for.** Each picture is followed by a plain account of what that kind of mathematics does for people, in three labelled parts: what is already in use, what 2026 changed, and what is hoped for or not yet known. At least one account is a demonstration the visitor runs, not only a paragraph. | `./verify` requires the three labelled parts after each piece. Every sentence in "already in use" is a cited leaf. Every sentence in "what 2026 changed" is cited or checked. "Hoped for" may only report a named person's or group's stated hope, as a cited leaf, or say plainly that no use is known. The demonstration is covered by A5: it must be made to fail in test. The first edition's disclosures that the gains are small (`d_benefit`, `d_benefit_code`, `d_benefit_prime`) stay, visible, in the same account. |
+
+This amendment adds a requirement and loosens none. It was not put to the Council; the Dragon's third review covers it.
+
+### 2. A dispute to disclose (2026-12-12)
+
+While looking for sources for W6 I found that the Riemann proof's formalisation is disputed in print. A manuscript by J. L. Nielsen argues that it fails. A preprint by Eryk Schiller audits the archive, answers that one objection, and says of itself that "it is not a certification of the claimed proof". The page as reviewed by the Dragon did not mention this.
+
+A6 gains a tenth required disclosure, `d_disputed`: the page says that the proof's formalisation has been challenged, by whom, what an independent audit found, and that the audit did not certify the proof. It must be visible wherever the page says the proof has been checked. This tightens A6.

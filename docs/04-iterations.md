@@ -181,3 +181,24 @@ Searched on 2026-12-12 for earlier pictures of the July counterexample. Queries:
 **Not found:** a picture of the level surface as three sheets, or of three points travelling to one place. Terence Tao's post of 21 July has no pictures in the parts read; about half of that post and its comments were read only in summary, so this is not a complete search.
 
 What follows for the page: it does not say "never seen", "first picture" or anything like it. It says only what a source dates: that the map was published in July 2026. Rezchikov's page is a candidate for a link from the page, as the place to go for the reason behind the picture.
+
+## Not just pretty pictures (2026-12-12)
+
+Four prototypes were put in front of the owner: Three Lights, Four Voices, The Ceiling, and a closing image, The Unread ([`prototypes/all-pieces.html`](../prototypes/all-pieces.html), [`prototypes/the-unread.html`](../prototypes/the-unread.html)). All were looked at in Chrome on a desktop (Linux, 2832 by 1526) and in a 390-pixel-wide frame on the same desktop. None has been seen on a real phone.
+
+![Four Voices](img/four-voices.jpg)
+![The Ceiling](img/the-ceiling.jpg)
+![The Unread](img/unread-horizon.jpg)
+
+The owner's reaction: "Also getting back to the original prompt, if we are unable to demonstrate something that helps humanity, as part of this project as well as demonstrating wonder maybe we could introduce people to how these maths discoveries may help people so it's not just about pretty pictures".
+
+That became criterion W6 (see the amendments to the second edition). What the source search for it found:
+
+- **The grid.** Solid ground. The same kind of code "was used to transmit photos of Mars back to Earth from the NASA space probe Mariner 9", and under the name Walsh code it "is used to define individual communication channels" in mobile networks (Wikipedia, "Hadamard code"). The page can show this: send a picture through noise with and without the grid.
+- **The primes.** Solid ground for what primes do (RSA is "widely used for secure data transmission") and for the one thing 2026 changed (Miller's test "is deterministic, and its correctness relies on the generalized Riemann hypothesis"). The gain is small and the page already says so.
+- **The recipe.** No use found. One preprint's title mentions "Economic Stabilization"; I read the abstract and the word is technical ("economic in the number of added dimensions"), nothing to do with economies. The page will say that no use is known.
+- **The method.** Machine-checked proof already guards software (seL4, "a machine-checked proof of functional correctness"), and a 2026 report states the point that matters for fear of AI: "Every proof is checked by the Lean kernel, so AI output cannot compromise soundness."
+
+It also found something the page was missing. **The Riemann proof's formalisation is disputed in print.** J. L. Nielsen's manuscript says the archive "does not contain a proof of the Riemann Hypothesis" (as quoted in Eryk Schiller's audit, arXiv:2611.37492). Schiller's audit finds that the objection does "not, by themselves, invalidate a theorem accepted by a sound verification chain", and adds that "it is not a certification of the claimed proof". I have not read Nielsen's manuscript itself; no address for it was given. This becomes a tenth required disclosure. It also changes one sentence planned for The Ceiling: "the proof that none ever will" is too flat while the proof is contested.
+
+Two slips of mine caught before they reached the page: I had written that the 668 grid was "missing for 167 years" (that is the Riemann hypothesis's age), and that The Ceiling shows 26 lights reaching "the ring" when the picture has five rings.
