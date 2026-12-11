@@ -1,7 +1,7 @@
-𝔸1.0.avocado-troll.success-criteria@2026-12-11
+𝔸1.1.avocado-troll.success-criteria@2026-12-12
 γ≔avocado-troll.hypothesis.verdict
 ρ≔⟨criteria,ledger,verdict,preregistration⟩
-⊢A∧B⇒Constructive
+⊢A∧W∧B⇒PiecesBuiltAndChecked
 
 ⟦Ω:Meta⟧{
   ∀D∈AISP:Ambig(D)<0.02
@@ -19,11 +19,17 @@
   A≜{A1,A2,A3,A4,A5,A6,A7,A8}
   B≜{B1,B2}
   C≜{C1,C2,C3,C4,C5}
-  Criterion≜A∪B∪C
+  W≜{W1,W2,W3,W4,W5}
+  Criterion≜A∪W∪B∪C
+  Piece≜{lights,voices,ceiling}
+  Closing≜Maybe⟨unread⟩
+  made_from≜{lights↦jacobian,voices↦hadamard668,ceiling↦riemann,unread↦riemann}
+  Face≜words_laid_over(picture)
   Kind≜{constructive,human}
   Status≜{checked,cited,sorry,measured}
   LeafKind≜{fact,limit,illustration,human}
-  Verdict≜{constructive_proved,supported,not_supported,incomplete}
+  Verdict≜{pieces_built_and_checked,satisfactory_to_owner,supported,not_supported,incomplete}
+  ;; edition 1 named the first value constructive_proved; renamed because it claimed more than it meant
   Exhibit≜{jacobian,hadamard668,riemann}
   Checker≜{kernel_a,kernel_b}
   Source≜⟨url:𝕊,retrieved:𝕊,sha256:𝕊⟩
@@ -71,6 +77,37 @@
   ∀c∈C:status(c)∉{sorry,measured}⇒verdict≡incomplete∧exit(verify)≢0
   ;; d_closed_models restated: two of three results from non-public models; how the third was found undisclosed; contributions undocumented
 
+  ;; Second edition (2026-12-12). Reasons and Council dispositions 25..42: docs/02-success-criteria.md, docs/03-council.md. Tag criteria-v2-frozen.
+  ;; owner's decisions: released(H1.significant_help); goal≔wonder; C5 stays sorry and is no longer aimed at
+  aimed_at≜{H2}
+  tests(H2)≜{A7,W1,W2,W3,W5,C1,C2}
+  W1⇔first(main(artifact))≡piece(lights)∧words_before(picture(lights))≤40∧∀p∈Piece:|words(Face(p))|≤80∧∀p∈Piece:draws(p,input≡∅)
+  W1⇒stated(test_shows≡code_runs∧¬test_shows≡what_it_looks_like)
+  W1⇒∀i∈Iteration:logged(look(real_browser,device_named))∧(final⇒∃look:device≡phone)
+  W2⇔data(artifact)≡data/*.json∧drawing_code(lights)≡generated(data/jacobian.json.map,at_load)∧agrees(drawing_code,exact_check,samples)
+  W2⇒∀f∈facts(Face(p)):∃l∈Leaf:l.status∈{checked,cited}
+  W2⇒∀p∈Piece:∃f∈facts.json:decides(kernel_a,f)∧decides(kernel_b,f)∧about(f,p)
+  W2⇒¬∃w∈Face:claims_exact(w,picture)∧∀exact_claim:points_to(check)
+  W2⇒∀p∈Piece:stated(distortions(p))∧pinned(distortions(p))
+  W2⇒∀p∈Piece:credit_line(p)∧not_shown_line(p)
+  required_facts(lights)≜{jac.images,jac.det,jac.strand_identity,jac.axis_identity,jac.wall_identity}
+  required_facts(voices)≜{had.paf_totals,had.level,had.level_zero,had.flips_keeping_level}
+  required_facts(ceiling)≜{robin.exceptions,robin.max_above}
+  W3⇔∀p∈Piece:∃canvas[data-piece≡p]∧drag_turns(canvas)∧∃input[type≡range][aria-controls≡id(canvas)]
+  W3⇒prefers_reduced_motion⇒still_until_touched
+  W3⇒cannot_keep_up⇒fewer(pixels∨points)∧∀n∈printed_counts:n≡drawn_count
+  W3⇒no_graphics⇒words∧checks_still_work
+  W4⇔∀s∈sentences(artifact):claims_new(s)⇒leaf(s).status≡cited∧"never seen"∉text(artifact)∧logged(precedent_search)
+  W5⇔logged(owner_reaction,verbatim)∧(satisfactory⇔latest(owner_reaction)≡positive)
+  decided_by(W5)≡owner∧¬decided_by(W5,verify)
+  ;; changes to edition 1
+  A5⇒∀p∈Piece:interactive_claim(p)⇒test_sees_it_break
+  A6⇒∀d∈Disclosure:visible_without_opening(d)∧¬inside(d,closed_panel)
+  A7⇒handlers⊆native∪{pointer,wheel on canvas[data-piece] with native equivalent}
+  Closing≡unread⇒controls(unread)≡∅∧|words(Face(unread))|<30∧built_last∧(¬holds_up⇒omitted)
+  publish⇔github_pages∧verify_before_publish∧(fails(A)∨fails(W)⇒¬publish)∧names(published,commit)
+  order_of_work≜⟨facts.json,kernel_a,isolated_brief(kernel_b),page,ledger,verify,dragon⟩
+
   ;; B: decided by independent reviewers
   B1⇔∀f∈findings(dragon):f.severity≡critical⇒¬f.open
   B2⇔∀o∈objections(council):logged(o)∧disposed(o)
@@ -97,11 +134,12 @@
 ⟦Λ:Funcs⟧{
   sorries≜λledger.|{l∈ledger:l.status≡sorry}|
   verdict≜λ(a,b1,c).case[
-    ¬(∀x∈A:a(x))∨¬b1 → incomplete,
+    ¬(∀x∈A∪{W1,W2,W3,W4}:a(x))∨¬b1 → incomplete,
     backfire → not_supported,
-    ∀x∈C:measured(x)∧c(x) → supported,
-    ∃x∈C:measured(x)∧¬c(x) → not_supported,
-    ⊤ → constructive_proved
+    ∀x∈{C1,C2,C3,C4}:measured(x)∧c(x) → supported,
+    ∃x∈{C1,C2,C3,C4}:measured(x)∧¬c(x) → not_supported,
+    W5 → satisfactory_to_owner,
+    ⊤ → pieces_built_and_checked
   ]
   report≜λledger.⟨verdict(a,b1,c),sorries(ledger),findings(dragon)⟩
 }
@@ -119,6 +157,7 @@
 φ≜100
 τ≜◊⁺⁺
 ⊢A:8_criteria:decided_by_verify
+⊢W:4_criteria:decided_by_verify∧1:decided_by_owner
 ⊢B:2_criteria:decided_by_reviewers
 ⊢C:5_criteria:decided_by_people:status_sorry
 ⊢Disclosure:9
