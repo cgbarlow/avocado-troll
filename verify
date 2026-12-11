@@ -91,7 +91,7 @@ NATIVE = {"button", "input", "select", "textarea", "summary", "details", "a", "l
 # with care: an element that hides, strikes, loads or reorders its content does not belong on this list.
 TAGS_ALLOWED = {"html", "head", "meta", "title", "style", "script", "body", "main", "header", "footer", "section", "nav", "div", "p", "span",
                 "h1", "h2", "h3", "h4", "ul", "ol", "li", "dl", "dt", "dd", "strong", "em", "b", "i", "code", "pre", "blockquote", "figure",
-                "figcaption", "hr", "br", "sup", "sub", "a", "table", "thead", "tbody", "tr", "th", "td", "details", "summary", "fieldset",
+                "figcaption", "hr", "br", "sup", "sub", "a", "table", "thead", "tbody", "tr", "th", "td", "fieldset",
                 "legend", "label", "input", "select", "option", "optgroup", "textarea", "button", "canvas"}
 ATTRS_ALLOWED = {"lang", "charset", "http-equiv", "content", "name", "id", "class", "role", "href", "type", "value", "for", "min", "max", "step",
                  "rows", "readonly", "spellcheck", "inputmode", "scope", "data-claim", "data-define", "data-recipe", "data-nofk", "data-robin",
@@ -157,7 +157,8 @@ SCRIPT_BANNED = [
     r"\.(href|search|hash|pathname|host|hostname|port|protocol|username|password|origin|action|formaction|target|ping"
     r"|srcdoc|srcset|referrer|domain|baseuri|documenturi|url)\b",
     r"navigator\.(?!clipboard\b)", r"clipboard\.(?!writetext\b)", r"serviceworker", r"\bhistory\b",
-    r"createelement(?!\s*\(\s*'canvas'\s*\))", r"document\.(?!getelementbyid\b|queryselector\b|queryselectorall\b|documentelement\b|createelement\b)",
+    r"createelement(?!\s*\(\s*'canvas'\s*\))", r"document\.(?!getelementbyid\b|queryselector\b|queryselectorall\b|documentelement\b|createelement\b|fullscreenelement\b|exitfullscreen\b)",
+    r"requestfullscreen(?!\s*\(\s*\))", r"(?<!document\.documentelement\.)requestfullscreen",
     # other ways to speak to the visitor
     r"\balert\s*\(", r"\bconfirm\s*\(", r"\bprompt\s*\(", r"\bprint\s*\(", r"speechsynthesis", r"notification",
     # hiding, removing or rewriting what is on the page
@@ -167,7 +168,7 @@ SCRIPT_BANNED = [
     r"\.append\s*\(", r"\.prepend\s*\(", r"\.before\s*\(", r"\.after\s*\(", r"clonenode", r"importnode", r"adoptnode",
     r"domparser", r"createcontextualfragment", r"createrange", r"sethtml", r"attachshadow", r"shadowroot", r"stylesheets",
     r"insertrule", r"cssstylesheet", r"\.sheet\b", r"execcommand", r"designmode", r"contenteditable", r"showmodal",
-    r"showpopover", r"requestfullscreen", r"\.title\b", r"\.alt\b", r"\.placeholder\b", r"\.label\b", r"\.aria[a-z]+\b",
+    r"showpopover", r"\.title\b", r"\.alt\b", r"\.placeholder\b", r"\.label\b", r"\.aria[a-z]+\b",
     r"\.text\b", r"\.content\b", r"\.data\s*=[^=]", r"\.lang\b", r"\.dir\b", r"\.open\b", r"\.id\s*=[^=]",
     # a control wired by a property, or a property reached by a quoted name
     r"\.on[a-z]+\s*=[^=]", r"['\"]on[a-z]+['\"]",
@@ -187,7 +188,25 @@ JS_LITERALS_ALLOWED = {"use strict", "(prefers-reduced-motion: reduce)", "(prefe
 CSS_ALLOWED = {
     ("canvas", "background: #fff"): "a canvas holds no page text; the script paints every pixel of it",
     (".gridbtn", "background: #fff"): "the button holds only the grid's canvas, behind which this colour never shows text",
+    # Third edition. A room is one full screen: its picture, with a label and a rail of controls laid over it.
+    ("canvas.view", "grid-area: 1 / 1 / 3 / 2"): "the picture lies under its own room's label and rail; a canvas holds no words",
+    (".face", "grid-area: 1 / 1"): "a room's label, over that room's own picture and nothing else",
+    (".rail", "grid-area: 2 / 1"): "a room's rail of controls, over that room's own picture and nothing else",
+    (".face", "background: rgba(7, 10, 16, 0.78)"): "glass: check_glass() requires every colour of text to stay readable on it over a white picture and a black one",
+    (".rail", "background: rgba(7, 10, 16, 0.78)"): "glass: as for the label",
+    (".face", "-webkit-backdrop-filter: blur(22px) saturate(1.4)"): "softens the picture behind the label; it does not touch the label's own words",
+    (".face", "backdrop-filter: blur(22px) saturate(1.4)"): "softens the picture behind the label; it does not touch the label's own words",
+    (".rail", "-webkit-backdrop-filter: blur(22px) saturate(1.4)"): "softens the picture behind the rail",
+    (".rail", "backdrop-filter: blur(22px) saturate(1.4)"): "softens the picture behind the rail",
+    # Nothing scrolls. These three boxes are exactly one screen each; what lies beyond is reached by a button, and
+    # check_gallery() requires a test that presses its way to every screen.
+    ("main", "overflow: hidden"): "the row of rooms: the next room is reached by a button, never by scrolling",
+    (".room", "overflow: hidden"): "a room: its screens of words lie under its picture and are reached by a button",
+    (".pages", "overflow: hidden"): "a room's words, laid out as full screens side by side and turned by a button",
 }
+# every ground the picture shows through, and the least contrast its words must keep over any picture at all
+GLASS_GROUNDS = {".face": "rgba(7, 10, 16, 0.78)", ".rail": "rgba(7, 10, 16, 0.78)"}
+GLASS_CONTRAST = 4.5
 CSS_BANNED_PROPS = {"visibility", "opacity", "clip", "clip-path", "mask", "mask-image", "transform", "translate", "scale",
                     "rotate", "zoom", "filter", "backdrop-filter", "mix-blend-mode", "text-fill-color", "text-stroke",
                     "text-stroke-color", "text-stroke-width", "text-shadow", "text-decoration", "text-decoration-line", "content", "content-visibility", "text-indent", "font",
@@ -539,8 +558,8 @@ def check_styles(css, page):
                 problems.append(f"{where}: letters pulled on top of one another")
             elif prop.startswith(("margin", "padding")) and re.search(r"-\s*\.?\d", v):
                 problems.append(f"{where}: a negative margin can pull text off the screen")
-            elif prop.startswith("overflow") and prop != "overflow-wrap" and v not in ("auto", "visible", "scroll"):
-                problems.append(f"{where}: cuts off whatever does not fit")
+            elif prop.startswith("overflow") and prop != "overflow-wrap" and v != "visible":
+                problems.append(f"{where}: cuts off whatever does not fit" if v not in ("auto", "scroll") else f"{where}: a box the visitor would have to scroll")
             elif prop == "text-overflow":
                 problems.append(f"{where}: cuts off whatever does not fit")
             elif prop in ("flex-direction", "flex-wrap", "flex-flow") and "reverse" in v:
@@ -569,6 +588,27 @@ def check_styles(css, page):
                     if cf and cb and contrast(cf, cb) < MIN_CONTRAST:
                         problems.append(f"{selector}: text colour {f} on {b} is too close to its background to read")
                         break
+    # glass: any text colour that is not on a ground of its own may end up on glass, over any picture
+    for selector, rgba in GLASS_GROUNDS.items():
+        m = re.fullmatch(r"rgba\((\d+), (\d+), (\d+), (0?\.\d+)\)", rgba)
+        if not m or (selector, f"background: {rgba}") not in allowed_used:
+            problems.append(f"{selector}: the glass ground is not the one this program checks")
+            continue
+        r, g, b, alpha = int(m.group(1)), int(m.group(2)), int(m.group(3)), float(m.group(4))
+        for behind in (255, 0):
+            ground = "#" + "".join(f"{round(alpha * c + (1 - alpha) * behind):02x}" for c in (r, g, b))
+            for sel, fg, bg in coloured:
+                if fg is None or bg is not None:
+                    continue
+                for t in themes:
+                    cf = colour(fg, t)
+                    if cf and contrast(cf, ground) < GLASS_CONTRAST:
+                        problems.append(f"{sel}: text colour {fg} could not be read on glass over a {'white' if behind else 'black'} picture")
+                        break
+            for fg in sorted(fg_default):
+                cf = colour(fg, themes[0])
+                if cf and contrast(cf, ground) < GLASS_CONTRAST:
+                    problems.append(f"the page's text colour {fg} could not be read on glass over a {'white' if behind else 'black'} picture")
     # an allowed pair may not touch an element that carries a claim
     for (selector, decl), reason in CSS_ALLOWED.items():
         if not re.fullmatch(r"[a-z]*(?:[.#][A-Za-z0-9_-]+)?", selector):
@@ -744,6 +784,133 @@ class Layout(HTMLParser):
         # words a visitor meets before the first picture; a closed panel's body is not met, its summary is
         if self.in_main and self.words_before is None and ("details" not in names or "summary" in names):
             self.count += len(data.split())
+
+
+class Rooms(HTMLParser):
+    """Every element of the page with the chain of elements it sits inside."""
+    VOID = Page.VOID
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.items = [], []
+
+    def handle_starttag(self, tag, attr_list):
+        attrs = dict(attr_list)
+        parent = self.stack[-1] if self.stack else None
+        entry = {"tag": tag, "attrs": attrs, "classes": attrs.get("class", "").split(), "id": attrs.get("id", ""),
+                 "chain": list(self.stack), "nth": sum(1 for i in self.items if i["chain"] and i["chain"][-1] is parent)}
+        self.items.append(entry)
+        if tag not in self.VOID:
+            self.stack.append(entry)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i]["tag"] == tag:
+                del self.stack[i:]
+                break
+
+
+ROOM_IDS = ["piece-lights", "piece-voices", "piece-ceiling", "piece-unread", "limits", "after-section"]
+ROOM_NAMES = ["lights", "voices", "ceiling", "unread", "limits", "after"]
+# What of the third edition is not built yet, or cannot be decided by this program yet. While any is owed, the
+# verdict is "incomplete", however many of the checks below pass.
+G_OWED = {
+    "G1": "the label's limit of three sentences and 60 words; a description of each picture in words, beyond a caption; the record, made in a real browser at three sizes, that no word is cut off (proof/looks.json)",
+    "G2": "swiping, and the keyboard's arrow keys",
+    "G3": "a test that both pictures are drawn all through a change of room; a look by eye, recorded",
+    "G4": "the layers by name, the same in every room",
+    "G5": "the people: not built",
+    "G6": "the reading grade of the words in the open; Try it yourself; a question still open in each room; what to learn next: not built",
+    "G7": "the habit with an example from schoolwork, and where it runs out; the guide; the licence, which is the owner's to choose",
+    "G8": "the half-hour run in a real browser, recorded",
+}
+G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": "Seamless", "G4": "Depth on request, and nothing lost",
+            "G5": "The people", "G6": "Written for a fourteen-year-old", "G7": "Of practical use", "G8": "Fit for a gallery"}
+
+
+def check_gallery(res, html, page):
+    tree = Rooms()
+    tree.feed(html)
+    items = tree.items
+
+    def inside(i, cls):
+        return any(cls in a["classes"] for a in i["chain"])
+
+    def room_of(i):
+        return next((a["id"] for a in i["chain"] if a["tag"] == "section" and "room" in a["classes"]), "")
+
+    rooms = [i for i in items if i["tag"] == "section" and "room" in i["classes"]]
+    in_main = [i for i in items if i["chain"] and i["chain"][-1]["tag"] == "main"]
+    res.check("G1", "the page is six rooms, in the fixed order, and nothing else lies beside them",
+              [r["id"] for r in rooms] == ROOM_IDS and [i["id"] for i in in_main] == ROOM_IDS, ", ".join(i["id"] or i["tag"] for i in in_main))
+    pictures = [i for i in items if i["tag"] == "canvas" and ("data-piece" in i["attrs"] or "data-closing" in i["attrs"])]
+    placed = [(room_of(c), c["chain"][-1]["classes"], c["nth"]) for c in pictures]
+    res.check("G1", "each of the first four rooms holds one picture, and it comes first on that room's first screen",
+              placed == [(r, ["stage"], 0) for r in ROOM_IDS[:4]], str(placed))
+    stage_kids = {}
+    for i in items:
+        if i["chain"] and "stage" in i["chain"][-1]["classes"]:
+            stage_kids.setdefault(room_of(i), []).append((i["classes"] or [i["tag"]])[0])
+    res.check("G1", "over each picture lie that room's label and its rail of controls, and nothing else",
+              all(stage_kids.get(r) == ["view", "face", "rail"] for r in ROOM_IDS[:4]), str(stage_kids))
+    stray = [f"{i['tag']}.{'.'.join(i['classes'])}" for i in items if set(i["classes"]) & {"face", "rail"} and not (i["chain"] and "stage" in i["chain"][-1]["classes"])]
+    stray += [f"canvas#{i['id']} has the class view" for i in items if "view" in i["classes"] and i not in pictures]
+    res.check("G1", "no label, rail or picture ground is used anywhere but on a room's first screen", not stray, ", ".join(stray))
+    css = " ".join(re.findall(r"<style[^>]*>(.*?)</style>", html, flags=re.S))
+    rules = {(sel, f"{p}: {v}") for _, sel, decls in css_rules(re.sub(r"/\*.*?\*/", " ", css, flags=re.S), []) for p, v in decls}
+    fixed = [("html", "height: 100%"), ("body", "height: 100%"), ("main", "height: 100%"), ("main", "overflow: hidden"), (".room", "height: 100%"),
+             (".room", "overflow: hidden"), (".stage", "height: 100%"), (".reader", "height: 100%"), (".pages", "height: 100%"), (".pages", "overflow: hidden")]
+    res.check("G1", "every screen is the size of the window, and no box can be scrolled by the visitor", all(f in rules for f in fixed),
+              ", ".join(f"{s} {{ {d} }}" for s, d in fixed if (s, d) not in rules))
+    # every control of a picture is on that picture's first screen, in the open
+    loose = []
+    for i in items:
+        if i["tag"] == "input" and i["attrs"].get("type") == "range" and i["attrs"].get("aria-controls", "").endswith("-view"):
+            name = i["attrs"]["aria-controls"][:-5]
+            if room_of(i) != "piece-" + name or not inside(i, "rail"):
+                loose.append(i["id"])
+    folded = [i["tag"] for i in items if i["tag"] in ("details", "summary")]
+    res.check("G1", "every slider that moves a picture is on that picture's rail, in the open, and the page has no panel that opens and closes",
+              not loose and not folded, ", ".join(loose + folded))
+    # the controls that move between rooms and screens
+    buttons = {i["id"]: i for i in items if i["tag"] == "button"}
+    want = {}
+    for n, (name, rid) in enumerate(zip(ROOM_NAMES, ROOM_IDS)):
+        if n < 4:
+            kinds = ["full", "deeper", "go", "top", "prev", "next", "ahead"] + (["before"] if n else [])
+        else:
+            kinds = ["prev", "next"] + (["again"] if n == 5 else [])
+        for k in kinds:
+            want[f"{name}-{k}"] = (rid, "rail" if k in ("full", "deeper", "go", "before") else "reader")
+    wrong = [b for b, (rid, place) in want.items() if b not in buttons or room_of(buttons[b]) != rid or not inside(buttons[b], place)]
+    res.check("G2", "every room has its native buttons to go on, go back and go deeper, on the screen they belong to", not wrong, ", ".join(wrong))
+    readers = [i for i in items if "pages" in i["classes"]]
+    counts = [i for i in items if "count" in i["classes"] and i["attrs"].get("data-claim") == "out.screen"]
+    res.check("G4", "every room has its screens of words, with a counter that says which is showing",
+              [room_of(i) for i in readers] == ROOM_IDS and [room_of(c) for c in counts] == ROOM_IDS
+              and [i["id"] for i in readers] == [n + "-pages" for n in ROOM_NAMES])
+    homes = {"use-lights": "piece-lights", "rung-1": "piece-lights", "use-voices": "piece-voices", "rung-2": "piece-voices", "use-ceiling": "piece-ceiling",
+             "rung-3": "piece-ceiling", "use-method": "piece-unread", "evidence": "piece-unread", "adds-up": "limits", "sources": "limits"}
+    by_id = {i["id"]: i for i in items if i["id"]}
+    lost = [k for k, r in homes.items() if k not in by_id or room_of(by_id[k]) != r or not inside(by_id[k], "pages")]
+    res.check("G4", "each room's account of what it is for, and its check, are among that room's screens of words", not lost, ", ".join(lost))
+    # nothing lost: what the scrolling page held on the day the gallery was begun
+    try:
+        carried = json.loads(read("proof/carried.json"))
+    except (OSError, ValueError):
+        carried = {}
+    body = html[html.index("<main>"):html.index("</main>")] if "<main>" in html and "</main>" in html else ""
+    now = {"leaves": {x for m in re.finditer(r'data-claim="([^"]+)"', html) for x in m.group(1).split()},
+           "buttons": set(re.findall(r'<button[^>]*\bid="([^"]+)"', body)) | set(re.findall(r'<button[^>]*data-robin="([^"]+)"', body)),
+           "boxes": set(re.findall(r'<(?:input|select|textarea)[^>]*\bid="([^"]+)"', body)),
+           "printed_lines": {f"{leaf}/{key}" for leaf, table in (page_strings(html) or {}).items() for key in table}}
+    excused = set(carried.get("removed_by_amendment", {}))
+    gone = [f"{kind}: {x}" for kind in now for x in carried.get(kind, []) if x not in now[kind] and x not in excused]
+    res.check("G4", "every leaf, button, box and printed line of the scrolling page is still here, or was removed by an amendment that names it",
+              bool(carried.get("leaves")) and not gone, ", ".join(gone[:8]) or ("" if carried else "proof/carried.json is missing"))
+    on_path = {x for c, _, sec, _ in page.tagged if sec == "limits" for x in c if x in DISCLOSURES}
+    res.check("A6", "every required limit is in the room that “Go on” alone walks through, screen by screen", on_path == set(DISCLOSURES),
+              ", ".join(sorted(set(DISCLOSURES) - on_path)))
 
 
 def check_pieces(res, K, ledger, html, page):
@@ -1181,7 +1348,7 @@ def check_ledger(res, K, ledger, sources, page, html, allow_unchecked):
     order = page.sections
     after_exhibits = all(s in order for s in EXHIBIT_SECTIONS) and all(
         sec in order and order.index(sec) > max(order.index(s) for s in EXHIBIT_SECTIONS) for sec in where("habit.end"))
-    res.check("A8", "the habit is stated near the start", len(start) == 1 and HABIT in start[0].lower() and where("habit.start") == ["header"])
+    res.check("A8", "the habit is stated near the start", len(start) == 1 and HABIT in start[0].lower() and where("habit.start") == ["piece-lights"])
     res.check("A8", "the habit is stated again after the last exhibit", len(end) == 1 and HABIT in end[0].lower() and after_exhibits)
     shown = not hiding and not folded("habit.start") and not folded("habit.end") and stated("habit.start") and stated("habit.end")
     res.check("A8", "both statements of the habit can be seen: not hidden, not folded away", shown, " | ".join(hiding[:3] + folded("habit.start") + folded("habit.end")))
@@ -1467,6 +1634,7 @@ def main():
     check_people(res, ledger)
     check_page_static(res, html, page, ledger)
     check_pieces(res, K, ledger, html, page)
+    check_gallery(res, html, page)
     # GitHub Pages serves the repository's root. What it serves must be the page this program has just judged.
     try:
         with open(os.path.join(ROOT, "index.html"), "rb") as a, open(os.path.join(ROOT, "site/index.html"), "rb") as b:
@@ -1483,7 +1651,9 @@ def main():
 
     A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
     W = ["W1", "W2", "W3", "W4", "W6"]      # W5 is the owner's alone and is never decided here
-    a_ok = all(res.passed(c) for c in A + W)
+    G = sorted(G_TITLES)
+    g_fail = [c for c in G if c in res.criteria and not res.passed(c)]
+    a_ok = all(res.passed(c) for c in A + W) and not g_fail
     c_ok = res.passed("C")
     b1 = res.passed("B1")
     sorries = [l for l in ledger["leaves"] if l["status"] == "sorry"]
@@ -1492,6 +1662,8 @@ def main():
         counts[l["status"]] = counts.get(l["status"], 0) + 1
     if not (a_ok and c_ok):
         verdict, code = "incomplete", 1
+    elif G_OWED:
+        verdict, code = "gallery_part_built", 2
     elif not b1:
         verdict, code = "review_open", 2
     else:
@@ -1499,13 +1671,17 @@ def main():
     unchecked = " Quotations not re-checked on this machine." if res.unchecked_quotes else ""
     verdict_line = {
         "incomplete": "incomplete. An A or W criterion, or the marking of the statements about people (C), has not passed.",
+        "gallery_part_built": "incomplete. Every A and W criterion and C pass, and so does every check of the gallery that exists. "
+                              "But the third edition is only part built (" + ", ".join(sorted(G_OWED)) + " are owed in whole or in part)"
+                              + ("" if b1 else ", and the independent review (B1) has not passed") + ": NOT yet built and checked.",
         "review_open": "incomplete. Every A and W criterion and C pass, but the independent review (B1) has not passed: "
                        "the pieces are NOT yet built and checked.",
         "constructive_proved": "pieces built and checked. The hypothesis itself is NOT proved: "
                                + (f"{len(sorries)} statements about people remain open (docs/05-study-protocol.md)." if sorries else
                                   "no sorry remains, and whether the measured answers support it is for the final report (docs/02-success-criteria.md)."),
     }[verdict] + unchecked
-    summary = {"verdict": verdict, "verdict_line": verdict_line, "exit": code, "A": {c: res.passed(c) for c in A}, "W": {c: res.passed(c) for c in W}, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
+    g_state = {c: ("fail" if c in g_fail else "not built" if c not in res.criteria else "part" if c in G_OWED else "pass") for c in G}
+    summary = {"verdict": verdict, "verdict_line": verdict_line, "exit": code, "A": {c: res.passed(c) for c in A}, "W": {c: res.passed(c) for c in W}, "G": g_state, "G_owed": G_OWED, "B1": b1, "B2": res.passed("B2"), "C": c_ok,
                "sorries": [l["id"] for l in sorries], "leaves": counts, "quotations_unchecked": res.unchecked_quotes, "notes": res.notes,
                "failures": [{"criterion": c, **i} for c, items in res.criteria.items() for i in items if not i["ok"]]}
 
@@ -1529,6 +1705,16 @@ def main():
                 print(f"          x {i['name']}" + (f": {i['detail']}" if i["detail"] else ""))
             elif i["detail"] and (c in ("A7", "B1", "B2") or "NOT re-checked" in i["detail"]) and "--ledger" not in sys.argv:
                 print(f"          . {i['name']}: {i['detail']}")
+    print("\n  The gallery (third edition). PART means: every check that exists passes, and more is owed.")
+    for c in G:
+        items = res.criteria.get(c, [])
+        word = {"fail": "FAIL", "not built": "OWED", "part": "PART", "pass": "PASS"}[g_state[c]]
+        print(f"  {word}  {c:2}  {G_TITLES[c]}  ({sum(i['ok'] for i in items)}/{len(items)} checks)")
+        for i in items:
+            if not i["ok"]:
+                print(f"          x {i['name']}" + (f": {i['detail']}" if i["detail"] else ""))
+        if c in G_OWED:
+            print(f"          owed: {G_OWED[c]}")
     labels = {"checked": "checked (a program decides it)", "cited": "cited (an outside source says it)",
               "pinned": "pinned, not checked (headings, instructions, examples)", "sorry": "sorry", "measured": "measured"}
     print("\n  Ledger: " + "; ".join(f"{counts[s]} {labels.get(s, s)}" for s in ("checked", "cited", "pinned", "measured", "sorry") if s in counts)

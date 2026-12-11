@@ -92,6 +92,7 @@ const MEANING = {
   'text.rung3': { 'err.range': ['fail', /^Could not run\.  /], 'err.digits': ['fail', /^Could not run\.  .*40 digits/], 'err.small': ['fail', /^Could not run\.  .*from 2/], 'err.unknown': ['fail', /^Could not run\.  /] },
   'text.study': { 'copied': ['', /^Copied\. Nothing was sent/], 'select': ['', /Select the text and copy it/] },
   'out.nogl': { 'nogl': ['', /cannot draw this picture/] },
+  'out.screen': { 'screen': ['', /^Screen \{k\} of \{n\}$/] },
   'out.voices': { 'level': ['', /^Every tower: exactly \{level\}\.$/], 'flipped': ['', /^Flipped bead \{bead\} of string \{string\}\. .*from \{lo\} to \{hi\}/], 'uneven': ['', /do not stack level.*from \{lo\} to \{hi\}/] },
   'out.ceiling': { 'placing': ['', /^Working out/], 'placed': ['', /^Drawing \{shown\} of \{all\} numbers\. \{over\} reach the rings\. The last is \{last\}\.$/] },
   'out.send': {
@@ -131,13 +132,17 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 166452
 // ---------- one start of the page in a fresh sandbox ----------
 function boot(opts = {}) {
   const violations = [], listened = [], drawn = {}, gls = {};
-  const raws = [], byId = {};
+  const raws = [], byId = {}, full = { asked: 0, left: 0, on: false }, moves = [];
   class El {
     constructor(tag, attrs) {
       this.tagName = tag.toUpperCase(); this.tag = tag; this.attrs = Object.assign({}, attrs); this.id = attrs.id || '';
       this.value = attrs.value !== undefined ? attrs.value : ''; this._html = ''; this.textContent = ''; this.checked = false;
       this.handlers = {}; this.width = Number(attrs.width || 0); this.height = Number(attrs.height || 0);
       this.clientWidth = 800; this.clientHeight = 400;   // every element is laid out at one size: the stand-in does no layout
+      // where the page has moved this box to, and how wide its contents are: a room's words are as many screens as the test says
+      this.scrollLeft = 0; this.scrollTop = 0;
+      const words = /^([a-z]+)-pages$/.exec(this.id);
+      this.scrollWidth = 800 * (words && opts.screens && opts.screens[words[1]] ? opts.screens[words[1]] : 1);
     }
     get innerHTML() { return this._html; }
     getAttribute(n) { return this.attrs[n] === undefined ? null : this.attrs[n]; }
@@ -151,6 +156,7 @@ function boot(opts = {}) {
       (this.handlers[type] = this.handlers[type] || []).push(fn);
     }
     focus() {} select() {} setPointerCapture() {}
+    requestFullscreen() { if (this.tag !== 'html') violations.push('requestFullscreen on ' + this.tag + '#' + this.id); full.asked++; full.on = true; }
     getBoundingClientRect() { return { left: 0, top: 0, width: 668, height: 668, right: 668, bottom: 668 }; }
     getContext(kind) {
       if (this.tag !== 'canvas') { violations.push('getContext on ' + this.tag + '#' + this.id); return null; }
@@ -214,6 +220,12 @@ function boot(opts = {}) {
         t.value = String(v); return true;
       }
       if ((p === 'width' || p === 'height') && tag === 'canvas') { t[p] = Number(v); return true; }
+      // the only boxes the page may move: the row of rooms and a room's screens of words sideways, a room up and down
+      const classes = ((t.attrs && t.attrs.class) || '').split(' ');
+      if ((p === 'scrollLeft' && (tag === 'main' || classes.includes('pages'))) || (p === 'scrollTop' && tag === 'section' && classes.includes('room'))) {
+        if (Number(v) !== t[p]) moves.push((t.id || tag) + '.' + p + '=' + Number(v));
+        t[p] = Number(v); return true;
+      }
       if (p === 'innerHTML' && t.attrs && t.attrs['data-claim']) {
         const claims = t.attrs['data-claim'].split(' '), lines = parseLines(v);
         if (!lines) violations.push('markup written into #' + t.id + ' that the print block does not write: ' + String(v).slice(0, 60));
@@ -239,6 +251,7 @@ function boot(opts = {}) {
     if (attrs.id) byId[attrs.id] = el;
   }
   byId.data.textContent = block('data');
+  if (opts.patchEl) raws.forEach(opts.patchEl);
   const match = (el, sel) => {
     const m = /^([a-z]*)((?:[.#][A-Za-z0-9_-]+|\[[a-z-]+(?:="[^"]*")?\])*)(:checked)?$/.exec(sel);
     if (!m) throw new Error('the stand-in document cannot read the selector ' + sel);
@@ -265,6 +278,8 @@ function boot(opts = {}) {
   const docGuard = Object.assign({}, guard, { get(t, p) { if (typeof p === 'string' && !(p in t)) { reached.push('document.' + p); return undefined; } return t[p]; } });
   const document = new Proxy({
     documentElement: new Proxy(rootEl, guard),
+    get fullscreenElement() { return full.on ? rootEl : null; },
+    exitFullscreen() { full.left++; full.on = false; },
     getElementById(id) { if (!byId[id]) throw new Error('the page code asked for #' + id + ', which is not in the markup'); return proxyOf.get(byId[id]); },
     querySelectorAll(sel) { return raws.filter(e => match(e, sel)).map(e => proxyOf.get(e)); },
     querySelector(sel) { const e = raws.find(x => match(x, sel)); return e ? proxyOf.get(e) : null; },
@@ -292,7 +307,7 @@ function boot(opts = {}) {
   for (const k of Object.keys(sandbox)) if (!before.has(k) && k !== 'Core') violations.push('the page code left a global behind: ' + k);
   const raw = id => { if (!byId[id]) throw new Error('no #' + id + ' in the markup'); return byId[id]; };
   return {
-    Core, raw, raws, violations, listened, drawn, gls, copied, sandbox, reached, frames, ran: new Set(),
+    Core, raw, raws, violations, listened, drawn, gls, copied, sandbox, reached, frames, full, moves, ran: new Set(),
     pump(n) { for (let i = 0; i < (n || 1); i++) for (const fn of frames.splice(0)) fn(); },                  // let the pictures draw n more frames
     input(id, v) { const el = raw(id); if (v !== undefined) el.value = String(v); (el.handlers.input || []).forEach(fn => { this.ran.add(fn); fn({}); }); },
     fire(id, type, ev) { (raw(id).handlers[type] || []).forEach(fn => fn(Object.assign({ pointerId: 1, clientX: 0, clientY: 0, deltaY: 0, ctrlKey: false, preventDefault() {} }, ev || {}))); },
@@ -980,6 +995,114 @@ test('every printed result carries its verdict as a word', () => {
   const bad = ['jac-out', 'had-out', 'code-out', 'robin-out', 'scan-out', 'psi-out', 'prime-out', 'send-out'].filter(id => !A.lines(id).some(l => /^(?:[A-Z]+ +)*(PASS|FAIL|PRIME|NOT PRIME|REACHES THE LIMIT|BELOW THE LIMIT|Could not run)/.test(l.text)));
   return bad.length ? 'no verdict word in ' + bad.join(', ') : true;
 }, 'A7');
+// ---------- the gallery (third edition): rooms, screens, and nothing that moves by itself ----------
+const ROOMS = [['lights', 'piece-lights', true], ['voices', 'piece-voices', true], ['ceiling', 'piece-ceiling', true], ['unread', 'piece-unread', true], ['limits', 'limits', false], ['after', 'after-section', false]];
+const hall = G => G.raws.find(e => e.tag === 'main');
+const where = G => ({ room: hall(G).scrollLeft / 800, down: ROOMS.map(r => G.raw(r[1]).scrollTop / 400), page: ROOMS.map(r => G.raw(r[0] + '-pages').scrollLeft / 800) });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const counter = (G, name, k, n) => whole(G, name + '-count', [L('', 'out.screen', 'screen', { k, n })]);
+
+test('the page opens on the first room, on its picture, and nothing moves until a button is pressed', () => {
+  const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
+  const start = where(G);
+  if (!same(start, { room: 0, down: [0, 0, 0, 0, 0, 0], page: [0, 0, 0, 0, 0, 0] })) return 'it opened at ' + JSON.stringify(start);
+  G.moves.length = 0;
+  G.pump(400);
+  return G.moves.length === 0 && same(where(G), start) || 'the page moved by itself: ' + G.moves.slice(0, 3).join(', ');
+}, 'G2');
+
+test('“Go on”, pressed and nothing else, meets every room in order and every screen of the two rooms of words; “Start again” returns to the first', () => {
+  const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
+  const seen = [];
+  const note = () => { const w = where(G); seen.push(w.room + ':' + (w.room >= 4 ? w.page[w.room] : 'picture')); };
+  note();
+  for (const id of ['lights-go', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next', 'limits-next', 'limits-next', 'after-next']) { G.press(id); G.pump(20); note(); }
+  const want = ['0:picture', '1:picture', '2:picture', '3:picture', '4:0', '4:1', '4:2', '5:0', '5:1'];
+  if (!same(seen, want)) return 'the path was ' + seen.join(' ') + ', expected ' + want.join(' ');
+  let r = both(counter(G, 'limits', 3, 3), counter(G, 'after', 2, 2));
+  if (r !== true) return r;
+  G.press('after-next'); G.pump(20);
+  if (where(G).room !== 5 || where(G).page[5] !== 1) return 'pressing on at the last screen moved somewhere';
+  G.press('after-again'); G.pump(20);
+  return same(where(G), { room: 0, down: [0, 0, 0, 0, 0, 0], page: [0, 0, 0, 0, 0, 0] }) || 'Start again left the page at ' + JSON.stringify(where(G));
+}, 'G2');
+
+test('“Back” undoes “Go on”, room by room and screen by screen', () => {
+  const G = boot({ screens: { limits: 2, after: 2 } });
+  for (const id of ['lights-go', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next', 'limits-next', 'after-next']) G.press(id);
+  const seen = [];
+  for (const id of ['after-prev', 'after-prev', 'limits-prev', 'limits-prev', 'unread-before', 'ceiling-before', 'voices-before']) { G.press(id); G.pump(20); const w = where(G); seen.push(w.room + ':' + w.page[w.room]); }
+  return same(seen, ['5:0', '4:1', '4:0', '3:0', '2:0', '1:0', '0:0']) || 'the way back was ' + seen.join(' ');
+}, 'G2');
+
+test('“Go deeper” shows a room’s first screen of words; its pages turn one at a time; the last one returns to the picture; “Go on” from the words goes to the next room’s picture', () => {
+  const G = boot({ screens: { lights: 3, voices: 2 } });
+  G.press('lights-deeper'); G.pump(20);
+  let w = where(G);
+  if (w.room !== 0 || w.down[0] !== 1 || w.page[0] !== 0) return 'Go deeper went to ' + JSON.stringify(w);
+  let r = counter(G, 'lights', 1, 3); if (r !== true) return r;
+  G.press('lights-next'); G.pump(20); r = counter(G, 'lights', 2, 3); if (r !== true) return r;
+  G.press('lights-prev'); G.pump(20); r = counter(G, 'lights', 1, 3); if (r !== true) return r;
+  G.press('lights-next'); G.press('lights-next'); G.pump(20);
+  w = where(G); if (w.down[0] !== 1 || w.page[0] !== 2) return 'two presses of Next page reached ' + JSON.stringify(w);
+  G.press('lights-next'); G.pump(20);
+  w = where(G); if (w.down[0] !== 0 || w.room !== 0) return 'Next page on the last screen did not return to the picture';
+  G.press('lights-deeper'); G.press('lights-top'); G.pump(20);
+  if (where(G).down[0] !== 0) return 'Back to the picture did not return';
+  G.press('lights-deeper'); G.press('lights-prev'); G.pump(20);
+  if (where(G).down[0] !== 0) return 'Page back on the first screen did not return to the picture';
+  G.press('lights-deeper'); G.press('lights-ahead'); G.pump(20);
+  w = where(G);
+  return w.room === 1 && w.down[1] === 0 || 'Go on from the words reached ' + JSON.stringify(w);
+}, 'G4');
+
+test('a room’s words are as many screens as they need, and a narrow screen gets more of them', () => {
+  const G = boot({ screens: { ceiling: 5 } });
+  G.press('ceiling-deeper'); G.pump(20);
+  let r = counter(G, 'ceiling', 1, 5); if (r !== true) return r;
+  // a wide screen shows two columns to a screen: five columns are three screens, and the last is padded out
+  const W = boot({ screens: { ceiling: 5 }, patchEl: el => { if (el.id === 'ceiling-pages') { el.clientWidth = 1600; el.scrollWidth = 4000; } } });
+  W.press('ceiling-deeper'); W.pump(20);
+  r = counter(W, 'ceiling', 1, 3); if (r !== true) return r;
+  return W.raw('ceiling-pad').attrs['data-state'] === 'pad' || 'an odd number of columns was not padded out to a whole screen';
+}, 'G1');
+
+test('if something pulls a room out of line, the page squares it up to the nearest screen and moves nothing else', () => {
+  const G = boot({ screens: { limits: 3 } });
+  hall(G).scrollLeft = 1700;                 // what a browser does when the Tab key reaches a control in another room
+  G.pump(40);
+  const w = where(G);
+  return w.room === 2 && same(w.down, [0, 0, 0, 0, 0, 0]) || 'left at ' + JSON.stringify(w);
+}, 'G2');
+
+test('“Full screen” asks the browser for the full screen, and pressed again gives it back', () => {
+  const G = boot();
+  G.press('lights-full');
+  if (G.full.asked !== 1 || G.full.left !== 0) return 'the first press asked ' + G.full.asked + ' times';
+  G.press('voices-full');
+  if (G.full.left !== 1) return 'the second press did not leave the full screen';
+  for (const id of ['ceiling-full', 'unread-full']) G.press(id);
+  return G.full.asked === 2 && G.full.left === 2 || 'asked ' + G.full.asked + ', left ' + G.full.left;
+}, 'G8');
+
+test('on the page as published, every button that moves between rooms and screens lands where it should', () => {
+  if (!A) return 'the page did not start';
+  const steps = [];
+  const pic = ['lights', 'voices', 'ceiling', 'unread'];
+  pic.forEach((n, i) => {
+    steps.push([n + '-full', i, 0], [n + '-deeper', i, 1], [n + '-next', i, 0], [n + '-deeper', i, 1], [n + '-prev', i, 0], [n + '-deeper', i, 1], [n + '-top', i, 0]);
+    if (i < 3) steps.push([n + '-go', i + 1, 0], [pic[i + 1] + '-before', i, 0], [n + '-deeper', i, 1], [n + '-ahead', i + 1, 0]);
+  });
+  steps.push(['unread-go', 4, 0], ['limits-next', 5, 0], ['after-prev', 4, 0], ['limits-prev', 3, 0], ['unread-deeper', 3, 1], ['unread-ahead', 4, 0], ['limits-next', 5, 0], ['after-next', 5, 0], ['after-again', 0, 0]);
+  for (const [id, room, down] of steps) {
+    A.press(id); A.pump(2);
+    const w = where(A);
+    if (w.room !== room || w.down[Math.min(room, 3)] !== (room < 4 ? down : 0)) return id + ' led to room ' + (w.room + 1) + (w.down[Math.min(w.room, 3)] ? ', on its words' : '') + '; expected room ' + (room + 1) + (down ? ', on its words' : '');
+  }
+  const r = both(...ROOMS.map(r => counter(A, r[0], 1, 1)));
+  return r !== true ? r : A.full.asked === 2 && A.full.left === 2 || 'Full screen was asked for ' + A.full.asked + ' times and left ' + A.full.left;
+}, 'G2');
+
 // Run every handler and every queued frame once more with a plain event, so that code no test above
 // happened to reach still runs under the tripwires. What it prints is not judged here; errors are ignored.
 for (const p of pages) {

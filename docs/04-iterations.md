@@ -242,3 +242,32 @@ The guarantee is 166 flipped cells in a row of 668. At 33 in a hundred the worst
 **Looked at in a real browser.** Chrome on a Linux desktop, window 1416 by 763 CSS pixels at two device pixels each, and a 390-pixel-wide frame in the same browser. All four pictures drew. Four Voices printed "Every tower: exactly 668." The Ceiling printed "Drawing 999,998 of 999,998 numbers. 26 reach the rings. The last is 5040." The demonstration at its opening setting printed a PASS with the worst row at 235 flips. No console errors. In the narrow frame the three small pictures of the demonstration wrapped unevenly, two and one; they now stay three across.
 
 **Not yet done, and so not final.** No real phone has shown this page. The owner has not seen it. The Dragon has not reviewed it.
+
+## The gallery, step A: the form (2026-12-12)
+
+The owner saw a first prototype of the third edition and said four things: Three Lights looked flat, the extra controls were hidden under a drop-down, the whole experience must be full screen with no scrolling, and it should use transparency to look more upmarket while staying readable. Each is written into the criteria ("The owner's notes on the first prototype") and each is now built into the page itself, not only a prototype.
+
+What a visitor meets now:
+
+- Six rooms side by side, one filling the screen. The first four each hold one live picture, edge to edge. A label of glass sits over one corner and a rail of glass under it holds every control: the sliders, the buttons, "Go deeper", "Go on".
+- Nothing scrolls. "Go deeper" slides down to that room's words, laid out as full screens that a button turns. The page works out how many screens the words need: 22 in all on a laptop, 44 on a phone, 15 on a wall display.
+- Room five is the honest room: what it adds up to, what the page does not show, the limits of the Riemann proof, and the credits. "Go on" walks every screen of it before the last room. The limits of the Riemann proof used to sit in the third check; they were moved here so that a visitor who never goes deeper still meets them.
+- Three Lights is seen from one side and unfolds at once. It used to open as a flat cut, seen head-on, for nine seconds.
+- The page has no panel that opens and closes any more. The study's first questions, which sat in one, are now in the last room.
+
+What the verifier had to learn, and what it asks in return:
+
+| Allowed, by name | Why it is safe | What is required in return |
+| --- | --- | --- |
+| A picture under its own room's label and rail | A canvas holds no words | The only three things on a room's first screen are the picture, the label and the rail, in that order |
+| A see-through ground on the label and the rail | It is glass, not a hiding place | Every colour of text that is not on a ground of its own keeps a contrast of 4.5 to 1 on that glass over a white picture and over a black one |
+| `overflow: hidden` on the row of rooms, a room, and a room's words | These are whole screens, reached by a button | No other box may cut anything off, and no box at all may be scrolled by the visitor; a test presses its way to every room and every screen |
+| A request for the full screen | The owner asked for it (G8) | Only from a native button, and only for the whole page |
+
+The verdict has a new state. Eight criteria of the third edition are owed in whole or in part, and `./verify` lists what is owed under each. While any is owed it says "incomplete", exit 2, however many checks pass. It never prints PASS for a criterion that is only part built: it prints PART.
+
+`proof/carried.json` is the list of what the scrolling page held: 120 leaves, 22 buttons, 77 boxes, 95 printed lines. All are still on the page, and `./verify` checks that.
+
+Looks, all in Chrome on a Linux desktop, in frames set to a size, not on the devices: `tools/look.js` pressed its way through every screen at 1416 by 707, 390 by 780 and 1920 by 1080 and found no word, control or picture cut off. The first run found one: the grid in the second check was taller than a screen. It is now kept to a size that fits. A frame of 3840 by 2160 drew too slowly on this machine for the look to mean anything. No real phone and no wall display has shown it.
+
+Not yet done: the self-test has not been run against the new verifier (its cases were written for the scrolling page and many will need new anchors); the label still runs to 80 words, not 60; on a phone the label and rail cover much of the picture; the people, "Try it yourself", the open questions, what to learn next, the guide and the licence are not built; the Dragon has not seen any of it.

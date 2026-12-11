@@ -190,6 +190,7 @@
    "status": "pinned",
    "text": "The optional study questions before and after. The wording of the scored items is fixed in docs/02-success-criteria.md.",
    "says": [
+    "Now you",
     "Taking part in a study of this page? Answer four questions first. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful",
     "Optional",
     "Now that you have tried it",
@@ -204,7 +205,7 @@
    },
    "prints": {
     "copied": "Copied. Nothing was sent anywhere. Paste it into a message to whoever shared this page.",
-    "select": "Your answers are in the box above. Select the text and copy it."
+    "select": "Your answers are in the box. Select the text and copy it."
    }
   },
   {
@@ -349,7 +350,7 @@
     }
    ],
    "says": [
-    "On 19 July 2026 Levent Alpöge posted the recipe above. He said Claude, an AI system, had found it. Alpöge works at Anthropic, the company that makes Claude. The recipe is a counterexample: one example that shows the claim is false. To see that, you need two checks."
+    "On 19 July 2026 Levent Alpöge posted this recipe. He said Claude, an AI system, had found it. Alpöge works at Anthropic, the company that makes Claude. The recipe is a counterexample: one example that shows the claim is false. To see that, you need two checks."
    ]
   },
   {
@@ -653,8 +654,8 @@
     "Drawing the chart.",
     "Not run yet. Press \"Is it prime?\".",
     "A whole number with up to 40 digits Is it prime? Not run yet. Press \"Is it prime?\".",
-    "What the checks do not give you",
     "What the person did, and what is left for people",
+    "What the checks do not give you",
     "5040",
     "Numbers to try",
     "Chart. A jagged line, the gap between the weighted prime count and the number itself, stays between two dashed lines marking the proved limit, for numbers from 74 to 100,000.",
@@ -733,7 +734,8 @@
     }
    ],
    "says": [
-    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?"
+    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?",
+    "You cannot check the proof of the Riemann hypothesis (a hypothesis here is a claim that has not yet been proved) on a phone. One full check needed more than 80 gigabytes of memory."
    ]
   },
   {
@@ -751,7 +753,8 @@
     "80": "80 if q('82.6') > 80 else None"
    },
    "says": [
-    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?"
+    "You cannot check this proof on a phone. One full check needed more than 80 gigabytes of memory. So this rung is different. First, who did check it, and why believe them? Second, what can you still test yourself?",
+    "You cannot check the proof of the Riemann hypothesis (a hypothesis here is a claim that has not yet been proved) on a phone. One full check needed more than 80 gigabytes of memory."
    ]
   },
   {
@@ -1277,7 +1280,7 @@
     }
    ],
    "says": [
-    "A checked proof is not an understood proof. The kernels say the steps are valid. They do not say why the claim is true. Sidharth Hariharan, a doctoral student who works with Lean, told Carnegie Mellon's student newspaper: \"there's beginning to be a distinction between trust and understanding.\""
+    "A checked proof is not an understood proof. The kernels say the steps are valid. A kernel is a checker: it tests each step of a proof against fixed rules. They do not say why the claim is true. Sidharth Hariharan, a doctoral student who works with Lean, told Carnegie Mellon's student newspaper: \"there's beginning to be a distinction between trust and understanding.\""
    ]
   },
   {
@@ -1527,8 +1530,8 @@
    "status": "pinned",
    "text": "Headings of the limits section.",
    "says": [
-    "Read this too",
-    "What this page does not show"
+    "What this does not show",
+    "Read this before you go on"
    ]
   },
   {
@@ -1576,7 +1579,7 @@
     "L['C2'] == 'sorry' and L['C3'] == 'sorry'"
    ],
    "says": [
-    "Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions below are one way you can help."
+    "Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions in the last room are one way you can help."
    ]
   },
   {
@@ -1811,7 +1814,7 @@
     }
    ],
    "says": [
-    "Four pictures from the mathematics of 2026, drawn on your device. Each looks wild and hides something exact. Under each: what it is for."
+    "Four pictures from the mathematics of 2026, drawn on your device. Each looks wild and hides something exact. Go deeper in any room to see what it is for."
    ]
   },
   {
@@ -1821,7 +1824,8 @@
    "text": "Three Lights: its heading, the description a screen reader gives of the picture, and the captions of its controls.",
    "says": [
     "Three lights. One place.",
-    "Move it without dragging Turn Tilt Distance Unfold",
+    "Turn Tilt Distance Unfold",
+    "Three lights. One place. A recipe moves every point in space, and never folds or flattens it. The picture unfolds into three curved sheets: every point the recipe sends onto one flat sheet. The three lights are different points that it sends to the very same spot. For 87 years nobody knew if such a recipe could do that. Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. Not shown: why it works. Heights are squeezed. Turn Tilt Distance Unfold Full screen Go deeper Go on Room one of six",
     "Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."
    ]
   },
@@ -1878,7 +1882,34 @@
    "status": "pinned",
    "text": "The line shown in place of a picture when the device cannot draw it.",
    "prints": {
-    "nogl": "Your device cannot draw this picture. Every check further down still works."
+    "nogl": "Your device cannot draw this picture. Every check still works."
+   }
+  },
+  {
+   "id": "text.rooms",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The captions of the buttons that move between rooms and screens, and the label that says which room this is.",
+   "says": [
+    "Full screen Go deeper Go on Room one of six",
+    "Back to the picture Page back Next page Room one of six Go on",
+    "Full screen Back Go deeper Go on Room two of six",
+    "Back to the picture Page back Next page Room two of six Go on",
+    "Full screen Back Go deeper Go on Room three of six",
+    "Back to the picture Page back Next page Room three of six Go on",
+    "Full screen Back Go deeper Go on Room four of six",
+    "Back to the picture Page back Next page Room four of six Go on",
+    "Back Room five of six Go on",
+    "Back Room six of six Next page Start again"
+   ]
+  },
+  {
+   "id": "out.screen",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The counter that says which screen of a room's words is showing.",
+   "prints": {
+    "screen": "Screen {k} of {n}"
    }
   },
   {
@@ -1935,7 +1966,7 @@
    "status": "pinned",
    "text": "A pointer to the check of the recipe further down the page.",
    "says": [
-    "The answer is also one you can test with school arithmetic. That part is further down this page."
+    "The answer is also one you can test with school arithmetic. That part is a few screens on."
    ]
   },
   {
@@ -1955,7 +1986,8 @@
    "says": [
     "Four ragged voices. One level line.",
     "Stack them again Flip one bead Put it back",
-    "Move it without dragging Turn Tilt Distance",
+    "Turn Tilt Distance",
+    "Four ragged voices. One level line. Each colour is one string of 166 beads, drawn as the strength of each rhythm in it. None is smooth. Stacked, all 165 towers stop at one height: 668. Flip one bead and the line breaks. These strings build a grid of size 668, found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude in August 2026. Not shown: the grid itself. The picture is rounded; the line under it uses whole numbers. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six",
     "A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."
    ]
   },
@@ -2163,7 +2195,8 @@
    "text": "The Ceiling: its heading, the description a screen reader gives of the picture, and the captions of its controls.",
    "says": [
     "A million numbers. One ceiling.",
-    "Move it without dragging Turn Tilt Distance",
+    "Turn Tilt Distance",
+    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. The rings are a limit set in 1984. If one number past 5040 ever reached them, the Riemann hypothesis would be false. Levent Alpöge, with Claude, posted a proof that none ever will, in November 2026. Machines accept it. No mathematician has read it through. Not everyone accepts it. Not shown: numbers past a million. Heights above the rings are squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six",
     "A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."
    ]
   },
@@ -2348,7 +2381,7 @@
    ],
    "says": [
     "Not everyone accepts the proof. A manuscript by J. L. Nielsen argues that the checked files do not hold a real proof of the hypothesis. Eryk Schiller rebuilt the files to test that objection. That report says the objection does not, by itself, break a result the checkers accept. It also says it is no guarantee that the proof is right. Andrew Granville and Maksym Radziwill, two mathematicians, have faulted the proof as unclear and not understood by people. The groups behind Lean, the language the proof is written in so that a computer can check every step, say they have full confidence in it.",
-    "Not everyone accepts the proof pictured above. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either.",
+    "Not everyone accepts the proof in this room's picture. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either.",
     "Not everyone accepts that proof. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either."
    ]
   },
@@ -2373,6 +2406,7 @@
    "status": "pinned",
    "text": "The closing picture: the description a screen reader gives of it.",
    "says": [
+    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line. No mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six",
     "A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."
    ]
   },

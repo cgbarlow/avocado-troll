@@ -1,0 +1,57 @@
+{
+ "about": "Looks that a program outside a browser cannot take. Each entry says what was looked at, with what, and whether the device was real or a window set to a size. A look at a window set to a size is never recorded as the device. ./verify does not yet read this file (see G1 in ./verify's list of what is owed).",
+ "looks": [
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
+   "seen_as": "a laptop-sized frame",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 1416,
+   "height": 707,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 22,
+   "things_looked_at": 589,
+   "cut_off": [],
+   "page_scrolls": false,
+   "page_sha256": "b5444889248d40c69b6cc1f403b29f54f131793367155dd4679760be21ce3d67"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
+   "seen_as": "a frame the size of a phone held upright",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 390,
+   "height": 780,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 44,
+   "things_looked_at": 589,
+   "cut_off": [],
+   "page_scrolls": false,
+   "page_sha256": "b5444889248d40c69b6cc1f403b29f54f131793367155dd4679760be21ce3d67"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
+   "seen_as": "a frame the size of a wall display",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 1920,
+   "height": 1080,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 15,
+   "things_looked_at": 589,
+   "cut_off": [],
+   "page_scrolls": false,
+   "page_sha256": "b5444889248d40c69b6cc1f403b29f54f131793367155dd4679760be21ce3d67"
+  }
+ ],
+ "owed": [
+  "a real phone (only the owner can supply one)",
+  "a real wall display",
+  "a look by eye at each change of room (G3)",
+  "a half-hour run with the memory in use at the start and the end (G8)",
+  "a frame of 3840 by 2160 at pixel ratio 2 was tried on this desktop: it drew too slowly for the look to be trusted, and nothing is recorded for it"
+ ]
+}

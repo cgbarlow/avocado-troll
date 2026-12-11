@@ -41,6 +41,8 @@ Needs Python 3 and Node 20 or later. No packages. PDF sources need `pdftotext` o
 
 - `site/index.html`: the page. Three script blocks: `data` (JSON, must equal `data/*.json`), `core` (checking code), `ui` (page wiring and the pictures). `data/pictures.json` holds the pictures' drawing programs.
 - `index.html`, `.nojekyll`: the published copy for GitHub Pages.
+- `proof/carried.json` (frozen: what the scrolling page held), `proof/looks.json` (looks in a real browser), `tools/look.js` (takes one: run it in the page).
+- The gallery's layout rests on a few named exceptions in `verify` (`CSS_ALLOWED`, `GLASS_GROUNDS`). Do not add one without an amendment. `G_OWED` in `verify` lists what of the third edition is not built: remove an entry only when a check that decides it exists and passes.
 - `prototypes/`: forms tried before they are built in. Not checked. `prototypes/gallery.html` is the current form of the third edition.
 - `kernel/`: the two checkers. Both print the 41 facts of `specs/facts.json` as JSON.
 - `proof/ledger.json`, `proof/sources.json`, `proof/findings.json`, `proof/reviews/`: statements, sources with hashes, the Dragon's findings with dispositions, and its reports verbatim.
