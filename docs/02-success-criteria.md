@@ -124,3 +124,68 @@ One thing was added that no criterion requires: a tenth disclosure, that the per
 The second review also found that `./verify` reads the page's markup and not what a visitor sees, so hidden or script-written text escapes A3 and A6 (findings E1 and E2), and that four checks are never made to fail in test (E4). These are open.
 
 **What `./verify` still cannot decide.** It shows that the page says exactly what the ledger records, that each number is computed or quoted, and that each quotation is in its source. It cannot judge whether a quotation supports the sentence that leans on it. That judgement is B1's.
+
+---
+
+# Second edition (2026-12-12)
+
+Everything above is the first edition and stays in force except where this section says otherwise. This edition was drafted after the owner changed the goal, reviewed by the Council before any of the final page was built, and then frozen under the tag `criteria-v2-frozen`.
+
+## What changed, and who decided it
+
+The owner looked at the page the first edition produced and found no delight or wonder in it. Two decisions followed, both the owner's:
+
+1. **"Helps humanity significantly" is released.** In the owner's words: "i accept if we can't significantly help humanity." The research finding stands (no 2026 theorem is yet a significant tool for a regular person) and the project no longer tries to get round it. C5 stays in the ledger as a `sorry` and is no longer something the work aims at.
+2. **The goal is wonder.** "creating wonder based on these findings. something visually strikign that's never been seen before." The final page is a set of pieces: moving, three-dimensional pictures made from the 2026 results, with the evidence underneath.
+
+So the part of the hypothesis this edition aims the work at is H2: regular people can appreciate it, and it would blow their minds. H3 (unity) and H4 (calm and hope) are still claims about people, still `sorry`, and still measured only by C3 and C4.
+
+## The pieces
+
+A piece is one full-screen, moving, three-dimensional picture, drawn on the visitor's device from one 2026 result.
+
+| Piece | Made from | What it shows |
+| --- | --- | --- |
+| Three Lights | The counterexample to the Jacobian conjecture (July 2026) | Three curved sheets in space that are one flat sheet on the far side of the recipe, with three lights that are one place. |
+| Four Voices | The Hadamard matrix of order 668 (August 2026) | Four ragged layers that stack to a dead-level top at exactly 668, and break when one bead is flipped. |
+| The Ceiling | Robin's inequality, which holds because of the Riemann proof (November 2026) | A million numbers under a ring of glass that none above 5040 touches. |
+
+A piece joins the page only if the owner has looked at it and wants it there.
+
+## Criteria added in this edition
+
+### W. The pieces (decided by `./verify`, except W5)
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| W1 | **Picture first.** The page opens on a moving picture. Each piece starts by itself. | The first thing in the page's main content is a piece. No more than 40 words come before its picture. The face of each piece (the words laid over the picture) is at most 80 words. A test runs each piece's code with no input and requires it to draw. |
+| W2 | **Only the mathematics.** Every piece is drawn from the same data the two checkers read, and what it shows is true. | The data inside the page equals `data/*.json`. The drawing code for a formula is generated from the formula's text when the page opens, and a test compares it with the exact checking code at sample points. Every fact a piece's face states is a ledger leaf decided by both checkers or cited. Each piece has at least one fact, listed below, that both checkers decide. |
+| W3 | **In three dimensions, and moved by the visitor.** | Each piece has a canvas the visitor can turn by dragging, and native controls (range inputs or buttons) that do the same from a keyboard. |
+| W4 | **True about being new.** The page claims novelty only for what a source dates. | Any sentence on the page that says something is new, first, or never seen must be a cited leaf. The search for earlier pictures is recorded in the iteration log with what was searched and what was found, and the page does not say "never seen". |
+| W5 | **The owner looks at it.** | The owner's reaction to each iteration is recorded in their own words in the iteration log. The work is not called satisfactory while the latest reaction is negative. This is decided by the owner and nothing else. |
+
+Facts both checkers must decide for W2:
+
+- Three Lights: the three points land on one place; the determinant is −2 everywhere; every point (x, −3/(2x), 13/(2x²)) lands on the same place as (0, 0, −1/(4x²)), as an identity; the recipe's first formula is zero wherever xy = −1.
+- Four Voices: the four strings' self-overlaps add to −4 at every one of the 165 shifts, which is the same fact as every tower reaching exactly 668; flipping any one bead breaks it.
+- The Ceiling: exactly 26 numbers up to 5040 reach the limit and none from there to one million; the closest above 5040.
+
+### Changes to first-edition criteria
+
+- **A5** now also covers each piece's interactive claim: flipping a bead must break the level top, and the test must see it break.
+- **A6** is unchanged in what it requires and stricter in where: the required disclosures must be visible on the page without opening anything. They may come after the pieces. They may not sit inside a closed panel.
+- **A7**'s control rule gains one exception: a piece's canvas may take pointer and wheel input for looking around, provided native controls do the same job.
+- **A8** is unchanged. The habit sentence stays, in the closing section.
+- **B1, B2, C1 to C5** are unchanged. The Dragon's second-round findings are carried into this edition's work and must be closed or dispositioned before B1 can pass.
+
+## The verdict rule, second edition
+
+- **Pieces built and checked**: every A and W1 to W4 passes, and B1 passes. This replaces the name "Constructive part proved", which claimed more than it meant.
+- **Satisfactory to the owner**: the above, and W5's latest entry is positive.
+- **Hypothesis supported**: unchanged. It needs C1 to C4 with real participants. C5 is no longer required, by the owner's decision.
+
+The final report states which applies and never rounds up.
+
+## Publishing
+
+The page is published with GitHub Pages from the repository, by the owner's decision. `./verify` runs before each publish. A page that fails A or W is not published.

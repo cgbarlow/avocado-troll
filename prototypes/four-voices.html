@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four Voices</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #04060b; color: #e9eef7; overflow: hidden; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .words { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 clamp(20px, 5vw, 64px) clamp(70px, 12vh, 130px); pointer-events: none;
+           background: linear-gradient(to top, rgba(4,6,11,.9), rgba(4,6,11,0)); }
+  .words h1 { margin: 0; font-weight: 400; font-size: clamp(22px, 3.4vw, 44px); line-height: 1.18; letter-spacing: -0.01em; }
+  .words p { margin: .5em 0 0; max-width: 44em; font: clamp(14px, 1.5vw, 19px)/1.45 system-ui, sans-serif; color: #a9b6cc; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+         padding: 12px clamp(20px, 5vw, 64px) max(14px, env(safe-area-inset-bottom)); font: 13px/1.3 system-ui, sans-serif; color: #8d9ab0; }
+  button { font: inherit; color: #cfd8e6; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  button:hover { background: rgba(255,255,255,.12); }
+  #readout { margin-left: auto; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; color: #cfe; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A ring of 166 towers. Each tower is four coloured blocks of ragged heights, and every tower ends at exactly the same level."></canvas>
+<div class="words">
+  <h1>Four ragged voices. One level line.</h1>
+  <p>Each colour is one string of 166 beads, shown as the strength of every rhythm in it. No two are alike and none is smooth. Stack the four and every tower stops at exactly 668. A grid of this size was missing until 2026.</p>
+</div>
+<div class="bar">
+  <button id="again" type="button">Stack them again</button>
+  <button id="flip" type="button">Flip one bead</button>
+  <button id="back" type="button">Put it back</button>
+  <span id="readout"></span>
+</div>
+<script id="voices" type="application/json">{"n": 166, "a": "+++-+-+-+-+--+--+++-++----++--+----+-----+++---++-+---+++++++-+--+-+-+--++-+--+--+----+-+-+-+-++-++---+--++++--++-++++-+++++--+---++-+---+++++++++--+-+-+--++-+--+--+-", "b": "+++-----+++++---++--+-+-+-+--+---+-+-++-++-+-++++++-++-++-+--+-+--+-+--+---+---+++++++-----+++++---++--+-+-+-+--+---+-+-++-+--++------+--+--+-++-++++-+-++-+++-+++----", "c": "---+++---++----+++-++----+---+--+-++++++++-+++-+++-++-----+++-++++--+-+++--+-+-++++---+++---++----+++-++----+---+--+-+++++++-++--+---+--+++++---+----++-+---++-+-+----", "d": "-+-+--++---+---++--+--+++-+--++--+-++++++++---++++++--++-+---+-++-++++--++-+-+++----+-+--++---+---++--+---++-+--++--+-++++++--+++------++--+-+++-+--+----++--+-+---+++"}</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('voices').textContent);   // the same four strings as data/hadamard668.json
+  var canvas = document.getElementById('view');
+  var gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+  if (!gl) return;
+  var n = DATA.n, names = ['a', 'b', 'c', 'd'];
+  var original = names.map(function (k) { return Array.from(DATA[k]).map(function (ch) { return ch === '+' ? 1 : -1; }); });
+  var beads = original.map(function (s) { return s.slice(); });
+  // strength of each rhythm in a string: the squared size of its Fourier sum
+  function spectrum(s) {
+    var out = new Float64Array(n);
+    for (var w = 0; w < n; w++) { var re = 0, im = 0; for (var j = 0; j < n; j++) { var ang = -2 * Math.PI * j * w / n; re += s[j] * Math.cos(ang); im += s[j] * Math.sin(ang); } out[w] = re * re + im * im; }
+    return out;
+  }
+  var target = beads.map(spectrum), shown = target.map(function (p) { return new Float64Array(p); });
+  var COLORS = [[0.16, 0.62, 1.0], [1.0, 0.2, 0.52], [1.0, 0.72, 0.2], [0.55, 0.95, 0.8]];
+
+  var VS = '#version 300 es\nin vec3 p; in vec3 nrm; in vec4 col; uniform mat4 uM; out vec3 vN; out vec4 vC; out vec3 vP; void main(){ vN = nrm; vC = col; vP = p; gl_Position = uM * vec4(p, 1.0); gl_PointSize = col.a > 1.5 ? 5.0 : 1.0; }';
+  var FS = '#version 300 es\nprecision highp float; in vec3 vN; in vec4 vC; in vec3 vP; uniform vec3 uEye; out vec4 o; void main(){ if (vC.a > 1.5) { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; o = vec4(vC.rgb, 1.0); return; } vec3 n = normalize(vN); vec3 L = normalize(vec3(0.4, 0.9, 0.3)); float lam = max(dot(n, L), 0.0); vec3 v = normalize(uEye - vP); float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0); vec3 c = vC.rgb * (0.30 + 0.75 * lam) + vC.rgb * rim * 0.6 + vec3(1.0) * rim * 0.08; if (vC.a > 0.5 && vC.a < 1.5) c = vC.rgb; o = vec4(c, 1.0); }';
+  function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+  var prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  var STR = 10 * 4;
+  ['p', 'nrm', 'col'].forEach(function (name, i) { var loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, i === 2 ? 4 : 3, gl.FLOAT, false, STR, [0, 12, 24][i]); });
+  var uM = gl.getUniformLocation(prog, 'uM'), uEye = gl.getUniformLocation(prog, 'uEye');
+  gl.enable(gl.DEPTH_TEST);
+
+  var R1 = 1.0, R2 = 1.2, TOP = 1.0;           // 668 is drawn as height 1
+  var tri = [], lines = [], pts = [];
+  function quad(arr, A, B, C, D, N, c) { [A, B, C, A, C, D].forEach(function (v) { arr.push(v[0], v[1], v[2], N[0], N[1], N[2], c[0], c[1], c[2], 0); }); }
+  function build(rise) {
+    tri.length = 0; lines.length = 0; pts.length = 0;
+    for (var w = 0; w < n; w++) {
+      var a0 = (w - 0.42) / n * 2 * Math.PI, a1 = (w + 0.42) / n * 2 * Math.PI, am = w / n * 2 * Math.PI;
+      var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1), cm = Math.cos(am), sm = Math.sin(am);
+      var y = 0;
+      for (var k = 0; k < 4; k++) {
+        var h = shown[k][w] / 668 * TOP * Math.max(0, Math.min(1, rise - k));
+        if (h <= 0) continue;
+        var y1 = y + h, col = COLORS[k];
+        var i0 = [R1 * c0, y, R1 * s0], i1 = [R1 * c1, y, R1 * s1], o0 = [R2 * c0, y, R2 * s0], o1 = [R2 * c1, y, R2 * s1];
+        var I0 = [i0[0], y1, i0[2]], I1 = [i1[0], y1, i1[2]], O0 = [o0[0], y1, o0[2]], O1 = [o1[0], y1, o1[2]];
+        quad(tri, o0, o1, O1, O0, [cm, 0, sm], col); quad(tri, i1, i0, I0, I1, [-cm, 0, -sm], col);
+        quad(tri, I0, O0, O1, I1, [0, 1, 0], col.map(function (v) { return Math.min(1, v * 1.25 + 0.08); }));
+        quad(tri, i0, o0, O0, I0, [s0, 0, -c0], col); quad(tri, o1, i1, I1, O1, [-s1, 0, c1], col);
+        y = y1;
+      }
+    }
+    // the level line at 668, inside and outside the ring
+    for (var i = 0; i < 240; i++) {
+      var b0 = i / 240 * 2 * Math.PI, b1 = (i + 1) / 240 * 2 * Math.PI;
+      [R1 - 0.03, R2 + 0.03].forEach(function (r) { lines.push(r * Math.cos(b0), TOP, r * Math.sin(b0), 0, 1, 0, 1, 1, 1, 1, r * Math.cos(b1), TOP, r * Math.sin(b1), 0, 1, 0, 1, 1, 1, 1); });
+    }
+    // the beads themselves: four rings of 166 on the floor
+    for (var k2 = 0; k2 < 4; k2++) for (var j = 0; j < n; j++) {
+      var ang = j / n * 2 * Math.PI, r = 0.42 + k2 * 0.13, on = beads[k2][j] > 0, changed = beads[k2][j] !== original[k2][j];
+      var c = changed ? [1, 1, 1] : COLORS[k2].map(function (v) { return on ? v : v * 0.22; });
+      pts.push(r * Math.cos(ang), 0.002, r * Math.sin(ang), 0, 1, 0, c[0], c[1], c[2], 2);
+    }
+  }
+  function mul(a, b) { var o = new Float32Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fov, asp, nr, fr) { var f = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = f / asp; o[5] = f; o[10] = (fr + nr) / (nr - fr); o[11] = -1; o[14] = 2 * fr * nr / (nr - fr); return o; }
+  function look(e, c) {
+    var f = [c[0] - e[0], c[1] - e[1], c[2] - e[2]], fl = Math.hypot(f[0], f[1], f[2]); f = f.map(function (v) { return v / fl; });
+    var s = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; s = [-f[2], 0, f[0]]; var sl = Math.hypot(s[0], s[2]); s = [s[0] / sl, 0, s[2] / sl];
+    var u = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
+    var o = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, 0, 0, 0, 1]);
+    o[12] = -(s[0] * e[0] + s[1] * e[1] + s[2] * e[2]); o[13] = -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]); o[14] = f[0] * e[0] + f[1] * e[1] + f[2] * e[2];
+    return o;
+  }
+  var cam = { yaw: 0.6, pitch: 0.42, dist: 3.6, held: false }, start = performance.now() / 1000, blend = 1;
+  var pointers = new Map();
+  canvas.addEventListener('pointerdown', function (e) { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); cam.held = true; });
+  canvas.addEventListener('pointermove', function (e) { if (!pointers.has(e.pointerId)) return; var p = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); cam.yaw += (e.clientX - p[0]) * 0.006; cam.pitch = Math.max(0.03, Math.min(1.5, cam.pitch + (e.clientY - p[1]) * 0.005)); });
+  function up(e) { pointers.delete(e.pointerId); cam.held = pointers.size > 0; }
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); cam.dist = Math.max(1.6, Math.min(9, cam.dist * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
+  var readout = document.getElementById('readout');
+  function report() {
+    var lo = Infinity, hi = -Infinity;
+    for (var w = 1; w < n; w++) { var t = target[0][w] + target[1][w] + target[2][w] + target[3][w]; if (t < lo) lo = t; if (t > hi) hi = t; }
+    readout.textContent = Math.abs(hi - lo) < 1e-6 ? 'every tower: ' + hi.toFixed(3) : 'towers now range from ' + lo.toFixed(1) + ' to ' + hi.toFixed(1);
+  }
+  document.getElementById('again').addEventListener('click', function () { start = performance.now() / 1000; });
+  document.getElementById('flip').addEventListener('click', function () { var k = Math.floor(Math.random() * 4), j = Math.floor(Math.random() * n); beads[k][j] *= -1; target = beads.map(spectrum); blend = 0; report(); });
+  document.getElementById('back').addEventListener('click', function () { beads = original.map(function (s) { return s.slice(); }); target = beads.map(spectrum); blend = 0; report(); });
+  report();
+  function frame() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    gl.viewport(0, 0, W, H);
+    var t = performance.now() / 1000 - start;
+    if (blend < 1) { blend = Math.min(1, blend + 0.04); for (var k = 0; k < 4; k++) for (var w = 0; w < n; w++) shown[k][w] += (target[k][w] - shown[k][w]) * 0.18; }
+    var rise = Math.min(4, Math.max(0, (t - 0.4) / 1.15));
+    rise = Math.floor(rise) + (function (x) { return x * x * (3 - 2 * x); })(rise - Math.floor(rise));
+    build(rise);
+    if (!cam.held) cam.yaw += 0.0016;
+    var eye = [cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw), cam.dist * Math.sin(cam.pitch) + 0.45, cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw)];
+    var M = mul(persp(0.72, W / H, 0.05, 50), look(eye, [0, 0.42, 0]));
+    gl.uniformMatrix4fv(uM, false, M); gl.uniform3fv(uEye, eye);
+    gl.clearColor(0.016, 0.024, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tri), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 10);
+    if (rise >= 4) { gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.DYNAMIC_DRAW); gl.drawArrays(gl.LINES, 0, lines.length / 10); }
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, pts.length / 10);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
