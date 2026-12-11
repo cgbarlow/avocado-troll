@@ -1,0 +1,27 @@
+name: verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replay the ledger
+        run: ./verify --ledger
+      - name: Confirm the verifier can fail
+        run: python3 tools/selftest.py
+      - name: Re-fetch sources and confirm the quotes (informational; pages change)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y poppler-utils >/dev/null
+          python3 tools/fetch_sources.py "$RUNNER_TEMP/sources"

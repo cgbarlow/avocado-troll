@@ -56,7 +56,7 @@ input.pt { width: 5.2rem; }
 input.wide { min-width: 16rem; }
 button { font-size: 0.95rem; font-weight: 700; padding: 0.6rem 0.9rem; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 2px; cursor: pointer; }
 button.quiet { background: transparent; color: var(--ink); }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, canvas:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, canvas:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .receipt { background: var(--sheet); border-top: 2px dashed var(--line); border-bottom: 2px dashed var(--line); padding: 0.85rem 0.25rem; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; min-height: 3.2rem; }
 .receipt .pass { color: var(--pass); font-weight: 700; }
 .receipt .fail { color: var(--fail); font-weight: 700; }
@@ -66,6 +66,10 @@ canvas { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px 
 table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.9rem; }
 th, td { text-align: left; padding: 0.3rem 0.6rem 0.3rem 0; vertical-align: top; }
 fieldset { border: 1px solid var(--line); padding: 0.75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: 0.7rem; background: var(--sheet); }
+details { border: 1px solid var(--line); background: var(--sheet); }
+summary { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; padding: 0.75rem 1rem; cursor: pointer; }
+.details-body { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+label:has(> input.wide) { flex: 1 1 100%; }
 legend { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; padding: 0 0.4rem; }
 .scale { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-mono); font-size: 0.9rem; }
 .scale label { flex-direction: row; align-items: center; gap: 0.3rem; color: var(--ink); font-size: 0.9rem; }
@@ -89,8 +93,9 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
   <p class="note" data-claim="page.noai">This page has no AI inside it. It sends nothing over the network. Every check runs on your own device.</p>
 </header>
 
-<fieldset id="before" data-nofk>
-  <legend>Before you start: four quick questions (optional)</legend>
+<details id="before" data-nofk>
+  <summary>Taking part in a study of this page? Answer four questions first.</summary>
+  <div class="details-body">
   <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
   <div class="q"><span id="q-group-l">Which describes you best?</span>
     <select id="q-group" aria-labelledby="q-group-l">
@@ -103,7 +108,8 @@ footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--li
   <div class="q"><span>I worry people will not be able to tell when AI is wrong.</span><div class="scale" data-scale="pre-worry" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
   <div class="q"><span>I feel hopeful about what AI could do for people.</span><div class="scale" data-scale="pre-hope" data-lo="strongly disagree" data-hi="strongly agree"></div></div>
   <div class="q"><span>Overall, AI makes me feel</span><div class="scale" data-scale="pre-overall" data-lo="mostly afraid" data-hi="mostly hopeful"></div></div>
-</fieldset>
+  </div>
+</details>
 
 <!-- ================= RUNG 1 ================= -->
 <section id="rung-1">
@@ -640,6 +646,7 @@ var Core = (function () {
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function verdict(ok, text) { return '<span class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</span>  ' + esc(text); }
   function show(el, lines) { el.innerHTML = lines.join('\n'); }
+  function took(ms) { return ms < 1 ? 'less than a millisecond' : commas(ms) + ' ms'; }
 
   // ----- answer scales -----
   Array.prototype.forEach.call(document.querySelectorAll('.scale'), function (box) {
@@ -671,7 +678,7 @@ var Core = (function () {
       lines.push('CHECK 2  ' + verdict(r.detOk, r.det === 'not constant' ? 'the determinant changes from point to point (' + r.detTerms + ' terms left after multiplying out)' : r.det === '0' ? 'the determinant is 0' : 'the determinant is ' + r.det + ' everywhere'));
       lines.push('');
       lines.push(r.pass ? '<span class="pass">Both checks pass. This recipe breaks the conjecture.</span>' : '<span class="fail">A check failed. This recipe and these inputs do not break the conjecture.</span>');
-      lines.push('worked out exactly, with fractions, in ' + ms + ' ms on this device');
+      lines.push('worked out exactly, with fractions, in ' + took(ms) + ' on this device');
       show(out, lines);
       if (r.pass) done.rung1 = true;
     } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
@@ -706,7 +713,7 @@ var Core = (function () {
       if (loc) lines.push('every failing pair involves row ' + loc.row + '; the changed cell is in column ' + loc.col + (touched ? ' (you flipped row ' + touched.row + ', column ' + touched.col + ')' : ''));
       else lines.push('more than one cell has been changed');
     }
-    lines.push('checked in ' + ms + ' ms on this device');
+    lines.push('checked in ' + took(ms) + ' on this device');
     show(out, lines);
   }
   function hadFlip(r, c) { Core.flipCell(P, r, c); touched = { row: r, col: c }; drawGrid(); show($('had-out'), ['You flipped the cell in row ' + r + ', column ' + c + '. It is marked with a red square. Now press "Check every pair of rows".']); }
@@ -743,7 +750,7 @@ var Core = (function () {
       'nearest row to what arrived: ' + (got.index < Pclean.n ? 'row ' + got.index : 'the opposite of row ' + (got.index - Pclean.n)) + ', ' + got.distance + ' cells away' + (got.tie ? ' (tied with another)' : ''),
       '',
       verdict(ok, ok ? 'recovered the row that was sent' : 'did not recover the row that was sent'),
-      k <= 166 ? 'With 166 or fewer damaged cells, recovery is guaranteed.' : 'Above 166 damaged cells there is no guarantee. It often still works, and sometimes fails.'
+      k <= 166 ? 'With 166 or fewer damaged cells, recovery is guaranteed.' : 'Above 166 damaged cells there is no guarantee. Sometimes it still works. Sometimes it fails.'
     ]);
   }
   $('code-run').addEventListener('click', codeRun);
@@ -759,7 +766,7 @@ var Core = (function () {
       var fac = r.factors.map(function (pe) { return pe[0] + (pe[1] > 1 ? '^' + pe[1] : ''); }).join(' x ');
       var lines = ['number                        ' + commas(r.n) + '  =  ' + fac,
                    'sum of everything dividing it  ' + commas(r.sigma),
-                   'the limit                      ' + commas(r.limit.toFixed(1)),
+                   'the limit                      ' + commas(r.limit.toFixed(r.limit < 1e6 ? 1 : 0)),
                    'the sum is ' + pct + '% of the limit', ''];
       if (r.n > 5040) {
         lines.push(r.breaks ? '<span class="fail">This number reaches the limit. If this page has no bug, the Riemann hypothesis is false. Check it again elsewhere before telling anyone.</span>'
@@ -769,7 +776,7 @@ var Core = (function () {
         lines.push(r.breaks ? '<span class="fail">REACHES THE LIMIT</span>  ' + (r.n === 5040 ? 'This is allowed: 5040 is the last number that does.' : 'This is allowed: the claim only covers numbers above 5040.')
                             : 'Below the limit. The claim only covers numbers above 5040, so this one does not count either way.');
       }
-      lines.push('worked out in ' + ms + ' ms on this device');
+      lines.push('worked out in ' + took(ms) + ' on this device');
       show(out, lines);
     } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
   }
@@ -822,7 +829,7 @@ var Core = (function () {
       if (r.verdict === 'prime') lines.push('<span class="pass">PRIME, for certain.</span>  It passed the test for every base from 2 to ' + commas(r.top) + '.');
       else if (r.even) lines.push('<span class="fail">NOT PRIME.</span>  It is even, so 2 divides it.');
       else lines.push('<span class="fail">NOT PRIME, for certain.</span>  It fails the test at base ' + r.witness + '. Anyone can confirm that one step.');
-      lines.push('worked out in ' + ms + ' ms on this device');
+      lines.push('worked out in ' + took(ms) + ' on this device');
       show(out, lines);
     } catch (e) { show(out, ['<span class="fail">Could not run.</span>  ' + esc(e.message)]); }
   }

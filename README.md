@@ -1,27 +1,97 @@
 # avocado-troll
 
-An attempt to test one hypothesis: that the mathematics proved with AI assistance in 2026 can be turned into something that helps people in a way a non-mathematician can see and appreciate.
+**A machine found it. You can check it.**
 
-The full prompt this project works from is recorded verbatim in [docs/00-prompt.md](docs/00-prompt.md).
+One web page, [`site/index.html`](site/index.html), on which anyone can test three mathematical results that AI systems helped find in 2026. Download the file and open it in a browser. It has no AI inside, sends nothing over the network, and runs every check on your own device.
+
+| | What you do | What it shows |
+| --- | --- | --- |
+| 1 | Feed three different inputs into a formula and get the same output; watch the determinant come out as −2. Then change a number and watch both checks fail. | The Jacobian conjecture, open since 1939, is false (Levent Alpöge with Claude, July 2026). |
+| 2 | Check all 222,778 pairs of rows of a 668 by 668 grid. Flip one cell out of 446,224 and watch the check find it. | A Hadamard matrix of order 668 exists (Alpöge, Voinov and Reynolds-Haertle with Claude, August 2026). |
+| 3 | Try to find a number above 5040 that breaks Robin's inequality. One such number would refute the Riemann hypothesis. | A consequence of the 17-million-line Lean proof of the Riemann hypothesis (Alpöge with Claude, November 2026), with an account of who checked that proof and what is still not understood. |
+
+The idea the page teaches is one sentence: **ask a machine for an answer you can check.**
 
 ## Status
 
-**Iteration 0, 2026-12-11.** Research is written up and the success criteria are drafted. Nothing has been built or proved yet.
+`STATUS_LINE`
 
-What the research found, in short:
+Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
 
-- The 2026 results are real and several are small enough for anyone to check. I rebuilt the new 668×668 Hadamard matrix and confirmed it, and confirmed the Jacobian counterexample by hand.
-- The Riemann hypothesis has a Lean proof accepted by several independently written checkers. No mathematician has yet read it through.
-- No single 2026 theorem, used as a tool, yet gives a regular person a significant benefit. The project therefore builds on what the results show together: that people can check a machine far more capable than they are.
-- Three of the hypothesis's four claims are about how people react, which only people can settle. The criteria separate what can be proved here from what needs a study.
+## What this project is
 
-Next: Council review of the criteria, then freeze them and build.
+The [prompt](docs/00-prompt.md) asked for a proof of a hypothesis: that the mathematics solved with AI in 2026 could be used for something that helps people significantly, that regular people would appreciate and be amazed by, that would unify mathematicians who welcome AI with those who are upset by it, and that would calm people who fear AI and give them hope.
+
+Most of that hypothesis is a claim about how people will react. Nothing run from a terminal can prove such a claim, and this project does not pretend to. What it does is treat the hypothesis the way the 2026 proofs themselves were treated:
+
+- The hypothesis is broken into small statements, kept in a [ledger](proof/ledger.json).
+- Each statement is **checked** (a program decides it and anyone can rerun the program), **cited** (a named source says it, and the exact sentence and a hash of the fetched copy are recorded), or **sorry** (not established, and said so). `sorry` is the word Lean uses for a gap left in a proof.
+- One command, `./verify`, replays everything and prints the count of sorries.
+- The mathematics is checked by two programs, in two languages, written by two agents that did not see each other's work. They have to agree.
+
+## What is and is not established
+
+**Established, and checkable by you:**
+
+- The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 26 facts.
+- Every figure and factual sentence on the page is tied to a ledger entry: 20 checked by program and 29 cited to a source with the exact supporting sentence.
+- The page's own checking code, run outside a browser, agrees with the checkers and rejects every tampered input it was given.
+- The verifier itself can fail: 16 deliberate faults were introduced one at a time and it caught all 16.
+
+**Not established (5 sorries):**
+
+| | Claim from the prompt | What would settle it |
+| --- | --- | --- |
+| C1 | Regular people can appreciate it | 30 or more non-mathematicians use the page; 80% complete two checks and say correctly what they checked |
+| C2 | It blows their minds | Median surprise of 4 out of 5 |
+| C3 | It calms people who fear AI and gives them hope | Worry falls and hope rises by half a point or more, beating a comparison group; a rise in worry counts against |
+| C4 | It unifies mathematicians | 10 or more who welcome AI and 10 or more who are troubled by it both rate their agreement at 4 out of 5 or higher |
+| C5 | It helps | Two weeks later, 30% say they have since asked an AI for an answer they could check |
+
+The thresholds were fixed before anything was built. [The study protocol](docs/05-study-protocol.md) has the messages to send, and `tools/study_analyze.py` scores the answers. The page carries the questionnaire and a "Copy my answers" button, so a study needs nothing but the page and a way to reply.
+
+**Findings that cut against the hypothesis, kept in view:**
+
+- No single 2026 theorem is yet a significant practical tool for a regular person ([research, section 2](docs/01-research.md)). The page says so. The use this project found for the solved mathematics is what the results show together: finding them was beyond people, and checking them was not.
+- "Unify the global community of mathematicians" cannot be established by any study this project could specify. C4 tests something smaller and says so.
+- No mathematician has read the Riemann proof through, the AI systems that found these results are not public, and a checked proof is not an understood one. These are stated on the page as facts.
+
+## How it was made
+
+The prompt asked for the working methods described by the Claude Code team in late 2026. [The research notes](docs/01-research.md) list them with sources. The ones this project leans on:
+
+| Practice | Here |
+| --- | --- |
+| Give the model a way to verify its own work | `./verify` is the definition of done; nothing is reported that it does not print |
+| State outcomes, constraints and verification, not steps | [Success criteria](docs/02-success-criteria.md) written and frozen before building |
+| Reviewers with fresh context that know nothing of each other | The second checker was written blind from a brief; the Dragon reviewed with none of the builder's reasoning |
+| Loops with a machine-checked exit | Build, verify, attack, log; stop only when the verifier passes and no critical finding is open |
+| Keep agent-ready knowledge in the repository | [`CLAUDE.md`](CLAUDE.md) |
+
+Also used, as the prompt suggested: the Campaign Mode **Council** reviewed the plan before building and raised 24 objections, all accepted ([dispositions](docs/03-council.md)); the Campaign Mode **Dragon** attacked the finished work ([findings](proof/findings.json)); and **AISP** was used for the success criteria and for every agent-to-agent brief ([`specs/`](specs/)).
+
+Whether this has been done before: three searches found no earlier page that lets non-specialists check these results, and no earlier ledger-and-verifier treatment of a claim like this one. That is "no precedent found", not proof that there is none.
 
 ## Layout
 
-| Path | Contents |
+| Path | What it is |
 | --- | --- |
-| `docs/00-prompt.md` | The original prompt, verbatim |
-| `docs/01-research.md` | What was proved in 2026, what it can do, how the Claude Code team works, the two communities |
-| `docs/02-success-criteria.md` | What counts as success, fixed before building |
-| `specs/success-criteria.aisp` | The same criteria in AISP, for agents |
+| [`site/index.html`](site/index.html) | The page. One file. |
+| [`verify`](verify) | Replays the ledger and prints the verdict. |
+| [`proof/ledger.json`](proof/ledger.json) | Every statement, with its status and its evidence. |
+| [`proof/sources.json`](proof/sources.json) | The sources, with retrieval date and SHA-256. |
+| [`proof/findings.json`](proof/findings.json) | The Dragon's findings and what was done about each. |
+| [`kernel/`](kernel/) | The two independent checkers (Python and Node). |
+| [`data/`](data/) | The counterexample's formulas and the grid's construction. |
+| [`tools/`](tools/) | The page-code test, the verifier's self-test, the source re-fetcher, the study scorer. |
+| [`specs/`](specs/) | Criteria and agent briefs in AISP; the list of facts to compute. |
+| [`docs/00-prompt.md`](docs/00-prompt.md) | The original prompt. |
+| [`docs/01-research.md`](docs/01-research.md) | What was proved in 2026, what it can do, how the Claude Code team works. |
+| [`docs/02-success-criteria.md`](docs/02-success-criteria.md) | The frozen criteria and the verdict rule. |
+| [`docs/03-council.md`](docs/03-council.md) | The Council's objections and dispositions. |
+| [`docs/04-iterations.md`](docs/04-iterations.md) | What happened in each iteration, including what went wrong. |
+| [`docs/05-study-protocol.md`](docs/05-study-protocol.md) | How to settle the five sorries with real people. |
+
+## Credit
+
+The mathematics is the work of Levent Alpöge, Philippe Voinov, Saul Reynolds-Haertle and the Claude models they worked with; of Shuhong Gao and Ed Pegg, whose written-out versions were used; of Andrew Sutherland, Luke Sernau, the Lean FRO and the Mathlib Initiative, who checked and re-checked the Riemann proof; and of Keller, Riemann, Hadamard, Robin, Schoenfeld, Miller and Bach before them. This repository adds no mathematics. It was written by Claude (Anthropic) at the request of the repository's owner, which is one more reason to run the checks.
