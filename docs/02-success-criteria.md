@@ -1,0 +1,92 @@
+# Success criteria
+
+Written 2026-12-11, before anything was built. The machine-readable version is [`specs/success-criteria.aisp`](../specs/success-criteria.aisp); if the two disagree, this page is wrong and gets fixed.
+
+## What is being claimed
+
+The hypothesis in the prompt makes four claims:
+
+| | Claim | Kind |
+| --- | --- | --- |
+| H1 | The solved math can be used to do something that helps people significantly. | Partly constructive: a use can be built and shown to work. Whether the help is significant is a fact about people. |
+| H2 | Regular people can appreciate it, and it would blow their minds. | A fact about people. |
+| H3 | It would unify mathematicians who embraced AI and those upset by it. | A fact about people. |
+| H4 | It would calm people afraid of AI and give them hope. | A fact about people. |
+
+A claim about how people will react can only be settled by asking people. Nothing run from a terminal can settle H2, H3 or H4, and I will not report them as proved on the strength of my own reasoning or of simulated readers. What can be done here is to build the thing, prove everything about it that is provable, and reduce the rest to a test with thresholds fixed in advance.
+
+The research also ruled out one reading of H1. No single 2026 theorem, used as a tool, yet gives a regular person a significant benefit ([research notes, section 2](01-research.md)). The use this project builds is the one the research supports: letting a person check, on their own device, results that a machine found and no person could have, and so see for themselves that checking a far more capable machine is possible.
+
+## The method
+
+The hypothesis is treated the way the 2026 proofs were treated.
+
+- It is broken into a tree of smaller statements, kept in `proof/ledger.json`.
+- Each leaf is one of three things: **checked** (a program decides it, and anyone can rerun the program), **cited** (a named primary source says it, and the fetched copy's SHA-256 is recorded), or **sorry** (not established, stated openly, with the procedure that would establish it). `sorry` is the word Lean uses for a gap left in a proof.
+- One command, `./verify`, replays every checked leaf and prints the tree and the count of sorries. That command is the definition of done.
+- The mathematical checks are written twice, in two languages, by two agents that do not see each other's work. They must agree. The Riemann proof was believed for the same reason: independent kernels agreed.
+
+## Criteria
+
+### A. Decided by `./verify` (all must pass)
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| A1 | **Real.** Every exhibit is built from a result first obtained in 2026, with its primary source recorded. | Each exhibit in the ledger names a source URL, a retrieval date and the SHA-256 of the copy that was read. |
+| A2 | **True.** Every mathematical statement the artifact makes is re-derived with exact arithmetic by two independently written checkers that agree. | Both checkers run; their result files must be identical on every shared fact. |
+| A3 | **Traceable.** Every figure and factual statement in the artifact maps to a ledger leaf that is checked or cited. | The artifact tags each fact with a ledger id. A number of three or more digits outside a tagged element fails the build. Every tag must resolve. |
+| A4 | **Self-contained.** One file, working offline, with no AI inside it, no network requests and no tracking. | Static scan for network APIs and externally loaded resources. Plain links to sources are allowed. |
+| A5 | **Checkable by the visitor, and able to fail.** Each exhibit runs its check on the visitor's device, and a tampered input makes the check fail. | The artifact's own check code is executed headlessly: it must agree with the two checkers on the true data and reject every mutated input in a fixed set. |
+| A6 | **Honest about limits.** The artifact says what it does not show. | Seven required disclosures, listed below, must each be present as a tagged ledger leaf. |
+| A7 | **Plain.** A reader with no mathematics beyond school arithmetic can follow it. | Flesch–Kincaid grade of the visible prose at most 9. No term from the project's jargon list appears without an explanation in the same exhibit. |
+
+Required disclosures for A6:
+
+1. The Riemann proof cannot be checked on a phone; the visitor is testing consequences of it, and others ran the full check.
+2. No mathematician has yet read the Riemann proof through, and no paper accompanies it.
+3. The check covers Dirichlet L-functions only.
+4. Being checked is not the same as being understood.
+5. The practical benefit of each individual theorem is small today.
+6. Several 2026 claims are unverified or disputed, and the artifact does not rely on them.
+7. The page cannot show that it changes how anyone feels about AI; that needs a study.
+
+### B. Decided by independent reviewers
+
+| | Criterion | How it is decided |
+| --- | --- | --- |
+| B1 | **Survives attack.** | The Dragon, given the artifact, the criteria and the ledger but none of my reasoning, reports no open finding it rates critical. Every finding is logged with what was done about it. |
+| B2 | **Plan reviewed.** | The Council reviews these criteria and the plan before building. Each objection is logged with a disposition. |
+
+### C. Decided only by people (each starts as a `sorry`)
+
+Thresholds are fixed now. The artifact carries the questionnaire; answers stay on the visitor's device unless they choose to copy them out.
+
+| | Claim | Test | Threshold |
+| --- | --- | --- | --- |
+| C1 | H2, appreciate | Non-mathematicians use the artifact unaided, then say in one sentence what they checked. | At least 30 participants; at least 80% complete two of the three checks and give a correct sentence. |
+| C2 | H2, mind-blown | "How surprising was this?" on a 1–5 scale, asked after. | Median of 4 or more. |
+| C3 | H4, calm and hope | Two 1–5 items asked before and after: "I worry people will not be able to tell when AI is wrong" and "I feel hopeful about what AI could do for people." | Mean within-person change of −0.5 or lower on worry and +0.5 or higher on hope, among at least 30 participants who answered 3 or more on worry beforehand. |
+| C4 | H3, unify | Mathematicians who describe themselves as welcoming AI in mathematics, and those who describe themselves as troubled by it, rate "I agree with this page's central claim" and "I would share this with a colleague who disagrees with me about AI" on 1–5 scales. | At least 10 in each group; both group means 4 or more on the first item; group means differ by less than 1 point. |
+| C5 | H1, significant help | Asked two weeks later: "Have you since asked an AI for an answer you could check, or checked one, because of this?" | At least 30% yes among those reached. |
+
+C4 tests agreement with one page by two samples. The prompt's wording is "unify the global community", which no study of this size can establish. C4 is the nearest claim that can be tested, and the gap is stated here so it is not mistaken for the original.
+
+## The verdict rule
+
+- **Constructive part proved**: every A criterion passes and B1 passes.
+- **Hypothesis supported**: the above, and C1 to C5 meet their thresholds with real participants.
+- **Hypothesis not supported**: the constructive part holds but a C threshold is missed with an adequate sample.
+
+Only the first is within reach of this project on its own. The final report states which of the three applies and gives the sorry count. It never rounds up.
+
+## Iteration and stopping
+
+Each iteration is: build or repair, run `./verify`, hand the result to the Dragon, log findings. The work stops when `./verify` passes and the Dragon has no open critical finding. If that has not happened after five iterations, the work stops anyway and the report says so.
+
+## Changing these criteria
+
+The Council reviews this page before building starts, and changes made then are listed below. After the tag `criteria-frozen`, a criterion may be changed only by an entry in the amendments list giving the reason, and never in order to make a failing check pass.
+
+### Amendments
+
+None yet.

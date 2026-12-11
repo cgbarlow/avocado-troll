@@ -1,0 +1,101 @@
+𝔸1.0.avocado-troll.success-criteria@2026-12-11
+γ≔avocado-troll.hypothesis.verdict
+ρ≔⟨criteria,ledger,verdict,preregistration⟩
+⊢A∧B⇒Constructive
+
+⟦Ω:Meta⟧{
+  ∀D∈AISP:Ambig(D)<0.02
+  Target≜AI-Agents
+  ;; invariants every agent working on this project must preserve
+  ∀c∈Claim:status(c)∈Status
+  ∀c∈Claim:kind(c)≡human⇒status(c)≢checked
+  ∀v∈Verdict:v≡supported⇒∀c∈C:status(c)≡measured∧meets(c)
+  ∀x∈Criterion:frozen⇒¬weaken(x)
+  ¬∃r∈Report:rounds_up(r)
+}
+
+⟦Σ:Types⟧{
+  Hyp≜{H1,H2,H3,H4}
+  A≜{A1,A2,A3,A4,A5,A6,A7}
+  B≜{B1,B2}
+  C≜{C1,C2,C3,C4,C5}
+  Criterion≜A∪B∪C
+  Kind≜{constructive,human}
+  Status≜{checked,cited,sorry,measured}
+  Verdict≜{constructive_proved,supported,not_supported,incomplete}
+  Exhibit≜{jacobian,hadamard668,riemann}
+  Checker≜{kernel_a,kernel_b}
+  Source≜⟨url:𝕊,retrieved:𝕊,sha256:𝕊⟩
+  Leaf≜⟨id:𝕊,text:𝕊,status:Status,source:Maybe⟨Source⟩,check:Maybe⟨𝕊⟩,discharge:Maybe⟨𝕊⟩⟩
+  Disclosure≜{d_phone,d_unread,d_scope,d_understanding,d_benefit,d_unverified,d_feelings}
+  Finding≜⟨id:𝕊,severity:Severity,open:𝔹,disposition:𝕊⟩
+  Severity≜{critical,major,minor}
+  Sample≜⟨n:ℕ,real_people:𝔹⟩
+}
+
+⟦Γ:Rules⟧{
+  ;; map from hypothesis to criteria
+  tests(H1)≜{A1,A2,A5,C5}
+  tests(H2)≜{A7,C1,C2}
+  tests(H3)≜{A6,C4}
+  tests(H4)≜{A4,A6,C3}
+
+  ;; A: decided by ./verify
+  A1⇔∀e∈Exhibit:first_obtained(e)≡2026∧source(e)∈Source
+  A2⇔∀e∈Exhibit:∀f∈facts(e):result(kernel_a,f)≡result(kernel_b,f)∧result(kernel_a,f)≡⊤
+  A3⇔∀t∈tags(artifact):∃l∈Leaf:l.id≡t∧l.status∈{checked,cited}
+  A3⇒∀n∈numbers(artifact):digits(n)≥3⇒tagged(n)
+  A4⇔files(artifact)≡1∧network_calls(artifact)≡∅∧external_resources(artifact)≡∅
+  A5⇔∀e∈Exhibit:page_check(e,true_data)≡⊤∧∀m∈mutations(e):page_check(e,m)≡⊥
+  A6⇔∀d∈Disclosure:rendered(d)∧tagged(d)
+  A7⇔fk_grade(prose(artifact))≤9∧∀w∈jargon:used(w,e)⇒explained(w,e)
+
+  ;; B: decided by independent reviewers
+  B1⇔∀f∈findings(dragon):f.severity≡critical⇒¬f.open
+  B2⇔∀o∈objections(council):logged(o)∧disposed(o)
+  independent(kernel_b)⇔¬seen(author(kernel_b),source(kernel_a))
+  independent(dragon)⇔¬seen(dragon,reasoning(builder))
+
+  ;; C: decided only by people; thresholds fixed 2026-12-11
+  ∀c∈C:kind(c)≡human
+  ∀c∈C:¬∃s∈Sample:s.real_people⇒status(c)≡sorry
+  C1⇔n≥30∧share(completed≥2∧sentence_correct)≥0.80
+  C2⇔median(surprise)≥4
+  C3⇔n≥30∧pre(worry)≥3∧mean(Δworry)≤−0.5∧mean(Δhope)≥0.5
+  C4⇔n(welcoming)≥10∧n(troubled)≥10∧mean(agree,welcoming)≥4∧mean(agree,troubled)≥4∧|mean(agree,welcoming)−mean(agree,troubled)|<1
+  C5⇔share(checked_an_ai_answer_since)≥0.30
+
+  ;; stopping
+  stop⇔(verify≡⊤∧B1)∨iteration≥5
+}
+
+⟦Λ:Funcs⟧{
+  sorries≜λledger.|{l∈ledger:l.status≡sorry}|
+  verdict≜λ(a,b1,c).case[
+    ¬(∀x∈A:a(x))∨¬b1 → incomplete,
+    ∀x∈C:measured(x)∧c(x) → supported,
+    ∃x∈C:measured(x)∧¬c(x) → not_supported,
+    ⊤ → constructive_proved
+  ]
+  report≜λledger.⟨verdict(a,b1,c),sorries(ledger),findings(dragon)⟩
+}
+
+⟦Χ:Errors⟧{
+  ε_simulated≜⟨sample.real_people≡⊥∧status(c)≡measured,reject∧status(c)←sorry⟩
+  ε_untraced≜⟨∃n∈numbers(artifact):digits(n)≥3∧¬tagged(n),fail(A3)⟩
+  ε_disagree≜⟨∃f:result(kernel_a,f)≢result(kernel_b,f),fail(A2)∧investigate_both⟩
+  ε_weaken≜⟨frozen∧edit(Criterion)∧¬amendment_logged,revert⟩
+  ε_overclaim≜⟨report.verdict≻verdict(a,b1,c),reject⟩
+}
+
+⟦Ε⟧⟨
+δ≜0.80
+φ≜100
+τ≜◊⁺⁺
+⊢A:7_criteria:decided_by_verify
+⊢B:2_criteria:decided_by_reviewers
+⊢C:5_criteria:decided_by_people:status_sorry
+⊢Disclosure:7
+⊢Ambig<0.02
+∎
+⟩
