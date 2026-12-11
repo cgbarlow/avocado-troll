@@ -14,7 +14,9 @@ The idea the page teaches is one sentence: **ask a machine for an answer you can
 
 ## Status
 
-**Iteration 2, and not satisfactory.** All eight machine-decided criteria pass and the Dragon's second review is under way. But the owner, the first real reader, found no delight, wonder or hope in the page, and a second Council found that the criteria aim at honesty and leave most of the hypothesis untouched ([its assessment](docs/06-council-criteria-review.md)). The criteria are being reconsidered before anything more is built.
+**Changing direction.** The owner, the first real reader, found no delight or wonder in the iteration-2 checking page, and has set a new goal: wonder, made from these findings, visually striking and new. "Helps humanity significantly" is no longer required. A third Council proposed one piece, ["Three Lights"](docs/07-council-wonder.md), and a first live 3D prototype is in [`prototypes/three-lights.html`](prototypes/three-lights.html). The checking page below still passes all eight machine-decided criteria and becomes the evidence underneath the piece.
+
+![A sheet of glowing lines with three white lights, drawn from the 2026 recipe](docs/img/three-lights-prototype.jpg)
 
 Run `./verify` to see the current state for yourself. It needs Python 3 and Node 20 or later, no packages, and about 20 seconds.
 

@@ -117,3 +117,22 @@ The owner asked the Council to review the criteria against the hypothesis. Its a
 - The criteria dropped the prompt's own stop rule: the owner's satisfaction.
 
 It recommends renaming the verdicts, adding the owner's reaction and a small first-readers round as gates, adding six design requirements that a reviewer can fail but never pass on a reader's behalf, and a second research pass. Nothing in A, B or C would be loosened. The criteria are unchanged until the owner decides.
+
+## The owner's direction, a third Council, and a first prototype (2026-12-12)
+
+The owner read the second Council's recommendations and replied: "better but this just sounds like you're improving the audit. i accept if we can't significantly help humanity. instead leads into creating wonder based on these findings. something visually strikign that's never been seen before."
+
+So the direction changed, by the owner's decision. "Helps humanity significantly" is released. The goal is wonder, made from the 2026 findings, visual and new. Asked during the session whether that means pictures or full 3D, the answer given was full 3D, live.
+
+Before the Council sat, three sketches were rendered from the project's own data ([07-council-wonder.md](07-council-wonder.md)). Two things were learned by drawing and not by reasoning:
+
+- A flat cut through space that passes through the three points of the 2026 counterexample, with lines joining points the recipe sends to the same height, width or depth, is striking on its own. Nobody designed it.
+- The obvious 3D idea, "one ball over there is three bubbles here", is wrong. The picture is thin curtains running off to infinity.
+
+One more fact turned up and was checked in exact arithmetic at ten rational points: the three points are not alone. Every point (x, −3/(2x), 13/(2x²)) lands on the same place as (0, 0, −1/(4x²)). So there are three whole strands of matching points, and the three lights can travel along them together. This is not yet in either checker or in the ledger.
+
+The Council recommended one piece, "Three Lights", with four criteria: five seconds; only the mathematics; true about being new; the owner looks at it.
+
+A first live prototype is at [`prototypes/three-lights.html`](../prototypes/three-lights.html). It is one file with the same network ban as the checking page. The device's graphics chip draws a sheet of glass turning in a dark room, covered in the lines, with three lights travelling along their strands and a haze that glows wherever the recipe sends a point near the place the lights share. The drawing code is generated when the page opens from the same recipe text as `data/jacobian.json`. A closed drawer, "Is this real?", shows the recipe and works out exactly where the three lights go.
+
+What it is not yet: checked by `./verify`, recorded in the ledger, tested on a phone, or searched for precedent. It makes no claim to be the first picture of this map. The criteria are unchanged until the owner has looked at it.
