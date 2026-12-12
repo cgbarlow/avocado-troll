@@ -70,14 +70,28 @@
    "date": "2026-12-12",
    "seen": "The ring of towers is drawn above the label and is not covered. The rail now has one more row: the room's place and the button to start again sit under the four buttons that move. The label and rail together cover a little more than half the screen.",
    "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
+  },
+  {
+   "what": "by eye, and measured by the page's own frame counter: one change of room, from room one to room two, after pressing \"Go on\"",
+   "seen_as": "a browser window 1416 by 707, the size of a laptop screen",
+   "device": "Chrome 155 on a Linux desktop",
+   "real_device": false,
+   "width": 1416,
+   "height": 707,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "seen": "Two pictures of the screen were taken while the row of rooms was moving. In the first, room one's picture and label are sliding off to the left and room two's label is coming in from the right; both pictures are being drawn. In the second, room two is almost in place and its towers have begun to rise; the edge of room one's rail is still in view at the left. Nothing flashed, went blank or jumped.",
+   "measured": "The row moved 1416 pixels in about 0.94 seconds, easing in and out: 97 px after 146 ms, 874 px after 303 ms, 1216 px after 463 ms, 1353 px after 627 ms, at rest by 942 ms. The page drew 88 frames in the 1.5 seconds from the press.",
+   "not_done": "No moving capture was kept as a file. A headless browser on this machine was tried for one and drew too slowly to show what a visitor sees, so nothing from it is recorded.",
+   "page_sha256": "c7aa83405c913699b92e5042f3469636d4b78ad54c2cf0f25d168e120786141e"
   }
  ],
  "owed": [
   "a real phone (only the owner can supply one)",
   "a real wall display",
-  "a look by eye at each change of room (G3)",
   "a half-hour run with the memory in use at the start and the end (G8)",
-  "a frame of 3840 by 2160 at pixel ratio 2 was tried on this desktop: it drew too slowly for the look to be trusted, and nothing is recorded for it"
+  "a frame of 3840 by 2160 at pixel ratio 2 was tried on this desktop: it drew too slowly for the look to be trusted, and nothing is recorded for it",
+  "a moving capture of a change of room, kept as a file (G3): the look by eye is recorded, the file is not"
  ],
  "earlier": [
   {
