@@ -47,7 +47,7 @@ DISCLOSURES = ["d_phone", "d_unread", "d_scope", "d_understanding", "d_benefit",
                "d_feelings", "d_residual_trust", "d_closed_models", "d_disputed"]
 # leaves that say the Riemann proof has been checked: the dispute must be stated in the same section (A6, amended)
 SAYS_CHECKED = ["ceiling.credit", "unread.what", "rh.kernels", "sum.facts"]
-HUMAN = ["C1", "C2", "C3", "C4", "C5"]
+HUMAN = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 HABIT = "ask a machine for an answer you can check"
 EXHIBIT_SECTIONS = ["rung-1", "rung-2", "rung-3"]
 CSP = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; "
@@ -1009,6 +1009,29 @@ def check_pieces(res, K, ledger, html, page):
                   all(sizes.values()) and len(clean) == len(walks) and not posed,
                   "; ".join([f"no walk at the size of {k}" for k, ok in sizes.items() if not ok] + [f"{len(walks) - len(clean)} walk(s) found something cut off, or scrolling, or too few screens"] * (len(clean) != len(walks)) + [f"recorded as a device: {p}" for p in posed]))
 
+    # ---- W7: why it matters. Each room's people open with why people cared; room four carries the passage on what it means
+    # that a machine found these and a person can check them. Whether a worry is fairly stated is for the reviewer.
+    w7_closing_passage = []
+    for name in PIECES + [CLOSING]:
+        w7_layer = [i for i in lay.items if i["piece"] == name and i["people"] and i["tag"] in ("h4", "p")]
+        w7_heads = [n for n, i in enumerate(w7_layer) if i["tag"] == "h4"]
+        w7_shaped = len(w7_heads) == 2 and w7_heads[0] == 0 and w7_layer[0]["text"] == "Why people cared"
+        w7_told = [leaves.get(c, {}) for i in (w7_layer[1:w7_heads[1]] if w7_shaped else []) for c in i["claims"]]
+        res.check("W7", f"{name}: the people open with why people cared, under that name: at least two cited statements from before 2026 that name who, one of them with a year",
+                  len(w7_told) >= 2 and all(l.get("status") == "cited" and l.get("era") == "before" and l.get("sources") and l.get("people") for l in w7_told)
+                  and any(re.fullmatch(r"1[0-9]{3}", k) for l in w7_told for k in l.get("values", {})), f"{len(w7_told)} statements under the heading")
+        if name == CLOSING and w7_shaped and w7_layer[w7_heads[1]]["text"] == "What it means that a machine found it":
+            w7_closing_passage = [leaves.get(c, {}) for i in w7_layer[w7_heads[1] + 1:] for c in i["claims"]]
+    w7_views = [l for l in w7_closing_passage if l.get("kind") == "illustration" and l.get("view") is True]
+    w7_cited = [l for l in w7_closing_passage if l.get("status") == "cited" and l.get("sources")]
+    w7_stances = {l.get("stance") for l in w7_cited}
+    res.check("W7", "one passage says what it means that a machine found these and a person can check them: every sentence cited, but for at most one marked as the page's own view; "
+                    "one is a worry or a criticism in a named person's quoted words, and one says where the comfort of checking stops",
+              len(w7_cited) >= 3 and len(w7_cited) + len(w7_views) == len(w7_closing_passage) and len(w7_views) <= 1 and {"worry", "limit"} <= w7_stances,
+              f"{len(w7_closing_passage)} statements, {len(w7_cited)} w7_cited, w7_stances: {sorted(s for s in w7_stances if s)}")
+    res.check("W7", 'the study asks "In one sentence, why does it matter?"; the answer is recorded, and the scorer never reads it',
+              '<label for="post-why">In one sentence, why does it matter?<textarea id="post-why"' in html and "a.why = " in html and '"why"' not in read("tools/study_analyze.py"))
+
     # ---- G4: the layers by name. One step down, every picture room tells the same things under the same names in the same order.
     LAYERS = [("the picture, in words", r'<p class="seen"[^>]*>The picture, in words\.'), ("the people", r'<div class="people"[^>]*>\s*<h3[^>]*>The people\b'),
               ("what it is for", r'<div class="use"[^>]*>\s*<h3[^>]*>What is [^<]*for\?</h3>'), ("try it yourself", r'<div class="tryit"[^>]*>\s*<h3[^>]*>Try it yourself</h3>'),
@@ -1466,7 +1489,9 @@ def check_ledger(res, K, ledger, sources, page, html, allow_unchecked):
     res.check("A8", "both statements of the habit can be seen: not hidden, not folded away", shown, " | ".join(hiding[:3] + folded("habit.start") + folded("habit.end")))
     examples = [l for l in ledger["leaves"] if l["id"].startswith("ex.") and l["kind"] == "illustration" and l["id"] in used]
     named = [l["id"] for l in examples if all(re.search(r"\bThen\b", s) and re.search(r"\bAsk\b", s) for s in l.get("says", [""]))]
-    res.check("A8", "three everyday examples each say what to ask for and what the check is", len(named) >= 3, ", ".join(named))
+    # every example must, not just three of them: a fourth example once let an emptied one through (found by the self-test)
+    res.check("A8", "at least three everyday examples, and every example on the page says what to ask for and what the check is", len(named) >= 3 and len(named) == len(examples),
+              "named: " + ", ".join(named) + "; not: " + ", ".join(l["id"] for l in examples if l["id"] not in named))
     return leaves
 
 
@@ -1799,7 +1824,7 @@ def main():
     check_reviews(res)
 
     A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
-    W = ["W1", "W2", "W3", "W4", "W6"]      # W5 is the owner's alone and is never decided here
+    W = ["W1", "W2", "W3", "W4", "W6", "W7"]      # W5 is the owner's alone and is never decided here
     G = sorted(G_TITLES)
     g_fail = [c for c in G if c in res.criteria and not res.passed(c)]
     a_ok = all(res.passed(c) for c in A + W) and not g_fail
@@ -1842,7 +1867,7 @@ def main():
               "A4": "Self-contained", "A5": "Checkable by the visitor, and able to fail", "A6": "Honest about limits",
               "A7": "Plain and usable", "A8": "Carries over", "B1": "Survives attack (the Dragon)", "B2": "Plan reviewed (the Council)",
               "W1": "Picture first", "W2": "Only the mathematics", "W3": "In three dimensions, moved by the visitor", "W4": "True about being new",
-              "W6": "Says what it is for",
+              "W6": "Says what it is for", "W7": "Says why it matters",
               "C": "Statements about people are honestly marked"}
     print("avocado-troll: replaying the ledger\n")
     for c in A + W + ["C", "B1", "B2"]:

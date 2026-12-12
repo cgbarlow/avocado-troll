@@ -201,15 +201,16 @@ function boot(opts = {}) {
   }
   // What the page code may put in a box: figures, the recipe's own characters, and, in the answers box,
   // the answers and nothing else. Words of the script's own are not among them.
-  const ANSWER_KEYS = ['page', 'version', 'group', 'checks_completed', 'pre_worry', 'pre_hope', 'pre_overall', 'post_surprise', 'post_worry', 'post_hope', 'post_overall', 'post_agree', 'post_share', 'sentence'];
+  const ANSWER_KEYS = ['page', 'version', 'group', 'checks_completed', 'tasks_right', 'pre_worry', 'pre_hope', 'pre_overall', 'post_surprise', 'post_worry', 'post_hope', 'post_overall', 'post_agree', 'post_share', 'post_learn', 'post_show', 'sentence', 'why'];
   function boxValueOk(t, v) {
     if (t.id !== 'answers-text') return /^[0-9xyz+\-*^()\/., ]*$/.test(v);
     try {
       const a = JSON.parse(v), groups = raws.filter(e => e.tag === 'option').map(e => e.attrs.value).filter(Boolean);
       const scale = x => x === null || [1, 2, 3, 4, 5].includes(x);
-      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'wild-and-exact' && a.version === 4 && (a.group === null || groups.includes(a.group))
+      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'wild-and-exact' && a.version === 5 && (a.group === null || groups.includes(a.group))
         && Object.keys(a.checks_completed).join() === 'rung1,rung2,rung3' && Object.values(a.checks_completed).every(x => typeof x === 'boolean')
-        && ANSWER_KEYS.slice(4, 13).every(k => scale(a[k])) && (a.sentence === null || a.sentence === byId['post-sentence'].value.trim());
+        && Object.keys(a.tasks_right).join() === 'lights,voices,ceiling' && Object.values(a.tasks_right).every(x => typeof x === 'boolean')
+        && ANSWER_KEYS.slice(5, 16).every(k => scale(a[k])) && (a.sentence === null || a.sentence === byId['post-sentence'].value.trim()) && (a.why === null || a.why === byId['post-why'].value.trim());
     } catch (e) { return false; }
   }
   const guard = {
@@ -445,7 +446,7 @@ if (A) {
       if (s.attrs.role !== 'radiogroup' || !A.raws.some(e => e.id === q) || radios.map(r => r.attrs.value).join('') !== '12345' || radios.some(r => r.id !== name + '-' + r.attrs.value)) bad.push(q || '?');
     }
     const loose = A.raws.filter(e => e.tag === 'input' && e.attrs.type === 'radio' && !scales.some(s => s.attrs['aria-labelledby'] === e.attrs.name + '-q')).length;
-    return scales.length === 9 && !bad.length && !loose ? true : 'wrong: ' + bad.join(', ') + (loose ? '; ' + loose + ' answer buttons outside a group' : '');
+    return scales.length === 11 && !bad.length && !loose ? true : 'wrong: ' + bad.join(', ') + (loose ? '; ' + loose + ' answer buttons outside a group' : '');
   }, 'A7');
   test('the page\'s table of printed lines and this test\'s table of what each line means cover the same lines', () => {
     const missing = [], extra = [];
@@ -1122,6 +1123,23 @@ test('“Start again”, pressed in any room after the first, at any depth, retu
   }
   return true;
 }, 'G8');
+
+if (A) {
+  test('answers: a task counts as right only once the page has marked it PASS, and a wrong answer never counts', () => {
+    const T = boot(), tried = (name, v) => { T.type('try-' + name + '-in', v); T.press('try-' + name + '-run'); return T.answers().tasks_right; };
+    if (!same(Object.values(T.answers().tasks_right), [false, false, false])) return 'a task counted before it was tried';
+    for (const [name, wrong] of [['lights', '1/4'], ['voices', '++++'], ['ceiling', '167']]) { const r = tried(name, wrong); if (r[name] !== false) return name + ': a wrong answer counted'; }
+    const steps = [['ceiling', '168', [false, false, true]], ['lights', '-1/4', [true, false, true]], ['voices', '+--+', [true, true, true]], ['voices', '++++', [true, true, true]]];
+    for (const [name, v, want] of steps) { const r = tried(name, v); if (!same([r.lights, r.voices, r.ceiling], want)) return name + ' ' + v + ': ' + JSON.stringify(r); }
+    return true;
+  }, 'C');
+  test('answers: the two questions for young visitors and for galleries, and why it matters, are recorded as given', () => {
+    const T = boot();
+    T.type('q-group', 'young-12-16'); T.raw('post-learn-5').checked = true; T.raw('post-show-2').checked = true; T.type('post-why', '  Because you can check it.  ');
+    const a = T.answers();
+    return a.group === 'young-12-16' && a.post_learn === 5 && a.post_show === 2 && a.post_share === null && a.why === 'Because you can check it.' && a.sentence === null || JSON.stringify(a);
+  }, 'W7');
+}
 
 // ---------- try it yourself (G6): the test does each sum its own way, and the page must agree, and must fail every other answer ----------
 if (A) {

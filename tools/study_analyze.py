@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scores real study answers against the thresholds fixed in docs/02-success-criteria.md (C1 to C5).
+"""Scores real study answers against the thresholds fixed in docs/02-success-criteria.md (C1 to C7).
 
 Input: a JSON Lines file, one participant per line. Each line is the text a participant copied out of
 the page (or the comparison form), with these fields added by whoever runs the study:
@@ -7,6 +7,13 @@ the page (or the comparison form), with these fields added by whoever runs the s
     "arm"               "page" or "news"         which version the person saw
     "sentence_correct"  true / false             page arm: is their one-sentence answer right? (rated by a person)
     "followup"          "yes" / "no" / null      answer two weeks later; null if not reached
+    "guardian_consent"  true                     young visitors (group "young-12-16") only: a parent or guardian agreed and sent
+                                                 the answers. A row without it is left out and counted as left out.
+    "reached_room_six"  false                    young visitors only: add a row with this, the group and the consent for each one
+                                                 who began and sent nothing. A row copied from the page counts as having reached it.
+
+A young visitor's row holds no name, no age (the group is the age band) and no free text beyond the two one-sentence answers.
+The answer to "why does it matter?" is read and reported by a person. This script never reads it.
 
     python3 tools/study_analyze.py answers.jsonl
     python3 tools/study_analyze.py --selftest      runs on made-up rows to test this script; not results
@@ -18,6 +25,7 @@ import statistics
 import sys
 
 MIN_N, MIN_MATH = 30, 10
+MIN_YOUNG, MIN_GALLERY = 10, 3
 
 
 def mean(xs):
@@ -79,7 +87,28 @@ def analyse(rows):
     yes = mean([1.0 if x == "yes" else 0.0 for x in f])
     out["C5"] = {"n": len(f), "yes_rate": yes, "adequate": len(f) >= MIN_N, "met": len(f) >= MIN_N and yes >= 0.3}
 
-    if all(out[c]["met"] for c in out):
+    # C6: at least 10 visitors aged 12 to 16, each with a guardian's consent; 80% reach room six; 60% get one task right;
+    # the median answer to "This made me want to learn more mathematics" is 4 or more
+    young_all = [r for r in rows if r.get("group") == "young-12-16"]
+    young = [r for r in young_all if r.get("guardian_consent") is True]
+    reached = [r for r in young if r.get("reached_room_six", True) is not False]
+    right = [r for r in reached if any(v is True for v in (r.get("tasks_right") or {}).values())]
+    learn = [r["post_learn"] for r in reached if complete(r, ["post_learn"])]
+    med6 = statistics.median(learn) if learn else None
+    ok6 = len(young) >= MIN_YOUNG
+    out["C6"] = {"n": len(young), "left_out_no_consent": len(young_all) - len(young), "reach_rate": len(reached) / len(young) if young else None,
+                 "task_rate": len(right) / len(young) if young else None, "median_learn": med6, "adequate": ok6,
+                 "met": ok6 and len(reached) / len(young) >= 0.8 and len(right) / len(young) >= 0.6 and med6 is not None and med6 >= 4}
+
+    # C7: at least 3 people who choose what a gallery shows; the median answer to "I would show this to our visitors" is 4 or more
+    show = [r["post_show"] for r in rows if r.get("group") == "gallery" and complete(r, ["post_show"])]
+    med7 = statistics.median(show) if show else None
+    out["C7"] = {"n": len(show), "median_show": med7, "adequate": len(show) >= MIN_GALLERY, "met": len(show) >= MIN_GALLERY and med7 >= 4}
+
+    hypothesis = ("C1", "C2", "C3", "C4", "C5")
+    out["vision"] = ("met" if out["C6"]["met"] and out["C7"]["met"] else
+                     "not met" if any(out[c]["adequate"] and not out[c]["met"] for c in ("C6", "C7")) else "undecided: at least one sample is too small")
+    if all(out[c]["met"] for c in hypothesis):
         out["verdict"] = "hypothesis supported (provided ./verify also reports the constructive part proved)"
     elif out["C3"]["backfire"] or any(out[c]["adequate"] and not out[c]["met"] for c in ("C1", "C2", "C3", "C4", "C5")):
         out["verdict"] = "hypothesis not supported"
@@ -105,7 +134,22 @@ def selftest():
     assert analyse(no_gain_over_news)["C3"]["met"] is False
     split = good[:60] + [{"group": "math-welcoming", "post_agree": 5, "post_share": 5}] * 10 + [{"group": "math-troubled", "post_agree": 2, "post_share": 2}] * 10
     assert analyse(split)["C4"]["met"] is False
-    print("SELF-TEST ON MADE-UP ROWS. THESE ARE NOT RESULTS. The scoring rules behave as written: 5 of 5 cases.")
+    def young(learn=5, right=True, consent=True, reached=True):
+        row = {"group": "young-12-16", "post_learn": learn, "tasks_right": {"lights": right, "voices": False, "ceiling": False}}
+        if consent:
+            row["guardian_consent"] = True
+        return row if reached else {"group": "young-12-16", "guardian_consent": True, "reached_room_six": False}
+    gallery = [{"group": "gallery", "post_show": 4}] * 3
+    r = analyse(good + [young()] * 10 + gallery)
+    assert r["C6"]["met"] and r["C7"]["met"] and r["vision"] == "met" and r["verdict"].startswith("hypothesis supported"), r
+    assert analyse([young()] * 9 + gallery)["vision"].startswith("undecided")
+    assert analyse([young(consent=False)] * 10)["C6"] == dict(analyse([])["C6"], left_out_no_consent=10)
+    assert analyse([young()] * 7 + [young(reached=False)] * 3)["C6"]["met"] is False        # 70% reached room six
+    assert analyse([young()] * 5 + [young(right=False)] * 5)["C6"]["met"] is False           # 50% got a task right
+    assert analyse([young(learn=3)] * 10)["C6"]["met"] is False
+    assert analyse([{"group": "gallery", "post_show": 3}] * 3)["vision"] == "not met"
+    assert analyse(good)["verdict"].startswith("hypothesis supported") and analyse(good)["vision"].startswith("undecided")
+    print("SELF-TEST ON MADE-UP ROWS. THESE ARE NOT RESULTS. The scoring rules behave as written: 13 of 13 cases.")
 
 
 def main():

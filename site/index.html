@@ -98,6 +98,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 .seen { color: var(--muted); }
 .pages > .now, .pages > .tryit, .pages > .people { max-width: 44rem; margin: 0 auto 1.3rem; padding-left: 1.5rem; padding-right: 1.5rem; }
 .pages .people > *, .pages .tryit > *, .pages .now > * { margin-bottom: 0.9rem; }
+.pages .people > h4 { padding-top: 0.5rem; }
 .pages .people > h3, .pages .tryit > h3, .pages .now > h3 { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
 .pages .now > h2 { padding-top: 0.4rem; }
 .open { border-left: 3px solid var(--accent); padding-left: 0.8rem; }
@@ -158,11 +159,13 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="seen" id="lights-seen" data-claim="lights.seen">The picture, in words. A dark room, seen from one side. Three curved sheets hang in it, like glass. Crossing lines of blue, pink and gold light run over them. Three white lights sit on the sheets. The sheets start as one flat cut and unfold. They are every point that the recipe sends onto one flat sheet.</p>
 <div class="people" id="people-lights">
     <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="lights.people.kraus">Ludwig Kraus wrote the question down in 1884, for recipes with two inputs. He gave a proof in the same paper, and the proof was wrong. His paper lay unnoticed until a search found it in 2025.</p>
     <p data-claim="lights.people.keller">Ott-Heinrich Keller (1906–1990), a German mathematician, asked it in 1939 for any number of inputs. For most of a century he was thought to be the first to ask.</p>
     <p data-claim="lights.people.abhyankar">Shreeram Abhyankar (1930–2012) made the question famous: it is hard, yet it can be stated with little more than calculus. His wife, quoted in a biography, said he “fell in love with mathematics as soon as he learned to count”. A colleague, quoted there too, gave his motto: never to use a result whose proof he had not read.</p>
     <p data-claim="lights.people.tried">Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century.</p>
     <p data-claim="lights.people.doubt">Some doubted it. In 1997 Arno van den Essen ended a lecture by asking his listeners to decide: “do you BElieve or not BElieve”? Tzuong-Tsieng Moh, who worked on it from 1971 to 1978, wrote that for three or more inputs there was “hardly any evidence” that it was true.</p>
+    <h4 data-claim="text.people">In 2026</h4>
     <p data-claim="lights.people.answer">On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system.</p>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
     <p data-claim="lights.people.how">How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear.</p>
@@ -279,11 +282,13 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="seen" id="voices-seen" data-claim="voices.seen">The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks.</p>
 <div class="people" id="people-voices">
     <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="voices.people.sylvester">James Joseph Sylvester (1814–1897) built the first such grids in 1867. He also coined the word “matrix”. He was refused a university degree because he was Jewish.</p>
     <p data-claim="voices.people.hadamard">Jacques Hadamard (1865–1963) proved in 1893 how large a certain number worked out from a grid can be. The grids that reach his limit now carry his name. He built two more himself, of sizes 12 and 20.</p>
     <p data-claim="voices.people.paley">Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip.</p>
     <p data-claim="voices.people.computers">After that the grids were found a size at a time. In 1962 three researchers, Baumert, Golomb and Hall, found size 92 with a computer.</p>
     <p data-claim="voices.people.gap">In 2005 Hadi Kharaghani and Behruz Tayfeh-Rezaie published a grid of size 428. From then on, 668 was the smallest size for which nobody had one.</p>
+    <h4 data-claim="text.people">In 2026</h4>
     <p data-claim="voices.people.answer">In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle announced grids for all twelve missing sizes below 2000, size 668 among them. Of Claude's part, the source says only that it “assisted”.</p>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
     <p data-claim="voices.people.method">They gave the grids but not how the grids were found. Epoch AI, which keeps a list of such problems, marked this one “solved by AI” for now. It said it will change that if the people turn out to have supplied the main ideas.</p>
@@ -403,12 +408,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="seen" id="ceiling-seen" data-claim="ceiling.seen">The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs.</p>
 <div class="people" id="people-ceiling">
     <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="ceiling.people.riemann">Bernhard Riemann (1826–1866) made the claim in 1859, in a paper on how many primes there are below a given number. He wrote that it was “very probable”, and that he had put the search for a proof aside “after some fleeting futile attempts”.</p>
     <p data-claim="ceiling.people.hadamard">Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”.</p>
     <p data-claim="ceiling.people.hilbert">In 1900 David Hilbert (1862–1943) put it on his famous list of open problems. He is reported to have said that if he woke after a thousand years, his first question would be: “Has the Riemann hypothesis been proved?”</p>
     <p data-claim="ceiling.people.ramanujan">Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough.</p>
     <p data-claim="ceiling.people.selberg">Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false.</p>
     <p data-claim="ceiling.people.robin">In 1984 Guy Robin proved the link that this room draws: the limit holds for every number past 5040 exactly when Riemann's claim is true.</p>
+    <h4 data-claim="text.people">In 2026</h4>
     <p data-claim="ceiling.people.answer">On 20 November 2026 Levent Alpöge released a proof written for machines to check. He called the problem “the sacred object in mathematics for me since my childhood”.</p>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
     <p data-claim="ceiling.people.parts">On who did what, his own account is that he guided the work to the right setting, “and then Claude began to leave me in awe”. A newspaper, as Wikipedia reports it, wrote that Claude did not work on its own.</p>
@@ -534,12 +541,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="seen" id="unread-seen" data-claim="unread.seen">The picture, in words. A few lights in the dark, seen from just above. The view rises. More and more lights come into sight, row on row, until they are a road of light that runs to the horizon. Each light is one line of the proof.</p>
 <div class="people" id="people-unread">
     <h3 data-claim="text.people">The people: who checked, and who objects</h3>
+    <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="unread.people.guthrie">In 1852 Francis Guthrie (1831–1899) was colouring a map of the counties of England. He noticed that four colours were enough. Is that so for every map?</p>
     <p data-claim="unread.people.appel">In 1976 Kenneth Appel (1932–2013) and Wolfgang Haken (1928–2022) proved that it is, with 1200 hours of computer time. It was the first major result with a proof that other mathematicians could not check directly.</p>
     <p data-claim="unread.people.laurel">People still checked what they could. Appel's daughter Laurel, his son said, found some 800 mistakes, most of which she could fix herself.</p>
     <p data-claim="unread.people.tymoczko">The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.</p>
     <p data-claim="unread.people.formal">In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.</p>
     <p data-claim="unread.people.moura">The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil.</p>
+    <h4 data-claim="text.people">What it means that a machine found it</h4>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
     <p data-claim="unread.people.buzzard">Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed.</p>
     <p data-claim="unread.people.radziwill">Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”.</p>
@@ -672,6 +681,8 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
           <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
           <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
           <option value="math-other">I am a mathematician and neither fits</option>
+          <option value="young-12-16">I am 12 to 16, and a parent or guardian has agreed to this</option>
+          <option value="gallery">I choose or build what a gallery, museum or science centre shows</option>
         </select></div>
       <div class="q"><span id="pre-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="pre-worry-q"><label><input type="radio" name="pre-worry" id="pre-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-worry" id="pre-worry-2" value="2">2</label><label><input type="radio" name="pre-worry" id="pre-worry-3" value="3">3</label><label><input type="radio" name="pre-worry" id="pre-worry-4" value="4">4</label><label><input type="radio" name="pre-worry" id="pre-worry-5" value="5">5 strongly agree</label></div></div>
       <div class="q"><span id="pre-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="pre-hope-q"><label><input type="radio" name="pre-hope" id="pre-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-hope" id="pre-hope-2" value="2">2</label><label><input type="radio" name="pre-hope" id="pre-hope-3" value="3">3</label><label><input type="radio" name="pre-hope" id="pre-hope-4" value="4">4</label><label><input type="radio" name="pre-hope" id="pre-hope-5" value="5">5 strongly agree</label></div></div>
@@ -680,14 +691,17 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="label" data-claim="text.study">Optional</p>
   <h2 data-claim="text.study">Now that you have tried it</h2>
   <fieldset id="after" data-claim="text.study">
-    <legend>Seven questions</legend>
+    <legend>Ten questions</legend>
     <div class="q"><span id="post-surprise-q">How surprising was this?</span><div class="scale" role="radiogroup" aria-labelledby="post-surprise-q"><label><input type="radio" name="post-surprise" id="post-surprise-1" value="1">1 not at all</label><label><input type="radio" name="post-surprise" id="post-surprise-2" value="2">2</label><label><input type="radio" name="post-surprise" id="post-surprise-3" value="3">3</label><label><input type="radio" name="post-surprise" id="post-surprise-4" value="4">4</label><label><input type="radio" name="post-surprise" id="post-surprise-5" value="5">5 very</label></div></div>
     <div class="q"><span id="post-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="post-worry-q"><label><input type="radio" name="post-worry" id="post-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-worry" id="post-worry-2" value="2">2</label><label><input type="radio" name="post-worry" id="post-worry-3" value="3">3</label><label><input type="radio" name="post-worry" id="post-worry-4" value="4">4</label><label><input type="radio" name="post-worry" id="post-worry-5" value="5">5 strongly agree</label></div></div>
     <div class="q"><span id="post-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="post-hope-q"><label><input type="radio" name="post-hope" id="post-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-hope" id="post-hope-2" value="2">2</label><label><input type="radio" name="post-hope" id="post-hope-3" value="3">3</label><label><input type="radio" name="post-hope" id="post-hope-4" value="4">4</label><label><input type="radio" name="post-hope" id="post-hope-5" value="5">5 strongly agree</label></div></div>
     <div class="q"><span id="post-overall-q">Overall, AI makes me feel</span><div class="scale" role="radiogroup" aria-labelledby="post-overall-q"><label><input type="radio" name="post-overall" id="post-overall-1" value="1">1 mostly afraid</label><label><input type="radio" name="post-overall" id="post-overall-2" value="2">2</label><label><input type="radio" name="post-overall" id="post-overall-3" value="3">3</label><label><input type="radio" name="post-overall" id="post-overall-4" value="4">4</label><label><input type="radio" name="post-overall" id="post-overall-5" value="5">5 mostly hopeful</label></div></div>
     <div class="q"><span id="post-agree-q">I agree with this page's central claim.</span><div class="scale" role="radiogroup" aria-labelledby="post-agree-q"><label><input type="radio" name="post-agree" id="post-agree-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-agree" id="post-agree-2" value="2">2</label><label><input type="radio" name="post-agree" id="post-agree-3" value="3">3</label><label><input type="radio" name="post-agree" id="post-agree-4" value="4">4</label><label><input type="radio" name="post-agree" id="post-agree-5" value="5">5 strongly agree</label></div></div>
     <div class="q"><span id="post-share-q">I would share this with a colleague who disagrees with me about AI.</span><div class="scale" role="radiogroup" aria-labelledby="post-share-q"><label><input type="radio" name="post-share" id="post-share-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-share" id="post-share-2" value="2">2</label><label><input type="radio" name="post-share" id="post-share-3" value="3">3</label><label><input type="radio" name="post-share" id="post-share-4" value="4">4</label><label><input type="radio" name="post-share" id="post-share-5" value="5">5 strongly agree</label></div></div>
+    <div class="q"><span id="post-learn-q">This made me want to learn more mathematics.</span><div class="scale" role="radiogroup" aria-labelledby="post-learn-q"><label><input type="radio" name="post-learn" id="post-learn-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-learn" id="post-learn-2" value="2">2</label><label><input type="radio" name="post-learn" id="post-learn-3" value="3">3</label><label><input type="radio" name="post-learn" id="post-learn-4" value="4">4</label><label><input type="radio" name="post-learn" id="post-learn-5" value="5">5 strongly agree</label></div></div>
+    <div class="q"><span id="post-show-q">I would show this to our visitors.</span><div class="scale" role="radiogroup" aria-labelledby="post-show-q"><label><input type="radio" name="post-show" id="post-show-1" value="1">1 strongly disagree</label><label><input type="radio" name="post-show" id="post-show-2" value="2">2</label><label><input type="radio" name="post-show" id="post-show-3" value="3">3</label><label><input type="radio" name="post-show" id="post-show-4" value="4">4</label><label><input type="radio" name="post-show" id="post-show-5" value="5">5 strongly agree</label></div></div>
     <label for="post-sentence">In one sentence, what did you check?<textarea id="post-sentence" rows="2"></textarea></label>
+    <label for="post-why">In one sentence, why does it matter?<textarea id="post-why" rows="2"></textarea></label>
     <div class="row"><button type="button" id="answers-copy">Copy my answers</button></div>
     <label for="answers-text">Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to.<textarea id="answers-text" rows="6" readonly></textarea></label>
     <p class="note" id="answers-status" role="status" aria-live="polite" data-claim="text.study"></p>
@@ -1618,11 +1632,13 @@ var Core = (function () {
   }
   $('prime-run').addEventListener('click', primeRun);
 
+  var tried = { lights: false, voices: false, ceiling: false };     // which tasks have been marked right, for the study's answers
   // ----- try it yourself: three sums for a pencil. The page works each answer out from its own data, then marks what was typed -----
   $('try-lights-run').addEventListener('click', function () {
     var out = $('try-lights-out'), got;
     try { got = Core.qstr(Core.qparse($('try-lights-in').value)); } catch (e) { say(out, [['fail', 'unread']]); return; }
     var want = Core.jacobianCheck(DATA.jacobian.map, DATA.jacobian.points).images[1][0];
+    if (got === want) tried.lights = true;
     say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got }]]);
   });
   $('try-voices-run').addEventListener('click', function () {
@@ -1634,21 +1650,24 @@ var Core = (function () {
       for (var c = 0; c < row.length; c++) if (rows[r][c] !== row[c]) k++;
       if (k !== 2) { say(out, [['fail', 'fail.' + names[r], { k: String(k) }]]); return; }
     }
+    tried.voices = true;
     say(out, [['pass', 'pass']]);
   });
   $('try-ceiling-run').addEventListener('click', function () {
     var out = $('try-ceiling-out'), typed = $('try-ceiling-in').value.replace(/[,\s]/g, '');
     if (!/^\d{1,9}$/.test(typed)) { say(out, [['fail', 'unread']]); return; }
     var want = Core.robin(60).sigma, got = String(Number(typed));
+    if (got === want) tried.ceiling = true;
     say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: commas(got) }]]);
   });
 
   // ----- answers -----
   function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? Number(el.value) : null; }
   function answers() {
-    var a = { page: 'wild-and-exact', version: 4, group: $('q-group').value || null, checks_completed: done };
-    ['pre-worry', 'pre-hope', 'pre-overall', 'post-surprise', 'post-worry', 'post-hope', 'post-overall', 'post-agree', 'post-share'].forEach(function (k) { a[k.replace('-', '_')] = picked(k); });
+    var a = { page: 'wild-and-exact', version: 5, group: $('q-group').value || null, checks_completed: done, tasks_right: tried };
+    ['pre-worry', 'pre-hope', 'pre-overall', 'post-surprise', 'post-worry', 'post-hope', 'post-overall', 'post-agree', 'post-share', 'post-learn', 'post-show'].forEach(function (k) { a[k.replace('-', '_')] = picked(k); });
     a.sentence = $('post-sentence').value.trim() || null;
+    a.why = $('post-why').value.trim() || null;
     return JSON.stringify(a, null, 1);
   }
   $('answers-copy').addEventListener('click', function () {

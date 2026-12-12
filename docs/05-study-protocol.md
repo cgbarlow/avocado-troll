@@ -1,6 +1,6 @@
-# Study protocol: settling the five open statements
+# Study protocol: settling the seven open statements
 
-Five statements in the ledger are marked `sorry`. They are claims about people, and only people can settle them. This page says how to run the test. The thresholds are fixed in [02-success-criteria.md](02-success-criteria.md) and must not be changed after any answers have been seen.
+Seven statements in the ledger are marked `sorry`. They are claims about people, and only people can settle them. This page says how to run the test. The thresholds are fixed in [02-success-criteria.md](02-success-criteria.md) and must not be changed after any answers have been seen.
 
 Nothing here has been run. No answer has been collected, and none has been simulated.
 
@@ -65,6 +65,31 @@ Record each reply as one line:
 ## Mathematicians (C4)
 
 Send the page-arm message. In the first question they choose "I welcome AI in mathematics" or "I am troubled by AI in mathematics". The two questions that matter for C4 are "I agree with this page's central claim" and "I would share this with a colleague who disagrees with me about AI".
+
+## Young visitors (C6)
+
+C6 is the statement that young people are drawn in, learn, and want more. It is settled by visitors aged 12 to 16, and it has rules of its own, because they are children.
+
+- **A parent or guardian decides, and sends the answers.** Ask the parent or guardian, never the young person. Tell them what the page is, that it takes fifteen minutes to an hour, that nothing is sent anywhere by the page, and that they may read every answer before deciding whether to send it. The young person may stop at any time, and may decline even if the adult agreed.
+- **No name, no age, no school, no place.** The page records an age band ("12 to 16") and never an age. Do not add anything that could identify a young person to the answers file, and do not keep the message the answers arrived in.
+- **No free text beyond two sentences.** The page asks "In one sentence, what did you check?" and "In one sentence, why does it matter?". Read both before the row goes in the file. If either names a person or a place, leave that sentence out.
+- **Unaided.** The adult opens the page and steps back. No hints on the tasks.
+- **No reward that depends on the answers.**
+- **Do not recruit through this repository.** Its owner's family is not part of the published record, and no row may be traceable to any family.
+
+The young person chooses "I am 12 to 16, and a parent or guardian has agreed to this" in room six. The parent or guardian sends what "Copy my answers" gives. Whoever runs the study adds `"guardian_consent": true` to each such row. A row without it is not counted, and the scorer reports how many were left out.
+
+Someone who began and sent nothing did not reach room six. For each, add a row holding only the group, the consent and `"reached_room_six": false`. A row copied from the page counts as having reached room six: the questions are only there.
+
+The threshold, fixed before any answer: at least 10 such visitors; at least 80% reach room six; at least 60% get one "Try it yourself" right (the page records which, in `tasks_right`); and the median answer to "This made me want to learn more mathematics" is 4 of 5 or more.
+
+## People who choose what galleries show (C7)
+
+C7 is settled by people who select or build exhibits for a public gallery, museum or science centre. Show it running full screen, on a wall or a large screen if you can, and say nothing about it first. They choose "I choose or build what a gallery, museum or science centre shows" in room six and send their answers themselves. Threshold: at least 3 such people, and a median of 4 of 5 or more on "I would show this to our visitors". Three people is a small number. It can show interest. It cannot show that a gallery would take it.
+
+## Why it matters (read, never scored)
+
+Everyone is asked "In one sentence, why does it matter?". The answers are read and reported as they were given. No threshold uses them, and the scorer does not read them.
 
 ## Two weeks later (C5)
 

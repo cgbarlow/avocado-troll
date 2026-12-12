@@ -196,17 +196,19 @@
    "text": "The optional study questions before and after. The wording of the scored items is fixed in docs/02-success-criteria.md.",
    "says": [
     "Now you",
-    "Taking part in a study of this page? Answer four questions first. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful",
+    "Taking part in a study of this page? Answer four questions first. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I am 12 to 16, and a parent or guardian has agreed to this I choose or build what a gallery, museum or science centre shows I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful",
     "Optional",
     "Now that you have tried it",
-    "Seven questions How surprising was this? 1 not at all 2 3 4 5 very I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful I agree with this page's central claim. 1 strongly disagree 2 3 4 5 strongly agree I would share this with a colleague who disagrees with me about AI. 1 strongly disagree 2 3 4 5 strongly agree In one sentence, what did you check? Copy my answers Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to."
+    "Ten questions How surprising was this? 1 not at all 2 3 4 5 very I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful I agree with this page's central claim. 1 strongly disagree 2 3 4 5 strongly agree I would share this with a colleague who disagrees with me about AI. 1 strongly disagree 2 3 4 5 strongly agree This made me want to learn more mathematics. 1 strongly disagree 2 3 4 5 strongly agree I would show this to our visitors. 1 strongly disagree 2 3 4 5 strongly agree In one sentence, what did you check? In one sentence, why does it matter? Copy my answers Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to."
    ],
    "values": {
     "1": "lowest answer on each scale",
     "2": "answer on each scale",
     "3": "answer on each scale",
     "4": "answer on each scale",
-    "5": "highest answer on each scale"
+    "5": "highest answer on each scale",
+    "12": "lower end of an age band, in a choice",
+    "16": "upper end of an age band, in a choice"
    },
    "prints": {
     "copied": "Copied. Nothing was sent anywhere. Paste it into a message to whoever shared this page.",
@@ -2706,14 +2708,34 @@
    "discharge": "Two weeks later, at least 30% of those reached say they have since asked an AI for a checkable answer, or checked one, because of this."
   },
   {
+   "id": "C6",
+   "kind": "human",
+   "status": "sorry",
+   "text": "Young people are drawn in, learn, and want more.",
+   "discharge": "At least 10 visitors aged 12 to 16, each with a parent's or guardian's consent. At least 80% reach room six. At least 60% get one \"Try it yourself\" right. The median answer to \"This made me want to learn more mathematics\" is 4 of 5 or more."
+  },
+  {
+   "id": "C7",
+   "kind": "human",
+   "status": "sorry",
+   "text": "People who choose what galleries show would show it.",
+   "discharge": "At least 3 people who select or build exhibits for a public gallery, museum or science centre see it running full screen. The median answer to \"I would show this to our visitors\" is 4 of 5 or more."
+  },
+  {
    "id": "text.people",
    "kind": "illustration",
    "status": "pinned",
    "text": "The headings of the layers about people.",
    "says": [
     "The people: who asked, and who answered",
-    "The people: who checked, and who objects"
-   ]
+    "Why people cared",
+    "In 2026",
+    "The people: who checked, and who objects",
+    "What it means that a machine found it"
+   ],
+   "values": {
+    "2026": "the year of the three results, in a heading"
+   }
   },
   {
    "id": "people.employer",
@@ -3772,7 +3794,8 @@
    "says": [
     "Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”."
    ],
-   "era": "2026"
+   "era": "2026",
+   "stance": "worry"
   },
   {
    "id": "unread.people.sarnak",
@@ -3816,7 +3839,8 @@
    "says": [
     "Sidharth Hariharan is a doctoral student who works with the checking language. He told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”."
    ],
-   "era": "2026"
+   "era": "2026",
+   "stance": "limit"
   },
   {
    "id": "text.try",

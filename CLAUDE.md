@@ -8,18 +8,18 @@ One web page (`site/index.html`, published as `index.html` at the root) shows fo
 | --- | --- |
 | `./verify` | Runs both checkers, the page's own code, and every ledger check. Exit 0 means every A and W criterion a program decides, and both B criteria, pass. Exit 2 means only the review (B1) is open. Exit 1 means something is wrong: never push that. Takes about 25 seconds. |
 | `./verify --ledger` | Same, and prints every leaf. |
-| `python3 tools/selftest.py` | Breaks the project about 315 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. `AVT_ONLY="words|more words"` runs only the cases whose names contain them, for use while writing a case: it says it was a subset, and is never the run to report. Run it after any change to `verify`. |
+| `python3 tools/selftest.py` | Breaks the project about 320 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. `AVT_ONLY="words|more words"` runs only the cases whose names contain them, for use while writing a case: it says it was a subset, and is never the run to report. Run it after any change to `verify`. |
 | `python3 tools/pin_page.py --write` | Records the page's current wording in the ledger. Run it after an intended change to the page's text, then review the ledger diff against each leaf's evidence. |
 | `node tools/page_ui_test.mjs <results.json>` | Presses the page's real buttons outside a browser. `./verify` calls this. |
 | `node tools/page_core_test.mjs <results.json>` | The page's checking code, run outside a browser against true and tampered inputs. `./verify` calls this. |
 | `python3 tools/fetch_sources.py <folder>` | Fetches the cited sources again and reports whether each quote is still present. |
-| `python3 tools/study_analyze.py answers.jsonl` | Scores real study answers against C1 to C5. |
+| `python3 tools/study_analyze.py answers.jsonl` | Scores real study answers against C1 to C7. |
 
 Needs Python 3 and Node 20 or later. No packages. PDF sources need `pdftotext` only when re-checking quotes.
 
 ## Rules that are easy to break
 
-- **Never mark a `human` leaf (C1 to C5) as anything but `sorry` without a published file of real answers.** No simulated readers, no estimates, no "likely". `docs/05-study-protocol.md` says how they are settled.
+- **Never mark a `human` leaf (C1 to C7) as anything but `sorry` without a published file of real answers.** No simulated readers, no estimates, no "likely". `docs/05-study-protocol.md` says how they are settled.
 - **Never change a criterion to make a failing check pass.** A change needs an entry under "Amendments after the freeze" in `docs/02-success-criteria.md`, with the reason.
 - **Never state a verdict stronger than `./verify` prints.** "Constructive part proved" is not "hypothesis proved".
 - **Every piece of text on the page must sit inside an element with `data-claim="<leaf id>"`, and that element's text must match the leaf's `says` word for word.** Every number, of any size, must be in the leaf's `values`, backed by an expression over the checkers' results (`K[...]`), a number from the quoted text (`q('76,149')`), or `"quote"`. `./verify` fails otherwise.

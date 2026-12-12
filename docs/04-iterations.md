@@ -324,3 +324,17 @@ On a phone-sized frame the new button adds one row to the rail. Looked at by eye
 The hardest sentence on the page, at grade 16.0, was one about a doctoral student quoted on trust and understanding. It is now two sentences, and its leaf carries two more quotations from the same article, for who he is and what he works with.
 
 Looks, taken again on this page: 28 screens at the laptop size, 64 at the phone size, 20 at the wall size, 705 things looked at, nothing cut off. `./verify`: exit 2; G8 now has 3 checks and owes only the half-hour run. The self-test has 315 cases.
+
+## The self-test against steps D to I, and step K: why it matters, and the questions for young visitors and galleries (2026-12-12)
+
+**The self-test** ran in full against the page and verifier of steps D to I (commit `c0d5eb8`): 308 of 309 faults caught, 3 of 3 controls. The one miss was real. The case empties one of the three everyday examples; the check counted examples and asked for three, and the last room's new example from homework made four, so an emptied one went through. The check now requires every example on the page to say what to ask for and what the check is, and at least three of them. The case is caught again.
+
+**A gap in the verdict, found by reading the third edition against the verifier.** The edition's "built and checked" needs W7, and "vision met" needs C6 and C7. The verifier checked neither and listed neither as owed, so it could one day have printed more than was true. Both are now in it.
+
+- **W7, why it matters.** Each room's people now open under the heading "Why people cared": the statements from before 2026, who asked, when, and what they said of it. The rest sits under "In 2026". In room four the second part is headed "What it means that a machine found it", and is the passage W7 asks for: every sentence cited, one marked in the ledger as a worry (the aim of mathematics "is really the question 'why?'") and one as where the comfort of checking stops (trust is not understanding). `./verify` prints W7, 7 checks. Whether each worry is fairly put is for the reviewer.
+- **The study** gains two choices of who is answering (a visitor aged 12 to 16 whose parent or guardian has agreed; a person who chooses what a gallery shows), two questions with the wording the criteria fix, the question "In one sentence, why does it matter?", and a record of which tasks the page marked right. C6 and C7 are in the ledger as `sorry`. The scorer scores them and has its own cases on made-up rows; it never reads the answer to "why does it matter?". A young visitor's row counts only with the guardian's consent.
+- **The protocol** (`docs/05-study-protocol.md`) says how C6 is to be run with children: the parent or guardian decides and sends the answers; no name, age, school or place; two sentences of free text at most, read before they are filed.
+
+Nothing has been run. No answer exists.
+
+Looks, taken again on this page: 29 screens at the laptop size, 64 at the phone size, 20 at the wall size, 737 things looked at, nothing cut off. `./verify`: exit 2; W7 passes, C 9 checks. The self-test has 323 cases; its run against this page is recorded in the next entry.

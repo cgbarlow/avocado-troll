@@ -10,11 +10,11 @@
    "height": 707,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 28,
-   "things_looked_at": 705,
+   "screens_walked": 29,
+   "things_looked_at": 737,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
+   "page_sha256": "c7aa83405c913699b92e5042f3469636d4b78ad54c2cf0f25d168e120786141e"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -26,10 +26,10 @@
    "pixel_ratio": 2,
    "date": "2026-12-12",
    "screens_walked": 64,
-   "things_looked_at": 705,
+   "things_looked_at": 737,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
+   "page_sha256": "c7aa83405c913699b92e5042f3469636d4b78ad54c2cf0f25d168e120786141e"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -41,10 +41,10 @@
    "pixel_ratio": 2,
    "date": "2026-12-12",
    "screens_walked": 20,
-   "things_looked_at": 705,
+   "things_looked_at": 737,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
+   "page_sha256": "c7aa83405c913699b92e5042f3469636d4b78ad54c2cf0f25d168e120786141e"
   },
   {
    "what": "by eye: the first screen of the last room, and the screen of room one's words that holds its task, after a right answer was typed and marked",
@@ -98,6 +98,10 @@
   {
    "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610",
    "note": "steps D to I (commit c0d5eb8): the same three sizes, 28, 63 and 20 screens, 697 things looked at, nothing cut off"
+  },
+  {
+   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704",
+   "note": "step J (commit ae5f4b4): the same three sizes, 28, 64 and 20 screens, 705 things looked at, nothing cut off"
   }
  ]
 }

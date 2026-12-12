@@ -119,7 +119,7 @@ def flip_sign(root):
 
 
 def people_as_facts(data, by):
-    for c in ("C1", "C2", "C3", "C4", "C5"):
+    for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7"):
         by[c].update(kind="fact", status="checked", check="A8")
 
 
@@ -311,7 +311,7 @@ PANEL_3 = '<div class="receipt" id="psi-out" role="status" data-claim="out.psi t
 A3, A4, A5, A6, A7, A8, C = (caught_in(c) for c in ("A3", "A4", "A5", "A6", "A7", "A8", "C"))
 A1, A2 = caught_in("A1"), caught_in("A2")
 
-W1, W2, W3, W4, W6 = (caught_in(c) for c in ("W1", "W2", "W3", "W4", "W6"))
+W1, W2, W3, W4, W6, W7 = (caught_in(c) for c in ("W1", "W2", "W3", "W4", "W6", "W7"))
 
 def caught_at_all(report, code):
     """Some criterion other than the review fails, and the verdict says so."""
@@ -345,6 +345,18 @@ def looks_owed(report, code):
     return ok, f"expected a pass that says the looks are owed; exit {code}; G1 owed: {report['summary'].get('G_owed', {}).get('G1', '')[:60]}"
 EMPLOYER = '<p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>'
 GALLERY_CASES = [
+    # step K: why it matters (W7); the study's questions for young visitors and for galleries (C6, C7)
+    ("a room's people no longer open with why people cared, on the page and in the ledger", W7, both(
+        edit(PAGE, '    <h4 data-claim="text.people">Why people cared</h4>\n', ""))),
+    ("the worry in the passage on what it means is no longer marked as one", W7, ledger(lambda d, by: by["unread.people.radziwill"].pop("stance"))),
+    ("the passage on what it means gains a sentence that no source backs", caught_at_all, both(
+        edit(PAGE, '<p data-claim="unread.people.hariharan">', '<p data-claim="unread.aside">Most people are happy with this.</p>\n    <p data-claim="unread.people.hariharan">'),
+        add_leaf({"id": "unread.aside", "kind": "illustration", "status": "pinned", "text": "An aside.", "says": ["Most people are happy with this."]}))),
+    ("the study no longer asks why it matters", W7, edit(PAGE, '<label for="post-why">In one sentence, why does it matter?', '<label for="post-why">Anything else?')),
+    ("a task counts as right in the study's answers before it is tried", C, edit(PAGE, "var tried = { lights: false, voices: false, ceiling: false };", "var tried = { lights: true, voices: false, ceiling: false };")),
+    ("a wrong answer to a task counts as right in the study's answers", C, edit(PAGE, "    if (got === want) tried.ceiling = true;", "    tried.ceiling = true;")),
+    ("the statement about young visitors is marked measured, pointing at an unrelated file", C, measured("C6")),
+    ("the statement about galleries is dropped from the ledger", C, ledger(lambda d, by: d["leaves"].remove(by["C7"]))),
     # step J: start again, from every room
     ("start again: from a middle room it only goes back one room", G8, edit(PAGE, "      press(s, 'start', again);", "      press(s, 'start', function () { go(i - 1); });")),
     ("start again: it returns to the first room but leaves a room's words open", G2,

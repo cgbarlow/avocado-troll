@@ -17,7 +17,7 @@ The idea the page teaches is one sentence: **ask a machine for an answer you can
 
 **What is live** is the gallery, part built: six rooms side by side, each filling the screen. The first four hold one live picture each, with a short glass label and a rail of controls over it. "Go deeper" slides to that room's words: the people who asked the question and who answered it, what the mathematics is for, and a check you run yourself. "Go on" moves to the next room; so does a swipe. Nothing scrolls. Room five says what the page does not show, and "Go on" walks all of it before the last room.
 
-`./verify` passes every criterion a program decides (A1 to A8, W1 to W4, W6), the honest marking of the claims about people, and every check of the gallery that exists. It still says **incomplete**, for two reasons it prints itself:
+`./verify` passes every criterion a program decides (A1 to A8, W1 to W4, W6, W7), the honest marking of the claims about people, and every check of the gallery that exists. It still says **incomplete**, for two reasons it prints itself:
 
 - **The third edition is part built.** Built and checked: the rooms, the labels, the screens of words, swiping and one-button use, the people behind each question, a question still open in each of the first three rooms, something to try with a pencil in each of those rooms, and a last room that gives the habit as something to do tomorrow, says where it runs out, and names what to learn next. One step down, every room tells the same things under the same names in the same order; that criterion (G4) is the first of the gallery's to pass in full. There is a [guide for parents, teachers and galleries](docs/guide.md). Owed: a licence, which is the owner's to choose; looks on a real phone and a real wall display; a run with a screen reader; a half-hour run. `./verify` lists what is owed under G1 to G8 and prints PART, never PASS, for a criterion that is only part built.
 - **The independent review (B1) is open.** No review covers the page as it now is. Whether each person's story is told fairly is for that review: a program cannot judge it.
@@ -46,7 +46,7 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 - The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 41 facts.
 - Every sentence on the page is recorded word for word in the ledger. Of its 120 statements that are not about people, 40 are checked by program, 50 are cited to an outside source with the exact supporting sentence (182 quotations, each found in the fetched copy of its source), and 30 are headings, instructions and the page speaking about itself, recorded but not checked.
 - The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (152 checks). The pictures are tested for what they ask to be drawn, not for how they look: looks are recorded by eye.
-- The verifier itself can fail: deliberate faults are introduced one at a time, most of them first used against it by an independent reviewer, and it must catch each. On the scrolling page it caught 257 of 257. Against the gallery with its people it caught 279 of 285, and the misses were real: the page had grown so long that a hard passage no longer moved its reading grade. The grade is now measured room by room and passage by passage as well. The self-test has 315 cases; its run against the page as it stands is not yet recorded here.
+- The verifier itself can fail: deliberate faults are introduced one at a time, most of them first used against it by an independent reviewer, and it must catch each. On the scrolling page it caught 257 of 257. Against the gallery with its people it caught 279 of 285, and the misses were real: the page had grown so long that a hard passage no longer moved its reading grade. The grade is now measured room by room and passage by passage as well. The next full run caught 308 of 309; the miss was real too (a fourth example let an emptied one through) and is fixed. The self-test has 323 cases; its run against the page as it stands is not yet recorded here.
 - The page carries a Content-Security-Policy that stops it loading anything. A reviewer showed this does not stop navigation or WebRTC, so it is a partial guarantee.
 
 - The Riemann proof is disputed in print, and the page says so wherever it says the proof was checked.
@@ -111,7 +111,7 @@ Whether this has been done before: three searches found no earlier page that let
 | [`docs/02-success-criteria.md`](docs/02-success-criteria.md) | The frozen criteria and the verdict rule. |
 | [`docs/03-council.md`](docs/03-council.md) | The Council's objections and dispositions. |
 | [`docs/04-iterations.md`](docs/04-iterations.md) | What happened in each iteration, including what went wrong. |
-| [`docs/05-study-protocol.md`](docs/05-study-protocol.md) | How to settle the five sorries with real people. |
+| [`docs/05-study-protocol.md`](docs/05-study-protocol.md) | How to settle the seven sorries with real people, with the rules for visitors aged 12 to 16. |
 
 ## Credit
 
