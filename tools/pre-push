@@ -1,0 +1,11 @@
+#!/bin/sh
+# Refuses a push while ./verify exits 1 on the files as they stand. GitHub Pages serves the root of main with no gate, so this
+# is the gate. It judges the working folder, not the commits being pushed: commit first, then push.
+# To install it in a clone:  ln -s ../../tools/pre-push .git/hooks/pre-push
+cd "$(git rev-parse --show-toplevel)" || exit 1
+./verify > /dev/null 2>&1
+if [ "$?" -eq 1 ]; then
+  echo "pre-push: ./verify exits 1, so nothing was pushed. Run ./verify to see why." >&2
+  exit 1
+fi
+exit 0

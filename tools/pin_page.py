@@ -96,6 +96,13 @@ def main():
     for h in listed:
         if h not in hrefs:
             print(f"  link listed but no longer on the page: {h}")
+    import hashlib
+    with open(os.path.join(ROOT, "docs/guide.md"), "rb") as fh:
+        guide = hashlib.sha256(fh.read()).hexdigest()
+    if ledger.get("guide_sha256") != guide:               # the guide's wording is pinned as a whole: read its diff against the page
+        print("  the guide (docs/guide.md) has changed since it was last recorded")
+        ledger["guide_sha256"] = guide
+        changed += 1
     if "--write" in sys.argv and changed:
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(ledger, fh, indent=1, ensure_ascii=False)

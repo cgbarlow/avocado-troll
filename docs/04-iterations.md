@@ -338,3 +338,36 @@ Looks, taken again on this page: 28 screens at the laptop size, 64 at the phone 
 Nothing has been run. No answer exists.
 
 Looks, taken again on this page: 29 screens at the laptop size, 64 at the phone size, 20 at the wall size, 737 things looked at, nothing cut off. `./verify`: exit 2; W7 passes, C 9 checks. The self-test has 323 cases; its run against this page is recorded in the next entry.
+
+## Step L: the Dragon's third round, and the owner's two notes (2026-12-12)
+
+**The self-test against step K** (commit `d193ce5`, 323 cases): 320 of 320 faults caught, 3 of 3 controls.
+
+**The third review** is in `proof/reviews/dragon-round-3.json`, word for word: 5 critical findings, 14 major, 8 minor, on the page of step J. It was cut short by a usage limit and says what it did not reach; its harness also showed it a file its brief forbids. Both are recorded in `proof/findings.json` under "weigh". Each finding has an answer there. A finding stays open until a later round confirms the repair.
+
+What the critical findings were, and what changed:
+
+- **One style rule could hide every required limit, and `./verify` still passed** (F3-1). The only thing that could see it, a look in a browser, was "owed" when stale, and owed is exit 2. Now a page that has not been looked at since it changed fails, with exit 1. Behind that, every rule that sets rows, columns, flexing or breaks must be one of those listed in `verify`.
+- **"Next" could skip room five on a narrow window** (F3-2), and **the page could move on by itself after eight minutes** (F3-3), and both passed. The code that moves the visitor is now pinned by its hash, nothing outside it may scroll or take the keyboard, the walk is pressed at six widths, and the page is left alone for 40,000 frames in six places.
+- **A task could mark a wrong answer right** (F3-4), and on the shipped page room three marked "16,8" right while right answers typed in ordinary ways were called wrong (F3-5). Answers are now read however they are typed; one the page cannot read is "NOT MARKED", not FAIL; and each task is tested over hundreds of generated answers.
+
+Among the rest: two of the three tasks could be answered by pressing a button in the same room, so rooms one and three have new tasks (find a second input that the first line sends to -1/4; count the numbers that divide 120). A post by Alpöge about his own code had been set down as if it answered Granville; it no longer is. The short prime test was called "certain" beside "if the proof stands"; every such sentence and the printed line now carry the condition, and `./verify` requires it. The study's "before" questions were in the last room; a link ending in `#study` now opens the page on them, and the answers say whether they came first. The Tab key could carry a visitor into another room; parts out of view are now set aside from it. The labels of rooms one and two say in the open that no use is known and that the gain is small.
+
+**The owner, the same day:** "instead of 'go on' replace with text 'next'", which is done, and "don't automatically move between screens on timer". The second was said of a test of ours: a half-hour run in the owner's browser that pressed the focused button every twenty seconds, which to anyone watching is the page moving by itself. The run was stopped. Seventeen of its twenty-one samples were taken with the tab hidden, so nothing from it is recorded, and the half-hour run (G8) is still owed. `CLAUDE.md` now says not to run such a test in a tab the owner is watching.
+
+**Amendments 9 to 15** of the third edition record each change of rule, with its reason.
+
+**The self-test** now forges the stamps in every case (the looks' hash, the two pins, the guide's hash), so that a fault must be caught by a check that reads the page and not by a stamp gone stale. It has 27 new cases from this round: 346 faults and 3 controls in all. `AVT_DRY=1` tries every case's change against the files without running it, to find cases that are out of date.
+
+**What the looks found.** The page was walked in a real browser at seven sizes. Two of the first walks reported words cut off, and neither report was what it seemed.
+
+- At 360 by 640 the look tool had scanned while a screen was still sliding. It waited a fixed time after each press, and one slide took longer.
+- At 1920 by 1080 the cause was the page. On a wide screen the last screen of a room's words never came to rest. Each time the page settled it measured its padding column afresh, which made the row of screens shorter for an instant; the browser pulled the screen back about 900 pixels, and the page slid it into place again. This went on without end, about once every 1.3 seconds. Earlier walks at this size had passed because they happened to look between slips, and the test that leaves the page alone for 40,000 frames passed because its stand-in lays nothing out. So the page did move by itself, in one place, and nothing here had seen it.
+
+The page now changes the padding only when the count of columns calls for it. The look tool waits after each press until everything that slides sits on a whole screen, reports any press that never got there, and leaves each room's last screen alone for two and a half seconds to see whether it moves. `./verify` requires that of every walk (amendment 16).
+
+The walks on record, all with the tool as it now is: 116 screens at 320 by 568, 87 at 360 by 640, 64 at 390 by 780, 94 at 780 by 390, 34 at 768 by 1024, 29 at 1416 by 707, 21 at 1920 by 1080. At each, 739 things looked at, nothing cut off, every press ended at rest, nothing moved when left alone. All are frames set to a size on one desktop, and are recorded as that. By hand, in the laptop-sized frame: the real Tab key stayed on the screen in view in three places in room one, and a link ending in `#study` opened on the four first questions with no picture in view.
+
+Two blemishes were seen and left: "Next page" is still shown on the very last screen, where it does nothing; and at the laptop size the empty top edge of a box sits at the foot of one screen with its contents on the next.
+
+`./verify`: exit 2. B1 is open, as it must be until a round confirms the repairs. The full self-test against this page is recorded in the next entry.

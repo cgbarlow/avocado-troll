@@ -46,7 +46,7 @@ SOURCE_CACHE = os.environ.get("AVT_SOURCE_CACHE", "/mnt/data/avocado-troll-scrat
 DISCLOSURES = ["d_phone", "d_unread", "d_scope", "d_understanding", "d_benefit", "d_unverified",
                "d_feelings", "d_residual_trust", "d_closed_models", "d_disputed"]
 # leaves that say the Riemann proof has been checked: the dispute must be stated in the same section (A6, amended)
-SAYS_CHECKED = ["ceiling.credit", "unread.what", "rh.kernels", "sum.facts"]
+SAYS_CHECKED = ["ceiling.credit", "unread.what", "rh.kernels", "sum.facts", "human.next"]
 HUMAN = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 HABIT = "ask a machine for an answer you can check"
 EXHIBIT_SECTIONS = ["rung-1", "rung-2", "rung-3"]
@@ -141,6 +141,9 @@ SCRIPT_SINKS = [r"innerhtml", r"outerhtml", r"textcontent", r"innertext", r"oute
 # Features the scripts may not name. The policy in the head stops loads and fetches; it does not stop
 # navigation or WebRTC, so those are scanned for here, with everything else that sends, stores, runs
 # built-up code, rewrites the page, or wires a control by a side door.
+# Third edition, amendment 9: a study link ends in "#study" and opens the page on the study's first questions. This one line, word for
+# word and once, is the only place a script may read the page's address. It compares the address with a fixed word and keeps nothing.
+STUDY_LINK = "    var viaStudy = typeof location === 'object' && location.hash === '#study';\n"
 SCRIPT_BANNED = [
     # network, storage, dynamic code
     r"fetch", r"xmlhttprequest", r"websocket", r"sendbeacon", r"eventsource", r"importscripts", r"\bimport\b", r"worker",
@@ -690,6 +693,7 @@ def check_scripts(core, ui):
     if rest.count(DATA_READ) != 1:
         words.append("the line that reads the page's data block is missing or altered")
     rest = rest.replace(DATA_READ, "\n", 1)
+    rest = rest.replace(STUDY_LINK, "\n", 1)      # the one place the page may read its own address: see STUDY_LINK
     code = core + "\n" + rest
     low = code.lower()
     net += [pat for pat in SCRIPT_BANNED if re.search(pat, low)]
@@ -832,6 +836,118 @@ G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": 
             "G5": "The people", "G6": "Written for a fourteen-year-old", "G7": "Of practical use", "G8": "Fit for a gallery"}
 
 
+# The code that moves the visitor between rooms and screens, word for word. Its hash is pinned: a change to it is a change to this
+# file too, and so to a run of tools/selftest.py. Nothing outside it may move a room, a screen or the keyboard's place (F3-2, F3-3).
+ROOMS_CODE = ("  // ----- the rooms: a map of full screens.", "\n  })();\n})();")
+ROOMS_CODE_SHA256 = "4b0912ef8f762baca71f338ce8bc56b23dfcd4f995c8ff406f627357238411f1"
+MOVERS = r"scroll(?:left|top|to|by|intoview)\b|\.focus\s*\(|\binert\b|requestanimationframe\s*\(\s*function|autofocus"
+MOVERS_ELSEWHERE = ["$('answers-text').focus();"]     # the one place outside the rooms' code that takes the keyboard: the box of answers, when copying fails
+# Layout that can leave a box with no size (F3-1). Each use is listed here with where it stands; any other fails.
+LAYOUT_PROPS = {"grid-template-rows", "grid-template-columns", "grid-template", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow", "grid",
+                "flex", "flex-basis", "flex-grow", "flex-shrink", "flex-flow", "column-count", "column-width", "columns", "column-span",
+                "aspect-ratio", "break-before", "break-after", "break-inside", "scroll-behavior", "overflow-wrap", "white-space", "word-break"}
+LAYOUT_PINNED = {
+    ('', '#before', 'break-before: column'),
+    ('', '.endpad[data-state="pad"]', 'break-before: column'),
+    ('', '.formula', 'overflow-wrap: anywhere'),
+    ('', '.nav', 'flex: 1 1 auto'),
+    ('', '.pages', 'column-count: 1'),
+    ('', '.pages', 'scroll-behavior: smooth'),
+    ('', '.pages h2, .pages h3, .pages h4, .pages .label', 'break-after: avoid'),
+    ('', '.pages p, .pages li, .pages h2, .pages h3, .pages h4, .pages .q, .pages .receipt, .pages .row, .pages table, .pages blockquote, .pages .shots, .pages canvas', 'break-inside: avoid'),
+    ('', '.reader', 'grid-template-columns: 100%'),
+    ('', '.reader', 'grid-template-rows: auto minmax(0, 1fr) auto'),
+    ('', '.receipt', 'overflow-wrap: anywhere'),
+    ('', '.receipt', 'white-space: pre-wrap'),
+    ('', '.room', 'flex: 0 0 100%'),
+    ('', '.room', 'scroll-behavior: smooth'),
+    ('', '.shot', 'flex: 1 1 5rem'),
+    ('', '.sliders', 'flex: 3 1 22rem'),
+    ('', '.sliders label', 'flex: 1 1 5.5rem'),
+    ('', '.stage', 'grid-template-columns: 100%'),
+    ('', '.stage', 'grid-template-rows: minmax(0, 1fr) auto'),
+    ('', '.status', 'flex: 1 1 12rem'),
+    ('', 'label:has(> input.wide)', 'flex: 1 1 100%'),
+    ('', 'main', 'scroll-behavior: smooth'),
+    ('@media (max-height: 480px)', '.pages p, .pages li', 'break-inside: auto'),
+    ('@media (max-height: 480px)', '.sliders label', 'flex: 1 1 4rem'),
+    ('@media (max-width: 420px)', '.formula', 'overflow-wrap: anywhere'),
+    ('@media (max-width: 420px)', '.formula', 'white-space: normal'),
+    ('@media (max-width: 640px)', '.pages p, .pages li', 'break-inside: auto'),
+    ('@media (max-width: 640px)', '.sliders label', 'flex: 1 1 4rem'),
+    ('@media (min-width: 1100px)', '.pages', 'column-count: 2'),
+    ('@media (prefers-reduced-motion: reduce)', '*', 'scroll-behavior: auto !important'),
+}
+BANNED_WORDS = r"\b(?:easy|easily|simple|simply|obvious|obviously|trivial|trivially)\b"
+FACE_CAVEAT = {"lights": r"\bNo use for it is known\b", "voices": r"\bThe gain is small\b", "ceiling": r"\bsome dispute it\b", "unread": r"\bNot everyone accepts it\b"}
+
+
+def check_round_three(res, html):
+    """Checks added after the Dragon's third round (proof/reviews/dragon-round-3.json), each named for the finding it answers."""
+    body = html[:html.index('<script id="data"')]
+    ui = re.search(r'<script id="ui">(.*?)</script>', html, re.S).group(1)
+    css = re.sub(r"/\*.*?\*/", " ", re.search(r"<style>(.*?)</style>", html, re.S).group(1), flags=re.S)
+    table = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)).get("strings", {})
+
+    # F3-2, F3-3: the moving code is the pinned code, and nothing else moves anything
+    a = ui.find(ROOMS_CODE[0])
+    b = ui.find(ROOMS_CODE[1], a) if a >= 0 else -1
+    block = ui[a:b] if a >= 0 and b >= 0 else ""
+    digest = hashlib.sha256(block.encode("utf-8")).hexdigest()
+    res.check("G2", "the code that moves the visitor between rooms and screens is, word for word, the code this verifier was written against",
+              digest == ROOMS_CODE_SHA256, "" if digest == ROOMS_CODE_SHA256 else f"its hash is {digest[:16]}…; if the change is meant, pin it in verify (ROOMS_CODE_SHA256) and run tools/selftest.py")
+    rest = (ui[:a] + ui[b:]) if block else ui
+    for allowed in MOVERS_ELSEWHERE:
+        rest = rest.replace(allowed, "", 1)
+    stray = sorted(set(m.group(0) for m in re.finditer(MOVERS, rest.lower())))
+    stray += ["autofocus in the markup"] if re.search(r"\sautofocus\b", body) else []
+    res.check("G8", "nothing outside that code can move a room, a screen of words or the keyboard's place, so nothing returns or advances by itself",
+              bool(block) and not stray, ", ".join(stray))
+
+    # F3-1: layout that can leave a box with no size is used only where it is listed
+    problems = []
+    unlisted = sorted(f"{(context + ' ') if context else ''}{selector} {{ {prop}: {value} }}" for context, selector, decls in css_rules(css, problems)
+                      for prop, value in decls if re.sub(r"^-(?:webkit|moz|ms|o)-", "", prop) in LAYOUT_PROPS and (context, selector, f"{prop}: {value}") not in LAYOUT_PINNED)
+    res.check("A6", "every rule that sets rows, columns, flexing or breaks is one of the listed rules, so no rule can leave a room or its words with no size",
+              not unlisted and not problems, "; ".join(unlisted[:6]))
+
+    # F3-18: a change of room is a movement, not a jump, unless the visitor has asked for less motion
+    smooth = all(re.search(sel + r"\s*\{[^}]*scroll-behavior:\s*smooth", css) for sel in (r"(?<![\w.#-])main", r"\.room", r"\.pages"))
+    still = re.search(r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\*\s*\{[^}]*scroll-behavior:\s*auto\s*!important", css)
+    res.check("G3", "the row of rooms, each room and its screens of words move smoothly, and jump only for a visitor who asked for less motion", smooth and bool(still))
+
+    # every sentence a visitor can read: on the page, and in the lines its buttons print
+    words = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", body)
+    words = html_lib.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(p|li|h\d|legend|label|button|div|td|th|option)\b", r" . <\1", words)))
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\s\.\s", re.sub(r"\s+", " ", words)) if s.strip()]
+    sentences += [line for lines in table.values() for line in lines.values()]
+
+    # F3-9: nothing is called certain that rests on the disputed proof, unless the same sentence says so
+    flat = [s[:70] for s in sentences if re.search(r"\bcertain\b", s, re.I) and re.search(r"\b(?:tests?|primes?)\b", s, re.I)
+            and "NOT PRIME" not in s and "without the hypothesis" not in s and not re.search(r"\bif the proof stands\b", s, re.I)]
+    res.check("A6", "no sentence and no printed line calls the short prime test certain, which rests on the disputed proof, unless it says “if the proof stands”", not flat, "; ".join(flat[:4]))
+
+    # F3-13: the page does not talk down
+    plain = [re.sub(r"“[^”]*”|\"[^\"]*\"", " ", s) for s in sentences]
+    down = sorted({m.group(0).lower() + " in “" + s[:50] + "”" for s in plain for m in re.finditer(BANNED_WORDS, s, re.I)})
+    res.check("G6", "the page calls nothing easy, simple or obvious in its own voice (words it quotes from someone are theirs)", not down, "; ".join(down[:4]))
+
+    # F3-14: each label says in the open where a result is disputed or its gain is small or absent
+    faces = {name: " ".join(re.sub(r"<[^>]+>", " ", m.group(1)).split()) for name in FACE_CAVEAT
+             for m in [re.search(r'<div class="face" id="' + name + r'-label">(.*?)\n\s*</div>', body, re.S)] if m}
+    silent = sorted(name for name, pat in FACE_CAVEAT.items() if not re.search(pat, faces.get(name, "")))
+    res.check("W6", "each label says, in the open, where its result is disputed or its gain is small or absent", not silent, ", ".join(silent))
+
+    # F3-19: the guide's wording is pinned like the page's, so a change to it shows up in the ledger's diff and is read
+    try:
+        guide = hashlib.sha256(read("docs/guide.md").encode("utf-8")).hexdigest()
+        pinned = json.loads(read("proof/ledger.json")).get("guide_sha256")
+    except (OSError, ValueError):
+        guide, pinned = "", None
+    res.check("G7", "the guide is, word for word, the guide whose wording was last recorded in the ledger (tools/pin_page.py records it)", bool(guide) and guide == pinned,
+              "" if guide == pinned else "docs/guide.md has changed: read it against the page, then run tools/pin_page.py --write")
+
+
 def check_gallery(res, html, page):
     tree = Rooms()
     tree.feed(html)
@@ -916,7 +1032,7 @@ def check_gallery(res, html, page):
     res.check("G4", "every leaf, button, box and printed line of the scrolling page is still here, or was removed by an amendment that names it",
               bool(carried.get("leaves")) and not gone, ", ".join(gone[:8]) or ("" if carried else "proof/carried.json is missing"))
     on_path = {x for c, _, sec, _ in page.tagged if sec == "limits" for x in c if x in DISCLOSURES}
-    res.check("A6", "every required limit is in the room that “Go on” alone walks through, screen by screen", on_path == set(DISCLOSURES),
+    res.check("A6", "every required limit is in the room that “Next” alone walks through, screen by screen", on_path == set(DISCLOSURES),
               ", ".join(sorted(set(DISCLOSURES) - on_path)))
 
 
@@ -988,8 +1104,9 @@ def check_pieces(res, K, ledger, html, page):
                   and any(s.startswith("PASS") for s in table.values()) and any(s.startswith("FAIL") for s in table.values()))
 
     # ---- G1: the looks on record. A program outside a browser cannot take one; it can read what was recorded, and for which page.
-    # A record of an earlier page is owed, not wrong: it is not counted, and the verdict says so. A record of this page that shows
-    # something cut off, or a window set to a size recorded as a device, fails.
+    # Third edition, amendment 9: a page with no walk on record fails. A style rule can leave a required sentence with no height, and
+    # only a look in a browser shows that; so no page may be published before it has been looked at. A record of this page that shows
+    # something cut off, a walk that looked at less than the page holds, or a window set to a size recorded as a device, fails too.
     try:
         looks = json.loads(read("proof/looks.json")).get("looks", [])
     except (OSError, ValueError):
@@ -997,17 +1114,26 @@ def check_pieces(res, K, ledger, html, page):
     with open(os.path.join(ROOT, "site/index.html"), "rb") as fh:
         page_hash = hashlib.sha256(fh.read()).hexdigest()
     walks = [l for l in looks if isinstance(l, dict) and l.get("page_sha256") == page_hash and "cut_off" in l]
-    if not walks:
-        G_OWED["G1"] = "the looks on record are of an earlier page: take them again with tools/look.js in a real browser; " + G_OWED["G1"]
-    else:
+    res.check("G1", "proof/looks.json holds walks of this very page: it has been looked at in a real browser since it last changed", bool(walks),
+              "" if walks else "the looks on record are of an earlier page: take them again with tools/look.js in a real browser")
+    if walks:
+        claimed = len(re.findall(r'\sdata-claim="', html[:html.index('<script id="data"')]))
         wide = lambda l: l.get("width") if isinstance(l.get("width"), int) else 0
         sizes = {"a phone held upright": any(0 < wide(l) <= 430 and l.get("height", 0) > wide(l) for l in walks),
+                 "a small phone": any(0 < wide(l) <= 360 and l.get("height", 0) > wide(l) for l in walks),
+                 "a phone held sideways": any(wide(l) > l.get("height", 0) > 0 and l.get("height", 0) <= 430 for l in walks),
                  "a laptop": any(1000 <= wide(l) <= 1700 for l in walks), "a wall display": any(wide(l) >= 1900 for l in walks)}
-        clean = [l for l in walks if l.get("cut_off") == [] and l.get("page_scrolls") is False and isinstance(l.get("screens_walked"), int) and l["screens_walked"] >= 2 * len(re.findall(r'<section class="room[ "]', html))]
+        clean = [l for l in walks if l.get("cut_off") == [] and l.get("page_scrolls") is False and isinstance(l.get("screens_walked"), int) and l["screens_walked"] >= 2 * len(re.findall(r'<section class="room[ "]', html))
+                 and isinstance(l.get("things_looked_at"), int) and l["things_looked_at"] >= claimed]
+        # Left alone, a screen must stay where it is, and every press must end at rest. A program outside a browser cannot see this:
+        # the stand-in the button tests run in lays nothing out. So the walk reports it, and a walk that did not look does not count.
+        still = [l for l in walks if l.get("moves_not_come_to_rest") == 0 and l.get("moved_when_left_alone") == []]
+        res.check("G8", "every walk on record says that each press ended at rest and that no room's last screen moved when left alone",
+                  len(still) == len(walks), f"{len(walks) - len(still)} walk(s) either saw the page move by itself or did not look for it")
         posed = [l.get("seen_as", "?") for l in looks if isinstance(l, dict) and l.get("real_device") is not False and re.search(r"frame|window", str(l.get("seen_as", "")))]
-        res.check("G1", "proof/looks.json records a walk through every screen of this very page in a real browser at a phone, a laptop and a wall size, with no word or control cut off and no scrolling; no window set to a size is recorded as a device",
+        res.check("G1", "proof/looks.json records a walk through every screen of this very page in a real browser at the size of a small phone, a phone upright and sideways, a laptop and a wall, with no word or control cut off and no scrolling; no window set to a size is recorded as a device",
                   all(sizes.values()) and len(clean) == len(walks) and not posed,
-                  "; ".join([f"no walk at the size of {k}" for k, ok in sizes.items() if not ok] + [f"{len(walks) - len(clean)} walk(s) found something cut off, or scrolling, or too few screens"] * (len(clean) != len(walks)) + [f"recorded as a device: {p}" for p in posed]))
+                  "; ".join([f"no walk at the size of {k}" for k, ok in sizes.items() if not ok] + [f"{len(walks) - len(clean)} walk(s) found something cut off, or scrolling, or walked too few screens, or looked at fewer than the {claimed} tagged things on the page"] * (len(clean) != len(walks)) + [f"recorded as a device: {p}" for p in posed]))
 
     # ---- W7: why it matters. Each room's people open with why people cared; room four carries the passage on what it means
     # that a machine found these and a person can check them. Whether a worry is fairly stated is for the reviewer.
@@ -1809,6 +1935,7 @@ def main():
     check_page_static(res, html, page, ledger)
     check_pieces(res, K, ledger, html, page)
     check_gallery(res, html, page)
+    check_round_three(res, html)
     # GitHub Pages serves the repository's root. What it serves must be the page this program has just judged.
     try:
         with open(os.path.join(ROOT, "index.html"), "rb") as a, open(os.path.join(ROOT, "site/index.html"), "rb") as b:

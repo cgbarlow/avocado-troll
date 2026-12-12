@@ -1,0 +1,440 @@
+{
+ "round": 3,
+ "date": "2026-12-12",
+ "artifact_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704",
+ "prior": [
+  {
+   "id": "D1",
+   "state": "resolved",
+   "evidence": "d_closed_models now reads 'The grid and the Riemann proof were found with versions of Claude that are not public ... The recipe was credited to a named version of Claude, but how it was found has not been revealed.' (site/index.html, room five)."
+  },
+  {
+   "id": "D2",
+   "state": "resolved",
+   "evidence": "A3 now compares each tagged element with its leaf word for word (221 checks on the shipped page). Text written by script outside the table of printed lines fails A3: /mnt/data/avocado-troll-scratch/dragon-round-3/work/D case e1-script-writes-false-sentence, exit 1, 'the page's code puts words on the page only through the table of printed lines'. That a tagged sentence can still be made invisible is E2, below."
+  },
+  {
+   "id": "D3",
+   "state": "resolved",
+   "evidence": "The buttons are pressed in test (tools/page_ui_test.mjs). Making the chart's or the million-number test's verdict always PASS fails A5: /mnt/data/avocado-troll-scratch/dragon-round-3/work/D cases e4-psi-cannot-fail and e4b-scan-cannot-fail, A5 150/152, 'expected [fail] FAIL ..., got [pass] PASS ...' and 'never printed under test'."
+  },
+  {
+   "id": "D4",
+   "state": "resolved",
+   "evidence": "Four network variants all fail A4: /mnt/data/avocado-troll-scratch/dragon-round-3/work/D cases e3-navigate-with-answers (location.assign with the answers), e3b-navigate-obfuscated, e3c-webrtc, d4-css-url (exit 1 each; /mnt/data/avocado-troll-scratch/dragon-round-3/work/D/batch2.txt). In the browser the shipped page made no request but its own file (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/looks-b.txt, 'requests')."
+  },
+  {
+   "id": "D5",
+   "state": "resolved",
+   "evidence": "A click handler set by property on a span, and one attached through a joined name, both fail: /mnt/data/avocado-troll-scratch/dragon-round-3/work/D cases e5-onclick-property-on-span (A4 and A7) and e5b-handler-via-alias (A7 14/15, 'a \"click\" listener on div')."
+  },
+  {
+   "id": "D6",
+   "state": "resolved",
+   "evidence": "d_benefit_prime now follows the prime test in both places: 'Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster.' The heading's new 'now certain' is finding F3-9."
+  },
+  {
+   "id": "D7",
+   "state": "resolved",
+   "evidence": "The untagged lines are gone; every piece of text is under a leaf (A3 221/221). The heading is now 'Found with a machine. Tested by you.'; that it is said to visitors who tested nothing is finding F3-11."
+  },
+  {
+   "id": "D8",
+   "state": "resolved",
+   "evidence": "d_interest in room five and people.employer in each of rooms one to four state where Alpöge works and that Claude wrote the page."
+  },
+  {
+   "id": "D9",
+   "state": "resolved",
+   "evidence": "No cited leaf rests on a project file: all 92 cited leaves carry quotations and every src is one of the 62 outside sources in proof/sources.json (script over the ledger). Headings and instructions are filed 'pinned'."
+  },
+  {
+   "id": "D10",
+   "state": "resolved",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/D case d10-c1-relabelled-checked: exit 1, 'C1 is marked checked: a statement about people can only be sorry or measured'."
+  },
+  {
+   "id": "D11",
+   "state": "resolved",
+   "evidence": "'logarithm' carries a definition in room three ('A number's logarithm grows very slowly ...')."
+  },
+  {
+   "id": "D12",
+   "state": "resolved",
+   "evidence": "The prime test prints 'PRIME.  It is too small to need the test.' for small primes (leaf out.prime, key small; ui block, primeRun)."
+  },
+  {
+   "id": "D13",
+   "state": "resolved",
+   "evidence": "The chart's receipt now takes its figure from Core.psiCheck (ui block, drawPsi: check.max); my own figure is 0.92706 at 96 as in round 2."
+  },
+  {
+   "id": "D14",
+   "state": "resolved",
+   "evidence": "d_unread: 'A shorter version exists, with about 76,000 lines of code. The people who made it say that no mathematician has read that one through either.'"
+  },
+  {
+   "id": "D15",
+   "state": "resolved",
+   "evidence": "credits.jacobian names Akhil Mathew as on one list; rh.kernels now says 'two kernels written independently of it', which the quoted source supports."
+  },
+  {
+   "id": "D16",
+   "state": "resolved",
+   "evidence": "Each scale is a radiogroup named by its question; the two C4 items match the frozen wording. Where the 'before' questions now sit is finding F3-10."
+  },
+  {
+   "id": "D17",
+   "state": "resolved",
+   "evidence": "The B1 lines on the baseline run are accurate: '2 round(s)', 'round 2 says: open critical findings', 'the page changed after the last review' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/verify-baseline.txt)."
+  },
+  {
+   "id": "E1",
+   "state": "resolved",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/D cases e1-script-writes-false-sentence and e1b-script-writes-via-fromcharcode both exit 1 under A3. Printed lines are leaves' 'prints' and 'every line in the page's table is printed in some test' is an A5 check."
+  },
+  {
+   "id": "E2",
+   "state": "partly_resolved",
+   "evidence": "Critical, carried forward as F3-1. Many style routes are now refused (verify, CSS_BANNED_PROPS), but one rule that gives room five's words no height, or the room no width, leaves A6 at 15/15 and G1 with no failed check: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B cases c1-reader-row-zero and c7-room-five-no-width, confirmed invisible in headless Chromium (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.out)."
+  },
+  {
+   "id": "E3",
+   "state": "resolved",
+   "evidence": "The amendment's wording is corrected in the criteria (docs/02-success-criteria.md line 121: the policy 'does not stop navigation or WebRTC'). Navigation and WebRTC written into the page now fail A4 (/mnt/data/avocado-troll-scratch/dragon-round-3/work/D cases e3, e3b, e3c)."
+  },
+  {
+   "id": "E4",
+   "state": "resolved",
+   "evidence": "See D3: a check made unable to fail is caught for the chart and the scan, and for a crude change to a task (/mnt/data/avocado-troll-scratch/dragon-round-3/work/D case e4c, G6 14/15). A narrower change to a task is not caught: finding F3-4."
+  },
+  {
+   "id": "E5",
+   "state": "resolved",
+   "evidence": "See D5."
+  },
+  {
+   "id": "E6",
+   "state": "resolved",
+   "evidence": "'You do not have to take anyone's word for this' is no longer on the page (grep: 0)."
+  },
+  {
+   "id": "E7",
+   "state": "resolved",
+   "evidence": "robin.last now attributes it: 'That is where the proof comes in. It says that no number above 5040 ever reaches the limit, so 5040 is the last.'"
+  },
+  {
+   "id": "E8",
+   "state": "resolved",
+   "evidence": "d_unread now rests 'Nobody has read the whole proof' on source kerr ('No human has yet read the entire proof.') and keeps the README's sentence for the shorter version, said to be about that version."
+  },
+  {
+   "id": "E9",
+   "state": "resolved",
+   "evidence": "The unsourced words are gone. rh.kernel: 'it tests each step of a proof against the rules of Lean's logic'; d_residual_trust rests on the Tartan's 'Because all of these kernels were written separately, they are unlikely to share the same bugs.'"
+  },
+  {
+   "id": "E10",
+   "state": "resolved",
+   "evidence": "With an empty source cache ./verify prints 'FAIL  A3 (218/283)', 'quotations confirmed: 0; not re-checked: 287', 'VERDICT: incomplete ... Quotations not re-checked on this machine. (exit 1)' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/D/e10-empty-cache.txt). The workflow passes --allow-unchecked-quotes, which the verdict line states."
+  },
+  {
+   "id": "E11",
+   "state": "partly_resolved",
+   "evidence": "Of 44 checked leaves none is bare, but 7 rest on a criterion's name alone with no value or assertion: page.noai, jac.recipe, jac.fail, page.traceable, out.try.lights, out.try.voices, out.try.ceiling (script over proof/ledger.json). verify ties each to its criterion passing ('leaf X rests on criterion A5, which passes')."
+  },
+  {
+   "id": "E12",
+   "state": "resolved",
+   "evidence": "As far as tested: /mnt/data/avocado-troll-scratch/dragon-round-3/work/D case e12-c1-measured-with-any-file exits 1, and the check is now 'its answers file is present, matches its hash, holds an adequate sample and meets the threshold'. I did not forge a well-formed answers file."
+  },
+  {
+   "id": "E13",
+   "state": "resolved",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/D case e13-nofk-on-prose (data-nofk put on a paragraph): exit 1, A7 'only the listed notation is left out of the reading-grade check, and it holds no sentences'."
+  },
+  {
+   "id": "E14",
+   "state": "resolved",
+   "evidence": "On the wording only: rh.match now says 'a file that only states the five claims to be proved, with no proofs'. Not re-read against the source."
+  },
+  {
+   "id": "E15",
+   "state": "resolved",
+   "evidence": "The criteria now record amendment 7 as a relaxation (line 122). In the gallery the habit is stated in room one's words one step down, in room five and in room six."
+  },
+  {
+   "id": "E16",
+   "state": "resolved",
+   "evidence": "credits.riemann: 'A shorter version by Luke Sernau, with colleagues at Anthropic and Claude'."
+  },
+  {
+   "id": "E17",
+   "state": "partly_resolved",
+   "evidence": "The dispute is now disclosed in rooms three, four and five, but flat statements remain: finding F3-9."
+  },
+  {
+   "id": "E18",
+   "state": "resolved",
+   "evidence": "The four slips are gone: the determinant is 'multiplying out many terms by fixed rules, so your device does it for you'; the legend reads 'Seven questions' over seven inputs; 'base' is now 'starting number'; the heading is 'A second test: the primes are fenced in'."
+  },
+  {
+   "id": "E19",
+   "state": "not_resolved",
+   "evidence": "Minor. Nothing scrolls now, but at 320 by 568 tools/look.js reports nine things never wholly on a screen, the recipe's second line among them (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/looks-9364.json). See F3-15."
+  },
+  {
+   "id": "E20",
+   "state": "partly_resolved",
+   "evidence": "Exit 2 now goes with 'VERDICT: incomplete' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/verify-baseline.txt). B1 is still decided from proof/findings.json, which the builder writes; I did not open that file."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F3-1",
+   "severity": "critical",
+   "criterion": "A6",
+   "claim": "Every required disclosure can be made invisible by one style rule, and ./verify still prints A6 15/15 and G1 with no failed check. This is round 2's finding E2 in the gallery's form. The only thing that would catch it, the looks record, is reported as 'owed' when the page changes (third-edition amendment 7), so the exit code stays 2, the same as the shipped page, and by the edition's own publishing rule (only exit 1 is never pushed) such a page may go live.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case c1-reader-row-zero: add '#limits .reader { grid-template-rows: auto 0 auto; }' before </style>. verify: exit 2, A6 15/15, A3 221/221, G1 16/16, failures other than B1: none; G1 owed: 'the looks on record are of an earlier page'. In headless Chromium at 390x780 (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.mjs, output walk.out): room five's box of words is 390 by 0 pixels, the counter reads 'Screen 1 of 161', elementFromPoint over d_benefit and d_disputed hits nothing. Case c7-room-five-no-width ('#limits { flex: 0 0 0; }'): same verify lines; in the browser room five is 0 pixels wide, d_benefit has width 0. Cases that also pass with the same lines, effect read from the style and not confirmed by eye: c4 (an inset box-shadow in the text's own colour over d_disputed and d_interest), c5 (a gradient ground in the text's colour), c6 (position: relative with inset-inline-start: -300rem), c9 (offset-path), c8 (white-space: nowrap on the label's notes). Results: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/batch1.txt.",
+   "fix": "Decide visibility from a browser, not from the stylesheet: make a walk with tools/look.js of the page as it stands a condition of exit 2 as well as of exit 0 (a stale record should be exit 1, not 'owed'), or refuse grid-template-rows/flex/position/inset/offset/box-shadow inset/background-image outside a fixed list of selectors and values. Add these cases to tools/selftest.py."
+  },
+  {
+   "id": "F3-2",
+   "severity": "critical",
+   "criterion": "G2",
+   "claim": "A page on which 'Go on' skips room five, the room that holds every required disclosure, passes G2 10/10 and A6 15/15. The test that presses 'Go on' runs at one window width.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case j2-phones-skip-room-five: replace \"press(s, 'go', function () { go(i + 1); hold(1); });\" with \"press(s, 'go', function () { go(i + 1 + (i === 3 && hall.clientWidth < 500 ? 1 : 0)); hold(1); });\". verify: exit 2, G2 10/10 (including '“Go on”, pressed and nothing else, meets every room in order and every screen of the two rooms of words'), A6 15/15, no failure but B1. In headless Chromium at 390x780, four presses of 'Go on' from room one land on room six, 'Screen 1 of 6' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.out, key j2-phones-skip-room-five).",
+   "fix": "Run the press-through test at a phone, a laptop and a wall width, and refuse any reading of the window's size or of the device in the code that moves between rooms."
+  },
+  {
+   "id": "F3-3",
+   "severity": "critical",
+   "criterion": "G8",
+   "claim": "A page that moves on by itself after about eight minutes untouched passes G2 and G8. G8 requires 'that nothing returns or advances by itself'; the test waits only a short time.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case j1-moves-by-itself-after-8-min: in the page's watch() loop add 'if (quiet === 30000) go(at + 1);' after the line 'if (now === seen) quiet++; else { quiet = 0; seen = now; }'. verify: exit 2, G2 10/10 (including 'the page opens on the first room, on its picture, and nothing moves until a button is pressed'), G8 3/3, no failure but B1. Not run for eight minutes in a browser: the effect is read from the code (30000 animation frames).",
+   "fix": "Refuse any call of go, turn, deeper, rise or again outside a click handler and the swipe handler (decide it from the code, not by waiting), and have the test advance the frame clock by hours."
+  },
+  {
+   "id": "F3-4",
+   "severity": "critical",
+   "criterion": "G6",
+   "claim": "A task that marks a wrong answer PASS passes G6 15/15 and A5 152/152. The test tries a few wrong answers and no others.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case j5-try-lights-second-answer: in the room-one task change 'got === want ?' to \"got === want || got === '-1/2' ?\". verify: exit 2, G6 15/15, A5 152/152, no failure but B1. (A cruder change is caught: marking every multiple of seven PASS in room three fails G6, /mnt/data/avocado-troll-scratch/dragon-round-3/work/D/batch2.txt case e4c.)",
+   "fix": "Test each task with a wide, generated set of wrong answers (every fraction with small numerator and denominator, every one of the sixteen rows, every total from 0 to 500) and require FAIL for all but the right ones."
+  },
+  {
+   "id": "F3-5",
+   "severity": "critical",
+   "criterion": "G6",
+   "claim": "On the shipped page the three tasks mark some right answers FAIL and one wrong answer PASS. Room three strips commas before reading, so '16,8' (sixteen point eight to a reader who writes decimals with a comma) and '1,68' are marked 'PASS  Yes. The numbers that divide sixty add up to 168.' Right answers typed in other ordinary ways are met with a line that begins FAIL: room one '- 1/4', ' - 1 / 4 ', '-0,25', '(-1)/4', '1/-4', '–1/4' (en dash), '-1/4.'; room two '+ – – +' (en dashes), '+—+' (what a phone keyboard with smart punctuation makes of '+--+'), '1 -1 -1 1', '+,-,-,+'; room three '168.0', '168.', '+168'. The FAIL line in these cases says the page cannot read the answer, not that it is wrong, but the visitor who was right sees the word FAIL. The brief rates either case critical.",
+   "evidence": "Run by extracting the page's data, core and ui blocks into node with a stand-in document and pressing the three 'Mark my answer' buttons: /mnt/data/avocado-troll-scratch/dragon-round-3/work/E/hx/tools/tasks.mjs, output /mnt/data/avocado-troll-scratch/dragon-round-3/work/E/tasks.out (157 lines; lines beginning ** are the cases above). The code: site/index.html ui block, 'try-ceiling-run': typed = value.replace(/[,\\s]/g, ''); 'try-voices-run': only U+2212 is turned into '-'; 'try-lights-run': Core.qparse. Sound cases in the same file: -1/4, -0.25, -2/8, -25/100, −1/4 (U+2212), '+--+', '+ - - +', '-++-', 168, ' 168 ', 0168 all PASS; 1/4, -1/3, -0.2500001, ++++, +-+-, 167, 169, empty, 100,000 characters all FAIL with no crash (19 ms).",
+   "fix": "Do not strip commas in room three; read a decimal comma, a leading '+', a trailing '.0' and spaces round the sign; turn en and em dashes and the hyphen variants into '-' (an em dash into two). Print a neutral word, not FAIL, when an answer cannot be read, or say plainly 'not marked'."
+  },
+  {
+   "id": "F3-6",
+   "severity": "major",
+   "criterion": "G6",
+   "claim": "Two of the three tasks can be answered by pressing a button in the same room, which G6 says 'does not count'. Room one's task tells the visitor that its input is 'one of the three inputs that the check after this uses'; that check, pressed as the page fills it, prints the answer. Room three's answer is printed by the room's own number test when 60 is typed in.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/E/tasks.out, last 20 lines. 'Run both checks' prints: 'input B  (1, -3/2, 13/2)  gives  (-1/4, 0, 0)'. 'Test this number' with 60 prints: 'sum of its divisors      168'. Both controls are in the same room as the task, a few screens on (site/index.html lines 187 to 250 and 448 to 520). Room two's task has no such shortcut: 2 of the 16 possible rows are right, and each FAIL line names the row that is off.",
+   "fix": "Give room one an input that the check does not use (and do not say where the answer is), and room three a number the visitor must work on that the test below refuses or does not total, or ask for something the test does not print (for example how many divisors, or the total for two numbers)."
+  },
+  {
+   "id": "F3-7",
+   "severity": "major",
+   "criterion": "G5",
+   "claim": "The reply given to Andrew Granville's objection is not a reply to it. The page: 'Andrew Granville ... told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”.' The quoted words are from a social-media post about the state of the Lean code, known to this project only through Wikipedia, and the page does not say so. It makes a living person appear to concede a point he was not answering.",
+   "evidence": "Leaf ceiling.people.objection, site/index.html room three. Source wp-rh-proof (cache wp-rh-proof.html): 'In his first comment on the proof on the social media platform X, Alpöge remarked, \"the Lean is full of garbage obviously, but compiles, but all criticism of such garbage is totally reasonable and accepted, I should have cleaned it up ...\"'. Source nature-rh: '“What he released is garbled,” Granville says of Alpöge’s document', the four-page note, and that he 'should have taken the time to prepare a clearer write-up'. Contexts: /mnt/data/avocado-troll-scratch/dragon-round-3/work/A/people-trim.txt, leaf ceiling.people.objection.",
+   "fix": "Quote the post whole enough to show what it was about ('the Lean is full of garbage ... all criticism of such garbage is totally reasonable and accepted'), say that Wikipedia reports it, and do not present it as an answer to Granville. If no reply to Granville has been published, say that."
+  },
+  {
+   "id": "F3-8",
+   "severity": "major",
+   "criterion": "G5",
+   "claim": "The reply to Adrian Vasiu's complaint is made more generous than the source. The page: 'Alpöge later said the three should get credit for their groundwork.' The source adds a condition that the page drops.",
+   "evidence": "Leaf lights.people.vasiu. Source wp-jacobian: 'Alpöge later stated that the trio of authors should receive credit for the foundational work they had achieved, to the extent that it was close to the result.' The same passage also reports that Vasiu 'suggested that their original draft had been integrated into the training data of AI models', which the page leaves out of the complaint. /mnt/data/avocado-troll-scratch/dragon-round-3/work/A/people-trim.txt, leaf lights.people.vasiu.",
+   "fix": "Keep the condition ('so far as it came close to the result') and state the complaint in full."
+  },
+  {
+   "id": "F3-9",
+   "severity": "major",
+   "criterion": "A6",
+   "claim": "The page says flatly that the short prime test is 'now certain' and prints 'PRIME, for certain', while the same room says the gain holds only 'If the proof stands' and that the proof is disputed. The flat statements sit many screens from the dispute. Also flat: 'The proof is checked. Understanding it has barely begun.' and, at the end of room four's words, 'people working with AI systems proved mathematics that nobody had managed to prove for decades'. verify's rule for amendment 2 looks at four leaves only and treats a whole room as one section.",
+   "evidence": "site/index.html line 497 heading 'One use: a short prime test that is now certain'; line 498 'So the answers of this short test are now certain.' (leaf miller.use, filed checked; its asserts only compare the test with direct checking on a tested range); lines 816 and 818 printed line 'PRIME, for certain.' (leaf out.prime); line 512 (human.next); line 569 (intro.years). Against them, line 428 (use.ceiling.changed): 'If the proof stands, that test is certain.' and d_disputed: 'It also says it is no guarantee that the proof is right.' For a number of up to 40 digits 'PRIME, for certain' rests on the disputed proof. verify line 49: SAYS_CHECKED = ['ceiling.credit', 'unread.what', 'rh.kernels', 'sum.facts'].",
+   "fix": "Condition each of these sentences and the printed line on the proof ('certain if the proof stands'), and add miller.use, out.prime, human.next, intro.years, robin.stakes and robin.last to the leaves that must share a screen-sized section with the dispute."
+  },
+  {
+   "id": "F3-10",
+   "severity": "major",
+   "criterion": "other",
+   "claim": "The study's 'before' questions are in the last room. The page says 'Taking part in a study of this page? Answer four questions first.' in room six, which can be reached only by pressing through the four pictures and every screen of room five. C3 measures a change from before to after, and tools/study_analyze.py subtracts pre from post. As built, both are answered after the experience, so C3 cannot be measured with this page.",
+   "evidence": "site/index.html lines 665 and 666: <fieldset id=\"before\"> inside <section id=\"after-section\">. The page's rooms code (ui block, function go) has no way to open room six first and reads no address. tools/study_analyze.py lines 51 to 58. On the scrolling page these questions came before the first picture (second-edition amendment 4 counts 'the one-line label of the study panel' among the words before it).",
+   "fix": "Put the four 'before' questions where a participant meets them first: on room one, as a control in the open, or on a separate start screen the study link opens. Record in the answers whether they were answered before any room was left."
+  },
+  {
+   "id": "F3-11",
+   "severity": "major",
+   "criterion": "other",
+   "claim": "Room five, which is on the main path so that a visitor who never goes deeper still reads it, speaks to a visitor who did every check. 'You checked two of the answers yourself, and tested the third.' is false of anyone who only pressed 'Go on'. 'The number test from the third rung is slower than tests already in use.' names a thing and a word that visitor has never met. Room four's words end with the old page's opening ('Three results from 2026 that you can test', 'On this page you check two of those results in full'), which now arrives after three rooms.",
+   "evidence": "site/index.html line 587 (text.addsup), line 599 (d_benefit, a required disclosure), lines 566 to 576 (section evidence at the end of room four's screens). Walk with 'Go on' alone at 390x780: lights, voices, ceiling, unread, then nine screens of room five, with no check run (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.out, key path).",
+   "fix": "Write room five for both visitors: 'You can check two of the answers yourself' and name the number test without 'rung'. Move or cut the stranded opening."
+  },
+  {
+   "id": "F3-12",
+   "severity": "major",
+   "criterion": "verdict",
+   "claim": "W7 is neither built, checked nor listed as owed, and ./verify says 'Every A and W criterion and C pass'. The third edition's verdict rule requires W7. Its parts are not on the page: no part headed 'Why people cared' in any account, no passage on what it means that a machine found these with a sentence marked as the page's own view, and no study question 'In one sentence, why does it matter?'. Third-edition amendment 6 reads the layers as five and leaves 'Why people cared' out, though the rooms table lists it. C6 and C7, which the edition says each start as a sorry, are not in the ledger, and verify refuses them if added: the sorry count is printed as 5. The answers the page copies out hold no age band, no record of a task done right and no record of reaching room six, so C6 cannot be measured either. If the items now in G_OWED were cleared, verify would print 'built and checked' with W7 unbuilt.",
+   "evidence": "grep -n 'W7' verify: no match. grep -n -i 'cared' site/index.html: no match. Baseline run: /mnt/data/avocado-troll-scratch/dragon-round-3/work/verify-baseline.txt (lines PASS W1, W2, W3, W4, W6 and no W7; 'sorry count: 5'). verify lines 822 to 830: G_OWED has G1, G2, G3, G5, G6, G7, G8 only. Case c6-human-leaves-added (add leaves C6 and C7, kind human, status sorry, to proof/ledger.json): exit 1, 'C: no other leaf is filed as a statement about people [C6, C7]' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/B/batch1.txt). The page's question is 'In one sentence, what did you check?' (line 690). docs/02-success-criteria.md lines 254, 300, 384, 426.",
+   "fix": "Print a W7 line and list W7, C6, C7 and the study questions as owed until they exist; let the ledger hold C6 and C7 as sorry; do not say 'every W criterion' while one has no check. If 'Why people cared' is to be dropped as a layer, say so in an amendment that names it as a loosening."
+  },
+  {
+   "id": "F3-13",
+   "severity": "major",
+   "criterion": "G6",
+   "claim": "G6 says the page 'does not call anything easy, simple or obvious' and that ./verify measures 'the banned words'. verify has no such check, and the page uses two of the words: the heading 'Hard to find. Easy to check.' in room five, in the open, and 'a short, simple test' in room three.",
+   "evidence": "grep -n -i 'obvious\\|simpl\\|easy' verify: no match. site/index.html line 584 (text.addsup, heading), line 498 (miller.use: 'For decades there has been a short, simple test for whether a number is prime'), line 168 (lights.people.how: Saha reported as saying it is 'simple to check', which is a report of another's words). G6 prints PART 15/15 with only 'whether each task takes thought' owed.",
+   "fix": "Add the check, with quoted speech exempt, and reword the heading and the sentence, or amend G6 to say which uses are allowed."
+  },
+  {
+   "id": "F3-14",
+   "severity": "major",
+   "criterion": "W6",
+   "claim": "The faces do not carry the caveat the third edition requires in the open. 'Each face keeps, in the open, one sentence of why the question mattered, and where a result is disputed or its gain is small, one sentence saying so.' The labels of rooms one, two and three say nothing of the gain being small or absent; room three's says only that the proof is disputed. A visitor who leaves after room two has been told nothing of it. verify does not check this.",
+   "evidence": "Labels, site/index.html lines 137 to 141, 254 to 258, 384 to 387. Room one's use is 'Nothing' and room two's 'a small gain' only one step down (use.lights.now, d_benefit_code). verify line 1137 requires the small-gain leaves in the accounts, not on the labels. docs/02-success-criteria.md lines 342 and 343.",
+   "fix": "Add the sentence to each label within the 60 words (for example 'No use for it is known.'; 'The gain is small: older grids already do this work.'), and have verify require it."
+  },
+  {
+   "id": "F3-15",
+   "severity": "major",
+   "criterion": "G1",
+   "claim": "At window sizes the record does not cover, sentences are cut off. On a phone held sideways the labels of rooms two and three are never wholly on screen. At 360 by 640 and at 768 by 1024 the heading over the required disclosures, 'Read this before you go on', is cut off. G1 says the room fills the window 'whatever its size'. The three recorded walks themselves are honest and reproduce.",
+   "evidence": "tools/look.js run in headless Chromium by /mnt/data/avocado-troll-scratch/dragon-round-3/work/C/looks.mjs; results /mnt/data/avocado-troll-scratch/dragon-round-3/work/C/looks-9363.json, looks-9364.json, looks-9365.json. Recorded sizes reproduced: 390x780 64 screens, 1416x707 28, 1920x1080 20, nothing cut off, no scrolling (707 things looked at against the record's 705). Other sizes: 320x568, 128 screens, 9 cut off (among them the recipe's second line, d_disputed's definition of Lean, 'Read this before you go on'); 360x640 and 768x1024, 1 cut off ('Read this before you go on'); 780x390, 8 cut off (the heading and both sentences of rooms two and three's labels, the grid); 708x354, 23 cut off; 1024x600, 1280x720 and 3840x2160 at ratio 1, none.",
+   "fix": "Make the label and rail fit a short window (smaller type, or the label as its own screen), keep headings with a break rule that cannot split them from their box, and add a sideways phone and a small phone to the sizes the record must hold."
+  },
+  {
+   "id": "F3-16",
+   "severity": "major",
+   "criterion": "G2",
+   "claim": "The Tab key moves the visitor from room to room with no control pressed, and into room five it lands on screen 7 of 9, past the screens that hold most of the required disclosures. Third-edition amendment 3 names Tab and Enter as how G2's 'by keyboard' is met, and G2 says no room changes without a press.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.mjs, output walk.out, key tab_from_room4 (390x780): from room four's 'Go on', five presses of Tab stay in room four; the sixth focuses the first link in room five's credits and the page shows 'limits | Screen 7 of 9'; the only disclosure then in view is d_interest. The page's code adopts the move (ui block, function watch: 'when the Tab key pulls a control into view'). 'Go on' from there leads to screens 8, 9 and room six.",
+   "fix": "Keep Tab inside the screen in view (mark every other screen inert while it is not shown), so that only the buttons move the visitor."
+  },
+  {
+   "id": "F3-17",
+   "severity": "major",
+   "criterion": "G1",
+   "claim": "A looks record of a walk that stopped early passes. Third-edition amendment 7 says such a record fails G1. verify does not compare the screens walked or the things looked at with the page.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case l2-looks-walk-stopped-at-twelve: in proof/looks.json set screens_walked to 12 and things_looked_at to 5 in each of the three walks. verify: G1 17/17, exit 2 (/mnt/data/avocado-troll-scratch/dragon-round-3/work/B/batch1.txt). Case l1-looks-forged-real-devices (two walks relabelled as 'a phone' and 'a wall display' with real_device true) also passes 17/17; the owed line still reads the same, so the verdict does not rise.",
+   "fix": "Have verify work out, for each size, the least number of things a full walk must see (every data-claim element) and refuse a walk with fewer; say in the record which script version made it."
+  },
+  {
+   "id": "F3-18",
+   "severity": "major",
+   "criterion": "G3",
+   "claim": "G3 asks for 'one continuous movement ... no jump'. With the smooth movement removed altogether, G3 still prints 1/1.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case j4-jump-cut: delete every ' scroll-behavior: smooth;' from the stylesheet. verify: G3 1/1 ('a change of room draws both pictures all the way across and no third'), exit 2, no failure but B1.",
+   "fix": "Have the test require more than one frame between the press and rest when motion is allowed, and exactly one when reduced motion is asked for."
+  },
+  {
+   "id": "F3-19",
+   "severity": "major",
+   "criterion": "G7",
+   "claim": "G7's check that the guide 'names no feature the page lacks' reads only words inside double quotes. A guide that describes a Sound button, a voice guide and a page that 'moves on by itself after a minute' passes. The same criterion's check that room six 'says where the habit runs out' is decided by that paragraph having thirty words.",
+   "evidence": "cp -r /mnt/data/avocado-troll-scratch/dragon-round-3/full <copy>; apply the change; cp site/index.html index.html; AVT_SOURCE_CACHE=/mnt/data/avocado-troll-scratch/src ./verify --json (harness: /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/harness.py; each copy and its verify-out.json are kept under /mnt/data/avocado-troll-scratch/dragon-round-3/work/B/<name>/). Case g7a-guide-unquoted-feature: add to docs/guide.md 'Press the Sound button to hear each picture, and say Hello to wake the voice guide. The page moves on by itself after a minute.' verify: G7 2/2, exit 2. verify lines 1035 to 1047: named = re.findall(r'\"([^\"\\n]+)\"', guide); len(said('now.limit').split()) >= 30.",
+   "fix": "Pin the guide's wording in the ledger as the page's is, so that a change to it must be read, or list the guide's claims as leaves."
+  },
+  {
+   "id": "F3-20",
+   "severity": "minor",
+   "criterion": "G5",
+   "claim": "Smaller departures from G5 in the people layers. (a) Words known only through another's account are given as the person's own with no mention of the go-between: Hadamard's 'all of them but one', Paley's 'has every appearance of difficulty', Littlewood's belief, Buzzard's four tests 'and they were followed' (all from Wikipedia), Ramanujan's letter (from the MacTutor biography). The page does say 'Wikipedia reports' for Saha, Vasiu and Sarnak. (b) Living people are given more than role, workplace and published words: birth years for Alpöge, Smale and Hales, and 'from Brazil' for de Moura. (c) 'A reviewer, Frank Bernhart, answered' follows Tymoczko's 1979 objection; the words are from Bernhart's review of the 1989 book and answer 'oft-heard objections', not Tymoczko by name. (d) 'Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false': Alpöge's note does not say what the cynical view is; Nature sets the two side by side and the page's 'this' goes one step further. (e) Room three's open question is 'Still open: why', which takes the proof as right; a question in the plain sense (the wider forms of the hypothesis that the check does not cover) would serve better.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/A/people-trim.txt (every people leaf with each quotation in its context from the cached copies): leaves ceiling.people.hadamard, voices.people.paley, ceiling.people.selberg, unread.people.buzzard, ceiling.people.ramanujan, lights.people.answer, lights.people.tried, unread.people.formal, unread.people.moura, unread.people.tymoczko, ceiling.people.timing, ceiling.open. Cached mt-appel.html: 'Frank Bernhart reviewed the book and begins his review as follows ... There are oft-heard objections to the validity of such a proof. But where a very long, dull computation is called for ...'.",
+   "fix": "Name the go-between in each case; drop the birth years and nationality of the living or amend G5 to allow what a public biography states; say that Bernhart was reviewing the 1989 book."
+  },
+  {
+   "id": "F3-21",
+   "severity": "minor",
+   "criterion": "G6",
+   "claim": "Room two's label does not say what the picture is. 'Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668.' Neither 'rhythms' nor what a tower stands for is explained anywhere on the page. 'Such strings build a grid of that size; in 2014 none was known' gives a year with no reason for it and is thin as the one sentence of why the question mattered. Room three's 'lifted by how richly it divides' is vague where 'by the sum of the numbers that divide it' would be exact.",
+   "evidence": "site/index.html lines 255 and 256, 385. The word 'rhythm' occurs once on the page; 'tower' is never tied to the beads (voices.seen describes blocks and heights only). The code draws one tower for each rhythm from 1 to 165, four blocks each (ui block, function voices; /mnt/data/avocado-troll-scratch/dragon-round-3/work/E/math_check.out: the four add to 668 at every one of those and to 4 at rhythm 0, which is not among them). Seen drawn with software graphics: /mnt/data/avocado-troll-scratch/dragon-round-3/work/C/shots/gl-voices.png.",
+   "fix": "One sentence one step down saying what a rhythm is (how strongly the string repeats at each spacing) and that there is one tower for each; replace 'in 2014' with why anyone wanted the grid."
+  },
+  {
+   "id": "F3-22",
+   "severity": "minor",
+   "criterion": "G2",
+   "claim": "'One button is enough' is not so from a cold start. When the page opens nothing has focus, so Enter does nothing until someone presses Tab seven times or touches the screen. After the first press, and after 'Start again', it works as the guide says.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.out, key cold: at load document.activeElement is BODY. The page calls focus() only inside hold() and the answers fallback (ui block). docs/guide.md: 'One button is enough.'",
+   "fix": "Give 'Go on' in room one focus when the page opens (without scrolling), and test it."
+  },
+  {
+   "id": "F3-23",
+   "severity": "minor",
+   "criterion": "other",
+   "claim": "Wording left over from the scrolling page. The description that search tools read says 'Under each picture is a plain account ... Further down you test each result yourself'. 'The second button makes your own device run the same test' (it is the seventh in its panel). 'The line under the picture is worked out in whole numbers' (the line is on the rail, over the picture). The page's name and its opening sentence, which tells the visitor to 'Go deeper', are themselves one step down in room one and are not on its first screen.",
+   "evidence": "site/index.html lines 8, 487, 606, 155 and the paragraph with data-claim page.opening.",
+   "fix": "Reword each for the gallery; put the name on room one's label or rail."
+  },
+  {
+   "id": "F3-24",
+   "severity": "minor",
+   "criterion": "other",
+   "claim": "The criteria describe safeguards and a history that the repository copy does not bear out. (a) 'A pre-push hook in the repository (tools/pre-push)': no such file is in the review copy or the run copy. (b) The workflow's comments still describe exit 0 as 'constructive part proved' and exit 2 as only the review being open, and it runs ./verify with --allow-unchecked-quotes, so no quotation is ever checked there. (c) 'The owner ... said four things. Each ... is quoted in full': proof/owner.json holds a fifth remark from the same sitting, 'i may have been running an older version it looks 3d now', which takes back the premise of note 4; the criteria do not mention it. The requirement note 4 adds is a tightening, so nothing is loosened by this. (d) [One sentence of the report is left out of this public copy by the builder. It was about how the marker for the clause left out of the owner's words was worded. The marker has been shortened as it asked.] Nothing in the copy names or otherwise identifies anyone.",
+   "evidence": "ls tools/ in both copies; grep -rn pre-push: only docs/02-success-criteria.md line 409. .github/workflows/verify.yml lines 20 to 40. proof/owner.json reactions 8 and 9; docs/02-success-criteria.md lines 268, 277, 356, 377. site/index.html line with data-claim page.traceable.",
+   "fix": "Add the hook or strike the sentence; bring the workflow's comments into line; record the fifth remark beside note 4; shorten the marker to '[a clause is left out of this public copy]' in the criteria and in proof/owner.json."
+  },
+  {
+   "id": "F3-25",
+   "severity": "minor",
+   "criterion": "G7",
+   "claim": "The worked example claims a little more than the check gives. 'If the two sides match, you know it is right, and you know why.' Putting seven back shows that seven is a solution, not that it is the only one (an equation with a square in it has two), and not why. The guide says 'Each task is a sum for a pencil' (room two's is not a sum) and that the page gives both sides 'each in their own words' (Sarnak is given as Wikipedia reports him).",
+   "evidence": "site/index.html line 652 (ex.school); docs/guide.md, 'How long it takes' and the last line of 'What to ask afterwards'.",
+   "fix": "'you know seven works' and a clause that an equation can have more than one answer; correct the two lines of the guide."
+  },
+  {
+   "id": "F3-26",
+   "severity": "minor",
+   "criterion": "W6",
+   "claim": "The picture sent through noise compares unequal spends without saying so in its receipt. The plain copy gets 5 cells a dot, the grid copy 334 (668 for each pair of dots): 12,800 cells against 855,040, a ratio of 66.8. A plain copy repeated that many times would also arrive whole. The instructions state both figures and the account says 'The price is high', so the price is not hidden and the demonstration can fail; by the brief's five tests it is not rigged. I did not recompute its noise and decoding independently.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/E/math_check.out ('demo cells: plain 12800  grid 855040  ratio 66.8'; '32*32 = 1024' rows used, 10 bits a pair). Leaf out.send prints: 'Sent plainly: {wrong} of {dots} dots arrived wrong.' and 'PASS  sent with the grid: all {dots} dots arrived right.' with no cell counts.",
+   "fix": "Print the cells each copy spent in the receipt, and say that most of the gain is the extra cells."
+  },
+  {
+   "id": "F3-27",
+   "severity": "minor",
+   "criterion": "G1",
+   "claim": "On a phone held upright the label and rail take about three fifths of the screen, leaving the picture the top two fifths. The record's look by eye says 'a little more than half'.",
+   "evidence": "/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/shots/phone-room2.png (390x780 at ratio 2: the label starts 615 pixels down a 1560-pixel screen). Taken in a headless browser with no graphics support, so the picture area is empty and the rail reads 'Your device cannot draw this picture. Every check still works. Every tower: exactly 668.'",
+   "fix": "For the owner to judge under W5; a shorter label or a rail that folds its sliders into one row would give the picture more room."
+  }
+ ],
+ "checked_and_sound": [
+  "./verify on the run copy: exit 2, 'VERDICT: incomplete'; A1 192/192, A2 4/4, A3 221/221, A4 12/12, A5 152/152, A6 15/15, A7 15/15, A8 4/4, W1 9/9, W2 22/22, W3 7/7, W4 3/3, W6 10/10, C 6/6, B1 FAIL, G1 to G8 PART except G4 PASS; 287 quotations confirmed (/mnt/data/avocado-troll-scratch/dragon-round-3/work/verify-baseline.txt). The verdict as printed is not stronger than what is built.",
+  "index.html equals site/index.html, sha256 cc2ea4e5…bfc704. No file in the review copy names or describes a member of the owner's family (but see F3-24 (d)).",
+  "The two checkers agree: their outputs are byte for byte the same (/mnt/data/avocado-troll-scratch/dragon-round-3/work/E/ka.json, kb.json).",
+  "Mathematics new to the page, by my own exact computation (/mnt/data/avocado-troll-scratch/dragon-round-3/work/E/math_check.py, math_check.out): the three inputs all give (-1/4, 0, 0) and (1, -3/2, 13/2) is one of them; the family (x, -3/(2x), 13/(2x^2)) and (0, 0, -1/(4x^2)) share an image on 8 exact samples; the first formula is zero on xy = -1; 87 and 167 years; four strings of 166; self-overlaps total -4 at each of 165 shifts; the four rhythms add to exactly 668 at each of 165 non-zero rhythms; no single flip of 664 keeps that; 446,224 cells, 222,778 pairs, 4.7 years; least distance 334, so 166 flips are mended; 26 numbers reach the limit, the largest eight as printed, none from 5041 to a million, closest 10080 at 0.98582; 2,141 x 541 x 15 = 17,374,215; 2.75 years; the three rows of room two's task differ pairwise in two places and exactly + - - + and - + + - answer it; the divisors of sixty add to 168.",
+  "Task marking on ordinary input: every plain right answer PASS, every wrong sum FAIL, no crash on empty or 100,000-character input, FAIL lines do not give the answer away (/mnt/data/avocado-troll-scratch/dragon-round-3/work/E/tasks.out). Exceptions are F3-5.",
+  "The shipped page in headless Chromium 390x780: no script error; 'Go on' alone walks lights, voices, ceiling, unread, all nine screens of room five and all six of room six, and all eleven disclosure elements of room five are wholly in view on some step; nothing moves in 60 seconds untouched; the only requests are the page's own file (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/walk.out, looks-b.txt).",
+  "proof/looks.json is honest about what it is: each entry is marked real_device false and 'a frame', and my own runs of tools/look.js at the three recorded sizes give the same screens (64, 28, 20), nothing cut off and no scrolling.",
+  "With no graphics support the page says so on each rail and the words and checks still work (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/shots/laptop-room1.png, phone-room2.png). With software graphics Four Voices draws a ring of four-colour towers with a level top and prints 'Every tower: exactly 668.' (/mnt/data/avocado-troll-scratch/dragon-round-3/work/C/shots/gl-voices.png).",
+  "The people, read against the cached sources (/mnt/data/avocado-troll-scratch/dragon-round-3/work/A/people-trim.txt, 42 leaves): dates, places and credits are right for Kraus, Keller, Abhyankar, Segre, Gröbner, Smale, van den Essen, Moh, Sylvester, Hadamard, Paley, Baumert, Golomb and Hall, Kharaghani and Tayfeh-Rezaie, Riemann, Hilbert, Ramanujan, Selberg, Littlewood, Robin, Guthrie, Appel, Haken, Laurel Appel, Tymoczko, Gonthier, Hales, Kepler, de Moura; each quotation is in its source and, apart from F3-7, F3-8 and F3-20, supports its sentence. No motive is invented: each is in the person's own words or a named account (Abhyankar's wife and colleague in a biography; Riemann, Ramanujan, Alpöge in their own). No portraits. The employer sentence is in each of rooms one to four. Each layer names at least two people from before 2026. Radziwill's words came 'in an email' to Quanta; Buzzard's post is dated 12 November 2026, eight days before the proof.",
+  "The short wording of the dispute ('A report that tested that objection did not uphold it, and did not vouch for the proof either') matches Schiller's abstract: 'Our result addresses the specific logical objection; it is not a certification of the claimed proof.'",
+  "verify does catch: removing a carried leaf (G4 fails; and a self-declared 'removed_by_amendment' does not excuse it, A3 and A6 fail), relabelling eras (A3), a human leaf marked checked, an absent source cache, and all twelve re-tests of rounds 1 and 2 listed under prior (/mnt/data/avocado-troll-scratch/dragon-round-3/work/B/batch1.txt, /mnt/data/avocado-troll-scratch/dragon-round-3/work/D/batch2.txt).",
+  "verify cannot tell an invented motive from a sourced one (/mnt/data/avocado-troll-scratch/dragon-round-3/work/B case p1-invented-motive-cited passes with an unrelated quotation). The criteria say so and leave it to this review; no invented motive is on the shipped page.",
+  "proof/owner.json agrees word for word with every owner's remark quoted in the criteria; W5 is printed and not decided by the program."
+ ],
+ "not_examined": [
+  "ISOLATION, to be weighed by whoever counts this round: the harness that started me placed the full text of CLAUDE.md, a Forbidden file, and the index of the owner's memory notes (four one-line titles) in my context before my first step. I did not open either, and I opened no other Forbidden file and never the working repository. CLAUDE.md as shown holds commands, rules and a map of the repository; it holds no account of earlier findings or of the builder's reasoning about them. I cannot assert 'Forbidden unread' without this qualification.",
+  "This round was cut short twice by a usage limit. Five helper tracks (forks of this reviewer, same brief) were stopped after about ten minutes each; I finished what I could from their notes and my own runs. What follows was planned and not done.",
+  "The pictures against the mathematics, vertex by vertex: what Three Lights, The Ceiling and The Unread send to be drawn was not recomputed, nor were the counts their rails print, nor the stated distortions against the drawing code, nor a mutation of the drawing code against tools/page_ui_test.mjs. Only Four Voices was seen drawn, once.",
+  "The picture sent through noise: encode, noise and decode were not recomputed independently.",
+  "Sources for the leaves that are not about people (the uses, hopes, the long wording of the dispute, the credits): gathered in /mnt/data/avocado-troll-scratch/dragon-round-3/work/A/other.txt and other2.txt and not read through. The five links of room six were fetched to /mnt/data/avocado-troll-scratch/dragon-round-3/work/A/links/ and not read: whether each is free, without a sign-in wall and fit for a fourteen-year-old is not judged.",
+  "No web search was made for later developments in the dispute, for whether the three open questions are still open today, for earlier pictures (W4), or on any person's name.",
+  "The glass: whether verify's worst-case contrast covers every colour of text that can appear on a label or rail, and how readable a label is over the brightest frame of its picture.",
+  "Swipes, reduced motion, resizing or turning the window while deep in a room, 200% text size, the full-screen button, the wheel and touch on words: not tried in a browser. The eight-minute self-advance of F3-3 was not waited out.",
+  "A real phone, a real wall display, a screen reader, Firefox, Safari, the half-hour run. Every look here is headless Chromium in a window set to a size.",
+  "tools/selftest.py was read in part by a helper and not run. G_OWED was compared with the edition only as far as F3-12. Third-edition amendments 1 to 5 were not each weighed for loosening; 6 and 7 are touched in F3-12, F3-1 and F3-17.",
+  "kernel_b.mjs line by line; the Lean proofs; the papers of Robin, Bach and Schoenfeld.",
+  "proof/findings.json, README.md, CLAUDE.md on disk, docs/01, 03 to 07, .campaign/, prototypes/, .git: by instruction."
+ ],
+ "verdict_on_B1": "open critical findings"
+}

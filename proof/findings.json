@@ -350,6 +350,235 @@
      "open": true
     }
    ]
+  },
+  {
+   "round": 3,
+   "date": "2026-12-12",
+   "reviewer": "Dragon, in a fresh context, given specs/dragon-brief.aisp and the first two rounds' reports and none of the builder's replies",
+   "artifact_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704",
+   "report": "proof/reviews/dragon-round-3.json",
+   "verdict": "open critical findings",
+   "weigh": "By the reviewer's own account this round is incomplete and its isolation is qualified. Its helpers were cut off by a usage limit, and it lists under not_examined what was not done: three of the four pictures against the mathematics, the noise demonstration, the sources that are not about people, any web search, glass contrast, swipes and reduced motion in a browser. The harness also put the text of CLAUDE.md, which the brief forbids, in its context before its first step; it says it opened no forbidden file itself. A full round on the repaired page is owed, in a harness that does not do that.",
+   "earlier_findings": "The report holds 32 of the 37 earlier findings resolved. E2 is carried forward as F3-1, E17 as F3-9 and E19 as F3-15. E11 (seven checked leaves rest on a criterion's name alone) and E20 (B1 is decided with the help of this file, which the builder writes) stand as the report states them; neither is repaired.",
+   "findings": [
+    {
+     "id": "F3-1",
+     "severity": "critical",
+     "criterion": "A6",
+     "claim": "Every required disclosure can be made invisible by one style rule, and ./verify still prints A6 15/15 and G1 with no failed check. This is round 2's finding E2 in the gallery's form. The only thing that would catch it, the looks record, is reported as 'owed' when the page changes (third-edition amendment 7), so the exit code stays 2, the same as the shipped page, and by the edition's own publishing rule (only exit 1 is never pushed) such a page may go live.",
+     "disposition": "Accepted. A page with no walk on record now fails with exit 1; it is no longer 'owed' (third edition, amendment 9). Behind that, every style rule that sets rows, columns, flexing or breaks must be one of the rules listed in verify (LAYOUT_PINNED), so both of the reviewer's rules fail A6 even if the looks are forged. Both cases are in tools/selftest.py, with the looks left stale and with them stamped afresh. What no check here can catch: a forged looks record together with an edited verify.",
+     "open": true
+    },
+    {
+     "id": "F3-2",
+     "severity": "critical",
+     "criterion": "G2",
+     "claim": "A page on which 'Go on' skips room five, the room that holds every required disclosure, passes G2 10/10 and A6 15/15. The test that presses 'Go on' runs at one window width.",
+     "disposition": "Accepted. The walk with 'Next' alone is now pressed at six widths from 320 to 3840, and the code that moves the visitor is pinned by its hash (ROOMS_CODE_SHA256), so any change to it fails G2 until verify is changed too. The reviewer's case is in the self-test.",
+     "open": true
+    },
+    {
+     "id": "F3-3",
+     "severity": "critical",
+     "criterion": "G8",
+     "claim": "A page that moves on by itself after about eight minutes untouched passes G2 and G8. G8 requires 'that nothing returns or advances by itself'; the test waits only a short time.",
+     "disposition": "Accepted. Decided from the code, as asked: the rooms' code is pinned, and nothing outside it may scroll, take the keyboard, set a part aside or start a frame loop of its own (G8). A test also leaves the page alone for 40,000 frames in six resting places. Both the eight-minute case and a one-day case are in the self-test. On the same day the owner wrote \"don't automatically move between screens on timer\" (proof/owner.json); what they saw was a test of ours pressing a button, not the page, but the rule is theirs as well as G8's. Later the same day the looks found that the page did in fact move by itself in one place, which neither the reviewer's test nor ours had seen: on a wide screen the last screen of a room's words slipped back and slid again without end. See F3-15 and amendment 16.",
+     "open": true
+    },
+    {
+     "id": "F3-4",
+     "severity": "critical",
+     "criterion": "G6",
+     "claim": "A task that marks a wrong answer PASS passes G6 15/15 and A5 152/152. The test tries a few wrong answers and no others.",
+     "disposition": "Accepted. Each task is now tested over a generated set: room one over about 800 pairs of fractions, each judged by the test's own exact arithmetic; room two over all sixteen rows, each typed eight ways; room three over every whole number from 0 to 500. The reviewer's case is in the self-test.",
+     "open": true
+    },
+    {
+     "id": "F3-5",
+     "severity": "critical",
+     "criterion": "G6",
+     "claim": "On the shipped page the three tasks mark some right answers FAIL and one wrong answer PASS. Room three strips commas before reading, so '16,8' (sixteen point eight to a reader who writes decimals with a comma) and '1,68' are marked 'PASS  Yes. The numbers that divide sixty add up to 168.' Right answers typed in other ordinary ways are met with a line that begins FAIL: room one '- 1/4', ' - 1 / 4 ', '-0,25', '(-1)/4', '1/-4', '–1/4' (en dash), '-1/4.'; room two '+ – – +' (en dashes), '+—+' (what a phone keyboard with smart punctuation makes of '+--+'), '1 -1 -1 1', '+,-,-,+'; room three '168.0', '168.', '+168'. The FAIL line in these cases says the page cannot read the answer, not that it is wrong, but the visitor who was right sees the word FAIL. The brief rates either case critical.",
+     "disposition": "Accepted. Commas are no longer stripped. Answers are read however they are typed: spaces, a decimal comma or point, brackets, the sign on either part of a fraction, every kind of dash (a long dash as two minus signs in a row of signs), '1 -1 -1 1' for a row. An answer the page cannot read gets a plain line that begins NOT MARKED; it is not called wrong.",
+     "open": true
+    },
+    {
+     "id": "F3-6",
+     "severity": "major",
+     "criterion": "G6",
+     "claim": "Two of the three tasks can be answered by pressing a button in the same room, which G6 says 'does not count'. Room one's task tells the visitor that its input is 'one of the three inputs that the check after this uses'; that check, pressed as the page fills it, prints the answer. Room three's answer is printed by the room's own number test when 60 is typed in.",
+     "disposition": "Accepted. Room one no longer asks for a value the check below prints. It gives the light at x = 0, y = 0, z = -1/4 and asks the visitor to find a different input with x = 0 that the first line also sends to -1/4: they choose y and must solve for z. Room three asks how many whole numbers divide 120, which no button in the room prints. Whether these take thought is still the reviewer's to judge (G6 stays owed).",
+     "open": true
+    },
+    {
+     "id": "F3-7",
+     "severity": "major",
+     "criterion": "G5",
+     "claim": "The reply given to Andrew Granville's objection is not a reply to it. The page: 'Andrew Granville ... told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”.' The quoted words are from a social-media post about the state of the Lean code, known to this project only through Wikipedia, and the page does not say so. It makes a living person appear to concede a point he was not answering.",
+     "disposition": "Accepted. The post is now given as Wikipedia reports it, as Alpöge's first comment on the proof, about his own code for the checker, with the words 'full of garbage' quoted. It is no longer presented as a reply to Granville.",
+     "open": true
+    },
+    {
+     "id": "F3-8",
+     "severity": "major",
+     "criterion": "G5",
+     "claim": "The reply to Adrian Vasiu's complaint is made more generous than the source. The page: 'Alpöge later said the three should get credit for their groundwork.' The source adds a condition that the page drops.",
+     "disposition": "Accepted. The complaint now includes the suggestion that the draft was part of what AI systems were trained on, and the reply keeps its condition: 'so far as it came close to the result'.",
+     "open": true
+    },
+    {
+     "id": "F3-9",
+     "severity": "major",
+     "criterion": "A6",
+     "claim": "The page says flatly that the short prime test is 'now certain' and prints 'PRIME, for certain', while the same room says the gain holds only 'If the proof stands' and that the proof is disputed. The flat statements sit many screens from the dispute. Also flat: 'The proof is checked. Understanding it has barely begun.' and, at the end of room four's words, 'people working with AI systems proved mathematics that nobody had managed to prove for decades'. verify's rule for amendment 2 looks at four leaves only and treats a whole room as one section.",
+     "disposition": "Accepted. The heading, the sentence, the printed line ('PRIME, if the proof stands.') and two more sentences are now conditioned on the proof. 'The proof is checked' is 'Machines have checked the proof'. verify fails any sentence or printed line that calls the prime test certain without 'if the proof stands', and human.next joins the leaves that must share a section with the dispute. Not done as asked: 'section' is still a part of a room, not a screen.",
+     "open": true
+    },
+    {
+     "id": "F3-10",
+     "severity": "major",
+     "criterion": "other",
+     "claim": "The study's 'before' questions are in the last room. The page says 'Taking part in a study of this page? Answer four questions first.' in room six, which can be reached only by pressing through the four pictures and every screen of room five. C3 measures a change from before to after, and tools/study_analyze.py subtracts pre from post. As built, both are answered after the experience, so C3 cannot be measured with this page.",
+     "disposition": "Accepted. A study link ending in #study opens the page on the four 'before' questions, on a screen of their own, with no picture seen on the way. The answers (version 6) record whether all three were answered before any room was left, and the scorer counts a 'before' only then (amendment 12, docs/05-study-protocol.md).",
+     "open": true
+    },
+    {
+     "id": "F3-11",
+     "severity": "major",
+     "criterion": "other",
+     "claim": "Room five, which is on the main path so that a visitor who never goes deeper still reads it, speaks to a visitor who did every check. 'You checked two of the answers yourself, and tested the third.' is false of anyone who only pressed 'Go on'. 'The number test from the third rung is slower than tests already in use.' names a thing and a word that visitor has never met. Room four's words end with the old page's opening ('Three results from 2026 that you can test', 'On this page you check two of those results in full'), which now arrives after three rooms.",
+     "disposition": "Accepted. Room five says 'You can check two of the answers yourself, and test the third' and names 'the number test in room three'. The old opening at the end of room four is reworded for where it now stands.",
+     "open": true
+    },
+    {
+     "id": "F3-12",
+     "severity": "major",
+     "criterion": "verdict",
+     "claim": "W7 is neither built, checked nor listed as owed, and ./verify says 'Every A and W criterion and C pass'. The third edition's verdict rule requires W7. Its parts are not on the page: no part headed 'Why people cared' in any account, no passage on what it means that a machine found these with a sentence marked as the page's own view, and no study question 'In one sentence, why does it matter?'. Third-edition amendment 6 reads the layers as five and leaves 'Why people cared' out, though the rooms table lists it. C6 and C7, which the edition says each start as a sorry, are not in the ledger, and verify refuses them if added: the sorry count is printed as 5. The answers the page copies out hold no age band, no record of a task done right and no record of reaching room six, so C6 cannot be measured either. If the items now in G_OWED were cleared, verify would print 'built and checked' with W7 unbuilt.",
+     "disposition": "Accepted, and repaired before this report arrived: the page reviewed was one commit behind. Commit d193ce5 added the W7 line and its checks, 'Why people cared' in every room, the passage on what it means that a machine found it, the question 'In one sentence, why does it matter?', and C6 and C7 as sorry leaves (amendment 8). The next round should confirm it.",
+     "open": true
+    },
+    {
+     "id": "F3-13",
+     "severity": "major",
+     "criterion": "G6",
+     "claim": "G6 says the page 'does not call anything easy, simple or obvious' and that ./verify measures 'the banned words'. verify has no such check, and the page uses two of the words: the heading 'Hard to find. Easy to check.' in room five, in the open, and 'a short, simple test' in room three.",
+     "disposition": "Accepted. verify now fails 'easy', 'simple', 'obvious' and their kin in the page's own voice; words inside quotation marks are the speaker's. The heading is 'Hard to find. Quick to check.', the prime test is 'a short test', and Saha's reported view is given without the word.",
+     "open": true
+    },
+    {
+     "id": "F3-14",
+     "severity": "major",
+     "criterion": "W6",
+     "claim": "The faces do not carry the caveat the third edition requires in the open. 'Each face keeps, in the open, one sentence of why the question mattered, and where a result is disputed or its gain is small, one sentence saying so.' The labels of rooms one, two and three say nothing of the gain being small or absent; room three's says only that the proof is disputed. A visitor who leaves after room two has been told nothing of it. verify does not check this.",
+     "disposition": "Accepted. Room one's line of credit ends 'No use for it is known.' and room two's 'The gain is small.' Rooms three and four carry the dispute there already. verify requires each. The caveat rides on the line of credit because the label's three sentences were full (amendment 11).",
+     "open": true
+    },
+    {
+     "id": "F3-15",
+     "severity": "major",
+     "criterion": "G1",
+     "claim": "At window sizes the record does not cover, sentences are cut off. On a phone held sideways the labels of rooms two and three are never wholly on screen. At 360 by 640 and at 768 by 1024 the heading over the required disclosures, 'Read this before you go on', is cut off. G1 says the room fills the window 'whatever its size'. The three recorded walks themselves are honest and reproduce.",
+     "disposition": "Accepted. On windows up to 640 wide or up to 480 high, paragraphs and list items may now run on to the next screen, and tools/look.js judges text line by line (amendment 10); short windows get the compact label and smaller margins. Walked again in a real browser at 320 by 568, 360 by 640, 390 by 780, 780 by 390, 768 by 1024, 1416 by 707 and 1920 by 1080: nothing cut off at any of them (proof/looks.json). Taking these looks found a second cause, and a worse one. On wide screens the last screen of a room's words never came to rest: it slipped back about half its width and slid into place again, without end, so a look could catch its words between two screens. The page's code for the padding column is repaired, the look tool now waits for rest and tests for it, and ./verify requires that of every walk (amendment 16).",
+     "open": true
+    },
+    {
+     "id": "F3-16",
+     "severity": "major",
+     "criterion": "G2",
+     "claim": "The Tab key moves the visitor from room to room with no control pressed, and into room five it lands on screen 7 of 9, past the screens that hold most of the required disclosures. Third-edition amendment 3 names Tab and Enter as how G2's 'by keyboard' is met, and G2 says no room changes without a press.",
+     "disposition": "Accepted. The rooms' code now sets aside from the Tab key every other room, the half of the current room that is out of view, and controls on other screens of words (amendment 13). A test requires that what is in view is never set aside. Tried by hand with the Tab key in a real browser: recorded in proof/looks.json.",
+     "open": true
+    },
+    {
+     "id": "F3-17",
+     "severity": "major",
+     "criterion": "G1",
+     "claim": "A looks record of a walk that stopped early passes. Third-edition amendment 7 says such a record fails G1. verify does not compare the screens walked or the things looked at with the page.",
+     "disposition": "Accepted. A walk must have looked at no fewer things than the page has tagged; the reviewer's case is in the self-test. The record does not yet say which version of the look tool made it.",
+     "open": true
+    },
+    {
+     "id": "F3-18",
+     "severity": "major",
+     "criterion": "G3",
+     "claim": "G3 asks for 'one continuous movement ... no jump'. With the smooth movement removed altogether, G3 still prints 1/1.",
+     "disposition": "Accepted in part. verify now requires smooth movement in the styles of the row, the rooms and the screens of words, and a jump only under reduced motion; the reviewer's case is in the self-test. A count of frames between press and rest is not made: the test stand-in has no motion. That count was taken by hand in a real browser and is in proof/looks.json.",
+     "open": true
+    },
+    {
+     "id": "F3-19",
+     "severity": "major",
+     "criterion": "G7",
+     "claim": "G7's check that the guide 'names no feature the page lacks' reads only words inside double quotes. A guide that describes a Sound button, a voice guide and a page that 'moves on by itself after a minute' passes. The same criterion's check that room six 'says where the habit runs out' is decided by that paragraph having thirty words.",
+     "disposition": "Accepted in part. The guide's wording is now pinned in the ledger by its hash, so a change to it fails G7 until it is recorded again and shows in the ledger's diff. The check that room six 'says where the habit runs out' still rests on its length; whether it does so is for a reader.",
+     "open": true
+    },
+    {
+     "id": "F3-20",
+     "severity": "minor",
+     "criterion": "G5",
+     "claim": "Smaller departures from G5 in the people layers. (a) Words known only through another's account are given as the person's own with no mention of the go-between: Hadamard's 'all of them but one', Paley's 'has every appearance of difficulty', Littlewood's belief, Buzzard's four tests 'and they were followed' (all from Wikipedia), Ramanujan's letter (from the MacTutor biography). The page does say 'Wikipedia reports' for Saha, Vasiu and Sarnak. (b) Living people are given more than role, workplace and published words: birth years for Alpöge, Smale and Hales, and 'from Brazil' for de Moura. (c) 'A reviewer, Frank Bernhart, answered' follows Tymoczko's 1979 objection; the words are from Bernhart's review of the 1989 book and answer 'oft-heard objections', not Tymoczko by name. (d) 'Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false': Alpöge's note does not say what the cynical view is; Nature sets the two side by side and the page's 'this' goes one step further. (e) Room three's open question is 'Still open: why', which takes the proof as right; a question in the plain sense (the wider forms of the hypothesis that the check does not cover) would serve better.",
+     "disposition": "Accepted. The go-between is named for Hadamard, Paley, Littlewood, Buzzard's four tests and Ramanujan's letter. Birth years are gone for Alpöge, Smale and Hales, and 'from Brazil' for de Moura. Bernhart is said to be reviewing the 1989 book.",
+     "open": true
+    },
+    {
+     "id": "F3-21",
+     "severity": "minor",
+     "criterion": "G6",
+     "claim": "Room two's label does not say what the picture is. 'Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668.' Neither 'rhythms' nor what a tower stands for is explained anywhere on the page. 'Such strings build a grid of that size; in 2014 none was known' gives a year with no reason for it and is thin as the one sentence of why the question mattered. Room three's 'lifted by how richly it divides' is vague where 'by the sum of the numbers that divide it' would be exact.",
+     "disposition": "Accepted in part. One step down, room two now says what a rhythm is and that each tower stands for one. 'in 2014' is gone from the label. 'lifted by how richly it divides' stays on room three's label, which is at its sixty words; the exact rule is now in the picture's description one step down.",
+     "open": true
+    },
+    {
+     "id": "F3-22",
+     "severity": "minor",
+     "criterion": "G2",
+     "claim": "'One button is enough' is not so from a cold start. When the page opens nothing has focus, so Enter does nothing until someone presses Tab seven times or touches the screen. After the first press, and after 'Start again', it works as the guide says.",
+     "disposition": "Accepted. 'Next' in room one holds the keyboard when the page opens, without scrolling.",
+     "open": true
+    },
+    {
+     "id": "F3-23",
+     "severity": "minor",
+     "criterion": "other",
+     "claim": "Wording left over from the scrolling page. The description that search tools read says 'Under each picture is a plain account ... Further down you test each result yourself'. 'The second button makes your own device run the same test' (it is the seventh in its panel). 'The line under the picture is worked out in whole numbers' (the line is on the rail, over the picture). The page's name and its opening sentence, which tells the visitor to 'Go deeper', are themselves one step down in room one and are not on its first screen.",
+     "disposition": "Accepted in part. The description for search tools, 'the second button' and 'the line under the picture' are reworded. Not done: the page's name is still one step down in room one, and on the browser's tab; the label has no words to spare for it.",
+     "open": true
+    },
+    {
+     "id": "F3-24",
+     "severity": "minor",
+     "criterion": "other",
+     "claim": "The criteria describe safeguards and a history that the repository copy does not bear out. (a) 'A pre-push hook in the repository (tools/pre-push)': no such file is in the review copy or the run copy. (b) The workflow's comments still describe exit 0 as 'constructive part proved' and exit 2 as only the review being open, and it runs ./verify with --allow-unchecked-quotes, so no quotation is ever checked there. (c) 'The owner ... said four things. Each ... is quoted in full': proof/owner.json holds a fifth remark from the same sitting, 'i may have been running an older version it looks 3d now', which takes back the premise of note 4; the criteria do not mention it. The requirement note 4 adds is a tightening, so nothing is loosened by this. (d) [One sentence of the report is left out of this public copy by the builder. It was about how the marker for the clause left out of the owner's words was worded. The marker has been shortened as it asked.] Nothing in the copy names or otherwise identifies anyone.",
+     "disposition": "Accepted. tools/pre-push exists and says how to install it. The workflow's comments describe the exit codes as they are; it still cannot check quotations, having no copies of the sources, and says so. The owner's fifth remark is recorded in amendment 15. The marker for the clause left out is shortened in the criteria and in proof/owner.json.",
+     "open": true
+    },
+    {
+     "id": "F3-25",
+     "severity": "minor",
+     "criterion": "G7",
+     "claim": "The worked example claims a little more than the check gives. 'If the two sides match, you know it is right, and you know why.' Putting seven back shows that seven is a solution, not that it is the only one (an equation with a square in it has two), and not why. The guide says 'Each task is a sum for a pencil' (room two's is not a sum) and that the page gives both sides 'each in their own words' (Sarnak is given as Wikipedia reports him).",
+     "disposition": "Accepted. The example now ends 'you know that seven works. Some equations have more than one answer, so ask about that too.' The guide's two lines are corrected.",
+     "open": true
+    },
+    {
+     "id": "F3-26",
+     "severity": "minor",
+     "criterion": "W6",
+     "claim": "The picture sent through noise compares unequal spends without saying so in its receipt. The plain copy gets 5 cells a dot, the grid copy 334 (668 for each pair of dots): 12,800 cells against 855,040, a ratio of 66.8. A plain copy repeated that many times would also arrive whole. The instructions state both figures and the account says 'The price is high', so the price is not hidden and the demonstration can fail; by the brief's five tests it is not rigged. I did not recompute its noise and decoding independently.",
+     "disposition": "Accepted in part. The receipt now prints the cells each copy spent. The sentence that most of the gain is the extra cells is not added: this project has not computed how a plain copy repeated that many times would fare.",
+     "open": true
+    },
+    {
+     "id": "F3-27",
+     "severity": "minor",
+     "criterion": "G1",
+     "claim": "On a phone held upright the label and rail take about three fifths of the screen, leaving the picture the top two fifths. The record's look by eye says 'a little more than half'.",
+     "disposition": "Left for the owner (W5). The labels of rooms one and two are each a few words longer after F3-14, so the picture has no more room than before on a phone held upright.",
+     "open": true
+    }
+   ],
+   "report_copy": "The copy in proof/reviews/ is the reviewer's report word for word, except one sentence under F3-24, part (d), which the builder left out and marked where it stood. It concerned the wording of the marker for the clause left out of the owner's words. This repository holds nothing that identifies the owner's family, and the sentence, though it named nobody, worked against that."
   }
  ]
 }

@@ -86,20 +86,20 @@ const MEANING = {
     'chart.limit': ['', /^limit$/], 'chart.range': ['', /from 74 to \{top\}/],
   },
   'out.prime': {
-    'number': ['', /^number  \{n\}/], 'small': ['pass', /^PRIME\.  /], 'prime': ['pass', /^PRIME, for certain\.  .*\{top\}/], 'even': ['fail', /^NOT PRIME\.  .*even/],
+    'number': ['', /^number  \{n\}/], 'small': ['pass', /^PRIME\.  /], 'prime': ['pass', /^PRIME, if the proof stands\.  .*\{top\}/], 'even': ['fail', /^NOT PRIME\.  .*even/],
     'composite': ['fail', /^NOT PRIME, for certain\.  .*\{witness\}/], 'time': ['', /\{ms\} ms/], 'fast': ['', /less than a millisecond/],
   },
   'text.rung3': { 'err.range': ['fail', /^Could not run\.  /], 'err.digits': ['fail', /^Could not run\.  .*40 digits/], 'err.small': ['fail', /^Could not run\.  .*from 2/], 'err.unknown': ['fail', /^Could not run\.  /] },
   'text.study': { 'copied': ['', /^Copied\. Nothing was sent/], 'select': ['', /Select the text and copy it/] },
   'out.nogl': { 'nogl': ['', /cannot draw this picture/] },
   'out.screen': { 'screen': ['', /^Screen \{k\} of \{n\}$/] },
-  'out.try.lights': { 'pass': ['pass', /^PASS  Yes\..*first line gives \{v\}/], 'fail': ['fail', /^FAIL  .*something else.*\{got\}/], 'unread': ['fail', /^FAIL  .*not a number this page can read/] },
-  'out.try.voices': { 'pass': ['pass', /^PASS  Your row differs from each of the other three in exactly two places/], 'fail.first': ['fail', /^FAIL  .*the first row in \{k\} places, not two/], 'fail.second': ['fail', /^FAIL  .*the second row in \{k\} places, not two/], 'fail.third': ['fail', /^FAIL  .*the third row in \{k\} places, not two/], 'unread': ['fail', /^FAIL  Type four signs/] },
-  'out.try.ceiling': { 'pass': ['pass', /^PASS  Yes\..*add up to \{v\}/], 'fail': ['fail', /^FAIL  Not that\..*\{got\}/], 'unread': ['fail', /^FAIL  Type a whole number/] },
+  'out.try.lights': { 'pass': ['pass', /^PASS  Yes\..*first line gives \{v\} as well/], 'fail': ['fail', /^FAIL  .*first line gives \{got\}, not \{v\}/], 'fail.same': ['fail', /^FAIL  That is the light you were given/], 'unread': ['', /^NOT MARKED  .*could not read/] },
+  'out.try.voices': { 'pass': ['pass', /^PASS  Your row differs from each of the other three in exactly two places/], 'fail.first': ['fail', /^FAIL  .*the first row in \{k\} places, not two/], 'fail.second': ['fail', /^FAIL  .*the second row in \{k\} places, not two/], 'fail.third': ['fail', /^FAIL  .*the third row in \{k\} places, not two/], 'unread': ['', /^NOT MARKED  .*four signs, each a plus or a minus/] },
+  'out.try.ceiling': { 'pass': ['pass', /^PASS  Yes\. \{v\} whole numbers divide/], 'fail': ['fail', /^FAIL  Not that\..*\{got\}/], 'unread': ['', /^NOT MARKED  .*whole number/] },
   'out.voices': { 'level': ['', /^Every tower: exactly \{level\}\.$/], 'flipped': ['', /^Flipped bead \{bead\} of string \{string\}\. .*from \{lo\} to \{hi\}/], 'uneven': ['', /do not stack level.*from \{lo\} to \{hi\}/] },
   'out.ceiling': { 'placing': ['', /^Working out/], 'placed': ['', /^Drawing \{shown\} of \{all\} numbers\. \{over\} reach the rings\. The last is \{last\}\.$/] },
   'out.send': {
-    'noise': ['', /^Noise: \{share\} cells in every hundred/], 'plain': ['', /^Sent plainly: \{wrong\} of \{dots\} dots arrived wrong/],
+    'noise': ['', /^Noise: \{share\} cells in every hundred/], 'cells': ['', /^Cells spent: \{plain\} sent plainly, \{grid\} sent with the grid/], 'plain': ['', /^Sent plainly: \{wrong\} of \{dots\} dots arrived wrong/],
     'pass': ['pass', /^PASS  sent with the grid: all \{dots\} dots arrived right/], 'fail': ['fail', /^FAIL  sent with the grid: \{wrong\} of \{dots\} dots arrived wrong/],
     'worst': ['', /\{worst\} of its \{cells\} cells flipped/],
   },
@@ -160,6 +160,7 @@ function boot(opts = {}) {
       (this.handlers[type] = this.handlers[type] || []).push(fn);
     }
     focus() {} select() {} setPointerCapture() {}
+    getElementsByTagName() { return []; }               // the stand-in keeps no tree and does no layout: which controls sit on which screen of words is looked at in a real browser
     requestFullscreen() { if (this.tag !== 'html') violations.push('requestFullscreen on ' + this.tag + '#' + this.id); full.asked++; full.on = true; }
     getBoundingClientRect() { return { left: 0, top: 0, width: 668, height: 668, right: 668, bottom: 668 }; }
     getContext(kind) {
@@ -201,16 +202,16 @@ function boot(opts = {}) {
   }
   // What the page code may put in a box: figures, the recipe's own characters, and, in the answers box,
   // the answers and nothing else. Words of the script's own are not among them.
-  const ANSWER_KEYS = ['page', 'version', 'group', 'checks_completed', 'tasks_right', 'pre_worry', 'pre_hope', 'pre_overall', 'post_surprise', 'post_worry', 'post_hope', 'post_overall', 'post_agree', 'post_share', 'post_learn', 'post_show', 'sentence', 'why'];
+  const ANSWER_KEYS = ['page', 'version', 'group', 'pre_first', 'checks_completed', 'tasks_right', 'pre_worry', 'pre_hope', 'pre_overall', 'post_surprise', 'post_worry', 'post_hope', 'post_overall', 'post_agree', 'post_share', 'post_learn', 'post_show', 'sentence', 'why'];
   function boxValueOk(t, v) {
     if (t.id !== 'answers-text') return /^[0-9xyz+\-*^()\/., ]*$/.test(v);
     try {
       const a = JSON.parse(v), groups = raws.filter(e => e.tag === 'option').map(e => e.attrs.value).filter(Boolean);
       const scale = x => x === null || [1, 2, 3, 4, 5].includes(x);
-      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'wild-and-exact' && a.version === 5 && (a.group === null || groups.includes(a.group))
+      return Object.keys(a).join() === ANSWER_KEYS.join() && a.page === 'wild-and-exact' && a.version === 6 && typeof a.pre_first === 'boolean' && (a.group === null || groups.includes(a.group))
         && Object.keys(a.checks_completed).join() === 'rung1,rung2,rung3' && Object.values(a.checks_completed).every(x => typeof x === 'boolean')
         && Object.keys(a.tasks_right).join() === 'lights,voices,ceiling' && Object.values(a.tasks_right).every(x => typeof x === 'boolean')
-        && ANSWER_KEYS.slice(5, 16).every(k => scale(a[k])) && (a.sentence === null || a.sentence === byId['post-sentence'].value.trim()) && (a.why === null || a.why === byId['post-why'].value.trim());
+        && ANSWER_KEYS.slice(6, 17).every(k => scale(a[k])) && (a.sentence === null || a.sentence === byId['post-sentence'].value.trim()) && (a.why === null || a.why === byId['post-why'].value.trim());
     } catch (e) { return false; }
   }
   const guard = {
@@ -225,6 +226,8 @@ function boot(opts = {}) {
         t.value = String(v); return true;
       }
       if ((p === 'width' || p === 'height') && tag === 'canvas') { t[p] = Number(v); return true; }
+      // setting a part of the page aside from the Tab key hides nothing from the eye; a test below requires that what is in view is never set aside
+      if (p === 'inert' && typeof v === 'boolean') { t.inert = v; return true; }
       // the only boxes the page may move: the row of rooms and a room's screens of words sideways, a room up and down
       const classes = ((t.attrs && t.attrs.class) || '').split(' ');
       if ((p === 'scrollLeft' && (tag === 'main' || classes.includes('pages'))) || (p === 'scrollTop' && tag === 'section' && classes.includes('room'))) {
@@ -797,6 +800,7 @@ function towerTops(page) {            // the height each tower was last drawn at
 }
 const frac = s => { const [a, b] = String(s).split('/'); return Number(a) / Number(b || 1); };
 const SENT = { dots: '2,560' };
+const CELLS = () => L('', 'out.send', 'cells', { plain: commas(2560 * 5), grid: commas(2560 / 2 * 668) });   // five cells a dot sent plainly; one row of 668 for each pair of dots
 
 if (A) {
   test('pictures: each button under Four Voices is judged: flipping one bead names the bead and gives the true range of the towers; putting it back restores the level line', () => {
@@ -826,11 +830,11 @@ if (A) {
   });
   test('noise: with no noise both copies arrive whole, and the receipt says so line for line', () => {
     A.input('send-noise', 0);
-    return whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
+    return whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), CELLS(), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
   });
   test('noise: "Send it again" sends again at the noise the slider shows', () => {
     A.type('send-noise', 0); A.press('send-run');
-    const r = whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
+    const r = whole(A, 'send-out', [L('', 'out.send', 'noise', { share: 0 }), CELLS(), L('', 'out.send', 'plain', { wrong: 0, dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: 0, cells: N })]);
     A.type('send-noise', 12); A.press('send-run');
     return both(r, has(A, 'send-out', L('', 'out.send', 'noise', { share: 12 }), L('pass', 'out.send', 'pass', { dots: SENT.dots })), hasKey(A, 'send-out', '', 'out.send', 'plain'), noTone(A, 'send-out', 'fail'));
   });
@@ -924,14 +928,14 @@ if (P) {
     let wrongPlain = 0, wrongCoded = 0;
     for (let i = 0; i < dots.length; i++) { if (P_sent.plain[i] !== dots[i]) wrongPlain++; if (P_sent.coded[i] !== dots[i]) wrongCoded++; }
     return both(dots.length === 2560 || 'picture size', wrongCoded === 0 && wrongPlain > 1000 && P_sent.worst > SAFE || 'the test is too weak: ' + wrongPlain + ' plain, ' + wrongCoded + ' with the grid, worst row ' + P_sent.worst,
-                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]));
+                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), CELLS(), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('pass', 'out.send', 'pass', { dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]));
   });
   test('noise, able to fail: at the top of the slider the grid copy arrives damaged, and the receipt says FAIL with the true count', () => {
     P.input('send-noise', 50);
     const dots = P.Core.testPicture(64, 40); let wrongPlain = 0, wrongCoded = 0;
     for (let i = 0; i < dots.length; i++) { if (P_sent.plain[i] !== dots[i]) wrongPlain++; if (P_sent.coded[i] !== dots[i]) wrongCoded++; }
     return both(wrongCoded > 0 || 'the test is too weak',
-                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 50 }), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: commas(wrongCoded), dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]),
+                whole(P, 'send-out', [L('', 'out.send', 'noise', { share: 50 }), CELLS(), L('', 'out.send', 'plain', { wrong: commas(wrongPlain), dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: commas(wrongCoded), dots: SENT.dots }), L('', 'out.send', 'worst', { worst: P_sent.worst, cells: N })]),
                 noTone(P, 'send-out', 'pass'));
   });
 }
@@ -966,7 +970,7 @@ if (R) {
 const S = start('noise that flips every cell', { random: () => 0 });
 if (S) {
   test('noise, able to fail: when every cell is flipped on the way, both copies arrive wholly wrong and the receipt is FAIL, line for line', () =>
-    both(whole(S, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), L('', 'out.send', 'plain', { wrong: SENT.dots, dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: SENT.dots, dots: SENT.dots }), L('', 'out.send', 'worst', { worst: N, cells: N })]),
+    both(whole(S, 'send-out', [L('', 'out.send', 'noise', { share: 30 }), CELLS(), L('', 'out.send', 'plain', { wrong: SENT.dots, dots: SENT.dots }), L('fail', 'out.send', 'fail', { wrong: SENT.dots, dots: SENT.dots }), L('', 'out.send', 'worst', { worst: N, cells: N })]),
          noTone(S, 'send-out', 'pass')));
 }
 
@@ -1016,7 +1020,54 @@ test('the page opens on the first room, on its picture, and nothing moves until 
   return G.moves.length === 0 && same(where(G), start) || 'the page moved by itself: ' + G.moves.slice(0, 3).join(', ');
 }, 'G2');
 
-test('“Go on”, pressed and nothing else, meets every room in order and every screen of the two rooms of words; “Start again” returns to the first', () => {
+test('“Next”, pressed and nothing else, walks the same path at the width of a phone, a laptop and a wall', () => {
+  const plan = { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 };
+  for (const W of [320, 390, 780, 1416, 1920, 3840]) {
+    const G = boot({ patchEl: el => { el.clientWidth = W; const m = /^([a-z]+)-pages$/.exec(el.id || ''); if (m) el.scrollWidth = W * plan[m[1]]; } });
+    const at = () => hall(G).scrollLeft / W + ':' + ROOMS.map(r => G.raw(r[0] + '-pages').scrollLeft / W).join('');
+    const seen = [at()];
+    for (const id of ['lights-go', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next', 'limits-next', 'limits-next', 'after-next']) { G.press(id); G.pump(20); seen.push(at()); }
+    const want = ['0:000000', '1:000000', '2:000000', '3:000000', '4:000000', '4:000010', '4:000020', '5:000020', '5:000021'];
+    if (!same(seen, want)) return 'at a width of ' + W + ' the path was ' + seen.join(' ');
+  }
+  return true;
+}, 'G2');
+
+test('the Tab key is kept to where the visitor is: other rooms are set aside, and so is the half of this room that is out of view; what is in view never is', () => {
+  const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
+  const state = () => {
+    const w = where(G), bad = [];
+    ROOMS.forEach((r, i) => {
+      const room = G.raw(r[1]), stage = i < 4 ? G.raw(r[0] + '-stage') : null, reader = G.raw(r[0] + '-reader'), deep = i >= 4 || w.down[i] > 0;
+      if (room.inert !== (i !== w.room)) bad.push(r[0] + ' room ' + room.inert);
+      if (i === w.room && stage && stage.inert !== deep) bad.push(r[0] + ' picture ' + stage.inert);
+      if (i === w.room && reader.inert !== !deep) bad.push(r[0] + ' words ' + reader.inert);
+    });
+    return bad;
+  };
+  let bad = state();
+  if (bad.length) return 'as the page opened: ' + bad.join(', ');
+  for (const id of ['lights-deeper', 'lights-next', 'lights-top', 'lights-go', 'voices-deeper', 'voices-ahead', 'ceiling-before', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next', 'limits-prev', 'limits-next', 'limits-next', 'limits-next', 'after-next', 'after-again']) {
+    G.press(id); G.pump(20); bad = state();
+    if (bad.length) return 'after ' + id + ': ' + bad.join(', ');
+  }
+  return true;
+}, 'G2');
+
+test('left alone for a long time in any room, on its picture or in its words, the page does not move', () => {
+  const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
+  const rest = [[], ['lights-deeper'], ['lights-top', 'lights-go'], ['voices-go', 'ceiling-go', 'unread-go'], ['limits-next'], ['limits-next', 'limits-next']];
+  for (const presses of rest) {
+    presses.forEach(id => { G.press(id); G.pump(20); });
+    const before = JSON.stringify(where(G));
+    G.moves.length = 0;
+    G.pump(40000);                                        // eleven minutes of frames at sixty a second
+    if (G.moves.length || JSON.stringify(where(G)) !== before) return 'after ' + (presses.join(', ') || 'opening') + ' the page moved by itself: ' + G.moves.slice(0, 3).join(', ');
+  }
+  return true;
+}, 'G8');
+
+test('“Next”, pressed and nothing else, meets every room in order and every screen of the two rooms of words; “Start again” returns to the first', () => {
   const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
   const seen = [];
   const note = () => { const w = where(G); seen.push(w.room + ':' + (w.room >= 4 ? w.page[w.room] : 'picture')); };
@@ -1032,7 +1083,7 @@ test('“Go on”, pressed and nothing else, meets every room in order and every
   return same(where(G), { room: 0, down: [0, 0, 0, 0, 0, 0], page: [0, 0, 0, 0, 0, 0] }) || 'Start again left the page at ' + JSON.stringify(where(G));
 }, 'G2');
 
-test('“Back” undoes “Go on”, room by room and screen by screen', () => {
+test('“Back” undoes “Next”, room by room and screen by screen', () => {
   const G = boot({ screens: { limits: 2, after: 2 } });
   for (const id of ['lights-go', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next', 'limits-next', 'after-next']) G.press(id);
   const seen = [];
@@ -1040,7 +1091,7 @@ test('“Back” undoes “Go on”, room by room and screen by screen', () => {
   return same(seen, ['5:0', '4:1', '4:0', '3:0', '2:0', '1:0', '0:0']) || 'the way back was ' + seen.join(' ');
 }, 'G2');
 
-test('“Go deeper” shows a room’s first screen of words; its pages turn one at a time; the last one returns to the picture; “Go on” from the words goes to the next room’s picture', () => {
+test('“Go deeper” shows a room’s first screen of words; its pages turn one at a time; the last one returns to the picture; “Next” from the words goes to the next room’s picture', () => {
   const G = boot({ screens: { lights: 3, voices: 2 } });
   G.press('lights-deeper'); G.pump(20);
   let w = where(G);
@@ -1058,7 +1109,7 @@ test('“Go deeper” shows a room’s first screen of words; its pages turn one
   if (where(G).down[0] !== 0) return 'Page back on the first screen did not return to the picture';
   G.press('lights-deeper'); G.press('lights-ahead'); G.pump(20);
   w = where(G);
-  return w.room === 1 && w.down[1] === 0 || 'Go on from the words reached ' + JSON.stringify(w);
+  return w.room === 1 && w.down[1] === 0 || 'Next, from the words, reached ' + JSON.stringify(w);
 }, 'G4');
 
 test('a room’s words are as many screens as they need, and a narrow screen gets more of them', () => {
@@ -1126,12 +1177,22 @@ test('“Start again”, pressed in any room after the first, at any depth, retu
 
 if (A) {
   test('answers: a task counts as right only once the page has marked it PASS, and a wrong answer never counts', () => {
-    const T = boot(), tried = (name, v) => { T.type('try-' + name + '-in', v); T.press('try-' + name + '-run'); return T.answers().tasks_right; };
+    const T = boot(), tried = (name, v) => { if (name === 'lights') { T.type('try-lights-y', v[0]); T.type('try-lights-z', v[1]); } else T.type('try-' + name + '-in', v); T.press('try-' + name + '-run'); return T.answers().tasks_right; };
     if (!same(Object.values(T.answers().tasks_right), [false, false, false])) return 'a task counted before it was tried';
-    for (const [name, wrong] of [['lights', '1/4'], ['voices', '++++'], ['ceiling', '167']]) { const r = tried(name, wrong); if (r[name] !== false) return name + ': a wrong answer counted'; }
-    const steps = [['ceiling', '168', [false, false, true]], ['lights', '-1/4', [true, false, true]], ['voices', '+--+', [true, true, true]], ['voices', '++++', [true, true, true]]];
+    for (const [name, wrong] of [['lights', ['1/2', '1/4']], ['voices', '++++'], ['ceiling', '15']]) { const r = tried(name, wrong); if (r[name] !== false) return name + ': a wrong answer counted'; }
+    const steps = [['ceiling', '16', [false, false, true]], ['lights', ['1/2', '-5/4'], [true, false, true]], ['voices', '+--+', [true, true, true]], ['voices', '++++', [true, true, true]]];
     for (const [name, v, want] of steps) { const r = tried(name, v); if (!same([r.lights, r.voices, r.ceiling], want)) return name + ' ' + v + ': ' + JSON.stringify(r); }
     return true;
+  }, 'C');
+  test('answers: the first questions count as first only if all three were answered before any room was left', () => {
+    const answer = T => ['pre-worry-2', 'pre-hope-4', 'pre-overall-3'].forEach(id => { T.raw(id).checked = true; });
+    const T = boot(); answer(T); T.press('after-again');
+    if (T.answers().pre_first !== true) return 'answered first, then “Start again”: not counted as first';
+    const U = boot(); U.press('lights-go'); answer(U);
+    if (U.answers().pre_first !== false) return 'answered after leaving room one: counted as first';
+    const V = boot(); V.raw('pre-worry-2').checked = true; V.press('after-again'); answer(V);
+    if (V.answers().pre_first !== false) return 'one of three answered before leaving: counted as first';
+    return boot().answers().pre_first === false || 'nothing answered: counted as first';
   }, 'C');
   test('answers: the two questions for young visitors and for galleries, and why it matters, are recorded as given', () => {
     const T = boot();
@@ -1141,15 +1202,39 @@ if (A) {
   }, 'W7');
 }
 
-// ---------- try it yourself (G6): the test does each sum its own way, and the page must agree, and must fail every other answer ----------
+// ---------- try it yourself (G6): the test works each answer out its own way; the page must agree, and must fail every other answer ----------
 if (A) {
   const tried = (name, v) => { A.type('try-' + name + '-in', v); A.press('try-' + name + '-run'); return 'try-' + name + '-out'; };
-  test('Try it yourself, room one: the page accepts the right answer written three ways, and fails every other number', () => {
-    const x = 1, y = -3 / 2, z = 13 / 2, own = Math.pow(1 + x * y, 3) * z + y * y * (1 + x * y) * (4 + 3 * x * y);
-    if (own !== -0.25) return 'the test’s own sum gave ' + own;
-    for (const v of ['-1/4', '-0.25', ' −2/8 ']) { const r = whole(A, tried('lights', v), [L('pass', 'out.try.lights', 'pass', { v: '-1/4' })]); if (r !== true) return v + ': ' + r; }
-    for (const v of ['0', '1/4', '-1/3', '-13/16', '2']) { const r = whole(A, tried('lights', v), [L('fail', 'out.try.lights', 'fail', { got: v })]); if (r !== true) return v + ': ' + r; }
-    for (const v of ['', 'a quarter', '1/x']) { const r = whole(A, tried('lights', v), [L('fail', 'out.try.lights', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+  const lights = (y, z) => { A.type('try-lights-y', y); A.type('try-lights-z', z); A.press('try-lights-run'); return 'try-lights-out'; };
+  // fractions, kept exact, written here apart from the page's own
+  const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } let a = n < 0n ? -n : n, b = d; while (b) [a, b] = [b, a % b]; return [n / a, d / a]; };
+  const fstr = ([n, d]) => d === 1n ? String(n) : n + '/' + d;
+  const add = (x, y) => F(x[0] * y[1] + y[0] * x[1], x[1] * y[1]), mul = (x, y) => F(x[0] * y[0], x[1] * y[1]);
+  const firstLine = (x, y, z) => { const xy = mul(x, y), a = add(F(1n), xy); return add(mul(mul(mul(a, a), a), z), mul(mul(mul(y, y), a), add(F(4n), mul(F(3n), xy)))); };
+  test('Try it yourself, room one: over hundreds of typed inputs the page passes exactly those that the first line sends to -1/4, and says what each of the others gives', () => {
+    const ys = new Map(), zs = new Map();
+    for (let p = -4n; p <= 4n; p++) for (let q = 1n; q <= 3n; q++) ys.set(fstr(F(p, q)), F(p, q));
+    for (let p = -9n; p <= 9n; p++) for (const q of [1n, 2n, 4n]) zs.set(fstr(F(p, q)), F(p, q));
+    const light = firstLine(F(0n), F(0n), F(-1n, 4n));
+    if (fstr(light) !== '-1/4') return 'the test’s own sum for the light gave ' + fstr(light);
+    let passed = 0, pressed = 0;
+    for (const [ys_, y] of ys) {
+      const right = add(F(-1n, 4n), mul(F(-4n), mul(y, y)));                 // with x = 0 the line is z + 4y^2
+      const tryZ = new Map(zs); for (const z of [right, add(right, F(1n, 4n)), F(-right[0], right[1]), add(right, F(1n))]) tryZ.set(fstr(z), z);
+      for (const [zs_, z] of tryZ) {
+        const own = firstLine(F(0n), y, z), ok = fstr(own) === '-1/4';
+        const want = y[0] === 0n ? [L('fail', 'out.try.lights', 'fail.same')] : ok ? [L('pass', 'out.try.lights', 'pass', { v: '-1/4' })] : [L('fail', 'out.try.lights', 'fail', { got: fstr(own), v: '-1/4' })];
+        const r = whole(A, lights(ys_, zs_), want);
+        if (r !== true) return 'y = ' + ys_ + ', z = ' + zs_ + ': ' + r;
+        pressed++; if (ok && y[0] !== 0n) passed++;
+      }
+    }
+    return passed === ys.size - 1 && pressed > 700 || passed + ' of ' + pressed + ' inputs passed, with ' + ys.size + ' values of y';
+  }, 'G6');
+  test('Try it yourself, room one: a right answer typed in the ways people type is marked right, and what cannot be read is not marked wrong', () => {
+    const ways = [['1/2', '-5/4'], [' 1 / 2 ', '- 5/4'], ['0.5', '-1.25'], ['0,5', '-1,25'], ['+1/2', '(-5)/4'], ['2/4', '5/-4'], ['1/2.', '–5/4'], ['1/2', '—5/4'], ['1/2', '−5/4'], ['-1/2', '-10/8']];
+    for (const [y, z] of ways) { const r = whole(A, lights(y, z), [L('pass', 'out.try.lights', 'pass', { v: '-1/4' })]); if (r !== true) return y + ' and ' + z + ': ' + r; }
+    for (const [y, z] of [['', '1'], ['1/2', ''], ['half', '1'], ['1/x', '2'], ['1/0', '1'], ['1/2', '1/2/3'], ['1,5,5', '1'], ['1/2', '--5/4']]) { const r = whole(A, lights(y, z), [L('', 'out.try.lights', 'unread')]); if (r !== true) return '"' + y + '" and "' + z + '": ' + r; }
     return true;
   }, 'G6');
   test('Try it yourself, room two: of the sixteen rows of four signs, the page passes exactly the two that fit and names what is wrong with each of the rest', () => {
@@ -1159,19 +1244,20 @@ if (A) {
       const row = [8, 4, 2, 1].map(b => n & b ? '-' : '+').join('');
       const off = rows.map(r => [...r].filter((s, c) => s !== row[c]).length), bad = off.findIndex(k => k !== 2);
       const want = bad < 0 ? [L('pass', 'out.try.voices', 'pass')] : [L('fail', 'out.try.voices', 'fail.' + names[bad], { k: String(off[bad]) })];
-      const r = whole(A, tried('voices', n % 2 ? row.split('').join(' ') : row.replace(/-/g, '−')), want);
-      if (r !== true) return row + ': ' + r;
+      const typed = [row, row.split('').join(' '), row.replace(/-/g, '−'), row.replace(/-/g, '–'), row.replace(/--/g, '—'), row.split('').join(','), row.split('').map(c => c + '1').join(' '), row.split('').map(c => c === '-' ? '-1' : '1').join(', ')];
+      for (const v of typed) { const r = whole(A, tried('voices', v), want); if (r !== true) return row + ' typed as "' + v + '": ' + r; }
       if (bad < 0) passed++;
     }
     if (passed !== 2) return passed + ' rows passed';
-    for (const v of ['', '+-+', '+-+-+', 'plus', '++-x']) { const r = whole(A, tried('voices', v), [L('fail', 'out.try.voices', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+    for (const v of ['', '+-+', '+-+-+', 'plus', '++-x', '1 1 1', '2 -1 -1 1', '———']) { const r = whole(A, tried('voices', v), [L('', 'out.try.voices', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
     return true;
   }, 'G6');
-  test('Try it yourself, room three: the page passes the total the test adds up for itself, and fails the totals a slip would give', () => {
-    let own = 0; for (let d = 1; d <= 60; d++) if (60 % d === 0) own += d;
-    for (const v of [String(own), ' ' + own + ' ', '0' + own]) { const r = whole(A, tried('ceiling', v), [L('pass', 'out.try.ceiling', 'pass', { v: String(own) })]); if (r !== true) return v + ': ' + r; }
-    for (const v of [own - 60, own - 61, own - 1, own + 1, 60, 0]) { const r = whole(A, tried('ceiling', String(v)), [L('fail', 'out.try.ceiling', 'fail', { got: String(v) })]); if (r !== true) return v + ': ' + r; }
-    for (const v of ['', 'lots', '1.5', '-168']) { const r = whole(A, tried('ceiling', v), [L('fail', 'out.try.ceiling', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+  test('Try it yourself, room three: of every whole number from 0 to 500 the page passes only the count the test makes for itself', () => {
+    let own = 0; for (let d = 1; d <= 120; d++) if (120 % d === 0) own++;
+    if (own !== 16) return 'the test’s own count gave ' + own;
+    for (const v of [String(own), ' ' + own + ' ', '0' + own, own + '.0', own + '.', '+' + own, own + ',0']) { const r = whole(A, tried('ceiling', v), [L('pass', 'out.try.ceiling', 'pass', { v: String(own) })]); if (r !== true) return v + ': ' + r; }
+    for (let v = 0; v <= 500; v++) if (v !== own) { const r = whole(A, tried('ceiling', String(v)), [L('fail', 'out.try.ceiling', 'fail', { got: String(v) })]); if (r !== true) return v + ': ' + r; }
+    for (const v of ['', 'lots', '1.5', '-16', '1,6', '16,8', '1 6', '16 of them', '1e1', '16.5']) { const r = whole(A, tried('ceiling', v), [L('', 'out.try.ceiling', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
     return true;
   }, 'G6');
 }
@@ -1219,7 +1305,7 @@ test('one button is enough: pressing whatever the last press left in hand walks 
   return same(seen, want) || 'the walk was ' + seen.join(' ');
 }, 'G2');
 
-test('going back leaves “Back” in hand; going deeper leaves the next screen in hand, and its last screen leaves “Go on”', () => {
+test('going back leaves “Back” in hand; going deeper leaves the next screen in hand, and its last screen leaves “Next”', () => {
   let held = null;
   const G = boot({ screens: { voices: 2 }, patchEl: el => { el.focus = () => { held = el.id; }; } });
   G.press('lights-go'); G.press('voices-go'); G.press('ceiling-before');

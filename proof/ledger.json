@@ -112,7 +112,7 @@
    ],
    "says": [
     "Wild, and exact",
-    "Four live 3D pictures drawn from mathematics that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a Hadamard matrix of order 668, and a proof of the Riemann hypothesis. Under each picture is a plain account of what that mathematics is used for, with a picture you send through noise. Further down you test each result yourself: press buttons, type numbers and try to make each check fail. A dark page with glowing pictures and receipt-style results. No AI runs inside the page and nothing leaves your device."
+    "Four live 3D pictures drawn from mathematics that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a Hadamard matrix of order 668, and a proof of the Riemann hypothesis. One step down from each picture is a plain account of what that mathematics is used for, with a picture you send through noise, the people behind it, and checks you run yourself: press buttons, type numbers and try to make each check fail. A dark page with glowing pictures and receipt-style results. No AI runs inside the page and nothing leaves your device."
    ]
   },
   {
@@ -143,8 +143,8 @@
     }
    ],
    "says": [
-    "Three results from 2026 that you can test",
-    "In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. On this page you check two of those results in full, on your own device. The third is too big for that, so you test what follows from it. Who found each result is taken from the people who announced it."
+    "Three results from 2026",
+    "In 2026, people working with AI systems gave answers to questions that had stood for decades. One had stood for 167 years. In rooms one and two you can check the answer in full, on your own device. The third is too big for that, and some dispute it, so in room three you test what follows from it. Who found each result is taken from the people who announced it."
    ]
   },
   {
@@ -196,10 +196,10 @@
    "text": "The optional study questions before and after. The wording of the scored items is fixed in docs/02-success-criteria.md.",
    "says": [
     "Now you",
-    "Taking part in a study of this page? Answer four questions first. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I am 12 to 16, and a parent or guardian has agreed to this I choose or build what a gallery, museum or science centre shows I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful",
     "Optional",
     "Now that you have tried it",
-    "Ten questions How surprising was this? 1 not at all 2 3 4 5 very I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful I agree with this page's central claim. 1 strongly disagree 2 3 4 5 strongly agree I would share this with a colleague who disagrees with me about AI. 1 strongly disagree 2 3 4 5 strongly agree This made me want to learn more mathematics. 1 strongly disagree 2 3 4 5 strongly agree I would show this to our visitors. 1 strongly disagree 2 3 4 5 strongly agree In one sentence, what did you check? In one sentence, why does it matter? Copy my answers Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to."
+    "Ten questions How surprising was this? 1 not at all 2 3 4 5 very I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful I agree with this page's central claim. 1 strongly disagree 2 3 4 5 strongly agree I would share this with a colleague who disagrees with me about AI. 1 strongly disagree 2 3 4 5 strongly agree This made me want to learn more mathematics. 1 strongly disagree 2 3 4 5 strongly agree I would show this to our visitors. 1 strongly disagree 2 3 4 5 strongly agree In one sentence, what did you check? In one sentence, why does it matter? Copy my answers Your answers, as text. Nothing is sent anywhere. Copy this and send it yourself if you want to.",
+    "For a study of this page: four questions to answer before the pictures A study link opens the page on this screen. Answer these first. Then press \"Start again\" and look round. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you. Which describes you best? Choose one I am not a mathematician I am a mathematician and I welcome AI in mathematics I am a mathematician and I am troubled by AI in mathematics I am a mathematician and neither fits I am 12 to 16, and a parent or guardian has agreed to this I choose or build what a gallery, museum or science centre shows I worry people will not be able to tell when AI is wrong. 1 strongly disagree 2 3 4 5 strongly agree I feel hopeful about what AI could do for people. 1 strongly disagree 2 3 4 5 strongly agree Overall, AI makes me feel 1 mostly afraid 2 3 4 5 mostly hopeful"
    ],
    "values": {
     "1": "lowest answer on each scale",
@@ -1029,7 +1029,7 @@
     }
    ],
    "says": [
-    "Past one million, no device can try every number. That is where the proof comes in. It says that no number above 5040 ever reaches the limit, so 5040 is the last."
+    "Past one million, no device can try every number. That is where the proof comes in. It says that no number above 5040 ever reaches the limit. If the proof stands, 5040 is the last."
    ]
   },
   {
@@ -1046,7 +1046,7 @@
     "K['robin.max_above'][1] == '0.98582'"
    ],
    "says": [
-    "Two programs tested every number up to one million when this page was built. None above 5040 reached the limit. The closest was 10080. The second button makes your own device run the same test."
+    "Two programs tested every number up to one million when this page was built. None above 5040 reached the limit. The closest was 10080. The button \"Test every number up to one million\" makes your own device run the same test."
    ]
   },
   {
@@ -1155,8 +1155,8 @@
     }
    ],
    "says": [
-    "One use: a short prime test that is now certain",
-    "For decades there has been a short, simple test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So the answers of this short test are now certain."
+    "One use: a short prime test, certain if the proof stands",
+    "For decades there has been a short test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So if the proof stands, the answers of this short test are certain."
    ]
   },
   {
@@ -1196,7 +1196,7 @@
    "prints": {
     "number": "number  {n}",
     "small": "PRIME.  It is too small to need the test.",
-    "prime": "PRIME, for certain.  It passed the test with every starting number up to {top}.",
+    "prime": "PRIME, if the proof stands.  It passed the test with every starting number up to {top}.",
     "even": "NOT PRIME.  It is even, so two divides it.",
     "composite": "NOT PRIME, for certain.  It fails the test with the starting number {witness}. Anyone can confirm that one step.",
     "time": "worked out in {ms} ms on this device",
@@ -1215,7 +1215,7 @@
     }
    ],
    "says": [
-    "This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new is only that this short test is certain too."
+    "This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new, if the proof stands, is only that this short test is certain too."
    ]
   },
   {
@@ -1433,7 +1433,7 @@
     }
    ],
    "says": [
-    "What is left is the part only people can do. He wrote that he intends \"to understand and impart understanding of this argument.\" The groups that look after Lean said they look forward to work that will \"help explain the new ideas in this proof.\" The proof is checked. Understanding it has barely begun."
+    "What is left is the part only people can do. He wrote that he intends \"to understand and impart understanding of this argument.\" The groups that look after Lean said they look forward to work that will \"help explain the new ideas in this proof.\" Machines have checked the proof. Understanding it has barely begun."
    ]
   },
   {
@@ -1443,8 +1443,8 @@
    "text": "The page's argument and its instructions for using the idea elsewhere. An argument, not a sourced fact.",
    "says": [
     "What it adds up to",
-    "Hard to find. Easy to check.",
-    "You checked two of the answers yourself, and tested the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.",
+    "Hard to find. Quick to check.",
+    "You can check two of the answers yourself, and test the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.",
     "You can use the same idea away from mathematics.",
     "Not every answer can come with a check. Noticing which ones cannot is half of the habit."
    ]
@@ -1556,7 +1556,7 @@
     }
    ],
    "says": [
-    "None of these results is a big practical tool today. The number test from the third rung is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together."
+    "None of these results is a big practical tool today. The number test in room three is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together."
    ]
   },
   {
@@ -1832,7 +1832,7 @@
    "says": [
     "Three lights. One place.",
     "Turn Tilt Distance Unfold",
-    "Three lights. One place. A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen. Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. Not shown: why it works; heights are squeezed. Turn Tilt Distance Unfold Full screen Go deeper Go on Room one of six",
+    "Three lights. One place. A recipe moves every point in space, never folding or flattening it, yet sends these three different lights to one spot. For 87 years nobody knew if that could happen. Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. No use for it is known. Not shown: why it works; heights are squeezed. Turn Tilt Distance Unfold Full screen Go deeper Next Room one of six",
     "Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."
    ]
   },
@@ -1853,7 +1853,7 @@
     "K['jac.strand_samples'] == K['jac.axis_samples']"
    ],
    "says": [
-    "A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen."
+    "A recipe moves every point in space, never folding or flattening it, yet sends these three different lights to one spot. For 87 years nobody knew if that could happen."
    ]
   },
   {
@@ -1871,7 +1871,7 @@
     }
    ],
    "says": [
-    "Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system."
+    "Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. No use for it is known."
    ]
   },
   {
@@ -1907,15 +1907,15 @@
    "status": "pinned",
    "text": "The captions of the buttons that move between rooms and screens, and the label that says which room this is.",
    "says": [
-    "Full screen Go deeper Go on Room one of six",
-    "Back to the picture Page back Next page Room one of six Go on",
-    "Full screen Back Go deeper Go on Room two of six Start again",
-    "Back to the picture Page back Next page Room two of six Go on",
-    "Full screen Back Go deeper Go on Room three of six Start again",
-    "Back to the picture Page back Next page Room three of six Go on",
-    "Full screen Back Go deeper Go on Room four of six Start again",
-    "Back to the picture Page back Next page Room four of six Go on",
-    "Back Room five of six Go on Start again",
+    "Full screen Go deeper Next Room one of six",
+    "Back to the picture Page back Next page Room one of six Next",
+    "Full screen Back Go deeper Next Room two of six Start again",
+    "Back to the picture Page back Next page Room two of six Next",
+    "Full screen Back Go deeper Next Room three of six Start again",
+    "Back to the picture Page back Next page Room three of six Next",
+    "Full screen Back Go deeper Next Room four of six Start again",
+    "Back to the picture Page back Next page Room four of six Next",
+    "Back Room five of six Next Start again",
     "Back Room six of six Next page Start again"
    ]
   },
@@ -2003,7 +2003,7 @@
     "Four ragged voices. One level line.",
     "Stack them again Flip one bead Put it back",
     "Turn Tilt Distance",
-    "Four ragged voices. One level line. Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668. Such strings build a grid of that size; in 2014 none was known. Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. Not shown: the grid; the picture is rounded. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six Start again",
+    "Four ragged voices. One level line. Each colour is a string of 166 beads, shown as its rhythms; every tower stops at one height: 668. Such strings build a grid that size; none was known. Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. The gain is small. Not shown: the grid; the picture is rounded. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Next Room two of six Start again",
     "A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."
    ]
   },
@@ -2027,7 +2027,7 @@
     "float(K['had.flip_example'][0]) < K['had.level'] < float(K['had.flip_example'][1])"
    ],
    "says": [
-    "Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668."
+    "Each colour is a string of 166 beads, shown as its rhythms; every tower stops at one height: 668."
    ]
   },
   {
@@ -2035,9 +2035,7 @@
    "kind": "fact",
    "status": "checked",
    "text": "The four sequences build a Hadamard matrix of order 668 (both checkers decide this). By 2014 no Hadamard matrix of order 668 was known: it heads the list of the twelve unknown orders below 2000.",
-   "values": {
-    "2014": "quote"
-   },
+   "values": {},
    "asserts": [
     "K['had.bad_pairs'] == 0",
     "K['had.entries_ok'] is True",
@@ -2054,7 +2052,7 @@
     }
    ],
    "says": [
-    "Such strings build a grid of that size; in 2014 none was known."
+    "Such strings build a grid that size; none was known."
    ]
   },
   {
@@ -2076,7 +2074,7 @@
     }
    ],
    "says": [
-    "Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026."
+    "Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. The gain is small."
    ]
   },
   {
@@ -2094,7 +2092,7 @@
    "status": "pinned",
    "text": "Four Voices described in words, for a visitor who cannot see it.",
    "says": [
-    "The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks."
+    "The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks. Each tower stands for one rhythm: how strongly a string of beads repeats at one spacing. Its four blocks are the four strings."
    ]
   },
   {
@@ -2200,6 +2198,7 @@
    ],
    "prints": {
     "noise": "Noise: {share} cells in every hundred flipped on the way.",
+    "cells": "Cells spent: {plain} sent plainly, {grid} sent with the grid.",
     "plain": "Sent plainly: {wrong} of {dots} dots arrived wrong.",
     "pass": "PASS  sent with the grid: all {dots} dots arrived right.",
     "fail": "FAIL  sent with the grid: {wrong} of {dots} dots arrived wrong.",
@@ -2246,7 +2245,7 @@
    "says": [
     "A million numbers. One ceiling.",
     "Turn Tilt Distance",
-    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false. Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it. Not shown: numbers past a million; heights squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six Start again",
+    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false. Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it. Not shown: numbers past a million; heights squeezed. Turn Tilt Distance Full screen Back Go deeper Next Room three of six Start again",
     "A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."
    ]
   },
@@ -2330,7 +2329,7 @@
    "status": "pinned",
    "text": "The Ceiling described in words, for a visitor who cannot see it.",
    "says": [
-    "The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs."
+    "The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs. A point's height is the sum of the numbers that divide it, set against the limit for a number of its size."
    ]
   },
   {
@@ -2468,7 +2467,7 @@
    "status": "pinned",
    "text": "The closing picture: the description a screen reader gives of it.",
    "says": [
-    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six Start again",
+    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Next Room four of six Start again",
     "A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."
    ]
   },
@@ -2617,7 +2616,7 @@
    "says": [
     "How the pictures are bent to fit",
     "Three Lights: heights are drawn at two fifths of their true size, and far lines are drawn closer together than they are. While the picture unfolds, the shapes in between are ours, not mathematics. The room has edges. The sheets do not.",
-    "Four Voices: tower heights are rounded so that they can be drawn. The line under the picture is worked out in whole numbers.",
+    "Four Voices: tower heights are rounded so that they can be drawn. The line printed with the picture is worked out in whole numbers.",
     "The Ceiling: bigger numbers sit further out, but less and less so as they grow. Heights above the rings are squeezed. A slow device draws fewer lights, and says how many.",
     "A graphics chip works in rounded numbers, so no picture here is exact. The exact work is in the checks."
    ]
@@ -2857,8 +2856,7 @@
    "status": "cited",
    "text": "Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century.",
    "values": {
-    "1998": "quote",
-    "1930": "quote"
+    "1998": "quote"
    },
    "sources": [
     {
@@ -2872,14 +2870,10 @@
     {
      "src": "wp-jacobian",
      "quote": "The Jacobian conjecture is number 16 in Stephen Smale's 1998 list of Mathematical Problems for the Next Century."
-    },
-    {
-     "src": "wp-smale",
-     "quote": "Stephen Smale (born July 15, 1930) is an American mathematician"
     }
    ],
    "says": [
-    "Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century."
+    "Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale put the question on his list of problems for the next century."
    ],
    "era": "before",
    "people": [
@@ -2932,21 +2926,16 @@
    "text": "On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system.",
    "values": {
     "19": "quote",
-    "2026": "quote",
-    "1992": "quote"
+    "2026": "quote"
    },
    "sources": [
     {
      "src": "wp-jacobian",
      "quote": "On July 19, 2026, mathematician and Anthropic employee Levent Alpöge presented an explicit counterexample to the conjecture in three-dimensional space which he credited to the AI model Claude Fable 5."
-    },
-    {
-     "src": "wp-rh-proof",
-     "quote": "Born in 1992, he grew up on Long Island."
     }
    ],
    "says": [
-    "On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system."
+    "On 19 July 2026 Levent Alpöge posted the recipe in this room. He credited it to Claude, an AI system."
    ],
    "era": "2026"
   },
@@ -2966,7 +2955,7 @@
     }
    ],
    "says": [
-    "How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear."
+    "How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that checking it takes little, but that how it was arrived at is unclear."
    ],
    "era": "2026"
   },
@@ -2982,11 +2971,15 @@
     },
     {
      "src": "wp-jacobian",
-     "quote": "Alpöge later stated that the trio of authors should receive credit for the foundational work they had achieved"
+     "quote": "Vasiu suggested that their original draft had been integrated into the training data of AI models."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "Alpöge later stated that the trio of authors should receive credit for the foundational work they had achieved, to the extent that it was close to the result."
     }
    ],
    "says": [
-    "Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. Alpöge later said the three should get credit for their groundwork."
+    "Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. He suggested that the draft had been part of what AI systems were trained on. Alpöge later said the three should get credit for their groundwork, so far as it came close to the result."
    ],
    "era": "2026"
   },
@@ -3120,7 +3113,7 @@
     }
    ],
    "says": [
-    "Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip."
+    "Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, Wikipedia quotes him as writing, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip."
    ],
    "era": "before",
    "people": [
@@ -3316,7 +3309,7 @@
     }
    ],
    "says": [
-    "Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”."
+    "Wikipedia quotes Jacques Hadamard: it took him some thirty years to prove what Riemann had only stated, “all of them but one”."
    ],
    "era": "before",
    "people": [
@@ -3384,7 +3377,7 @@
     }
    ],
    "says": [
-    "Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough."
+    "Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter that the MacTutor archive quotes. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough."
    ],
    "era": "before",
    "people": [
@@ -3411,7 +3404,7 @@
     }
    ],
    "says": [
-    "Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false."
+    "Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. Wikipedia reports that in 1962 J. E. Littlewood flatly said he believed it to be false."
    ],
    "era": "before",
    "people": [
@@ -3503,10 +3496,18 @@
     {
      "src": "wp-rh-proof",
      "quote": "all criticism of such garbage is totally reasonable and accepted"
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "In his first comment on the proof on the social media platform X"
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "the Lean is full of garbage obviously"
     }
    ],
    "says": [
-    "Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”."
+    "Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Wikipedia reports Alpöge's first comment on the proof. It was about his own code for the checker, which he called “full of garbage”. All criticism of it, he wrote, “is totally reasonable and accepted”."
    ],
    "era": "2026"
   },
@@ -3662,7 +3663,8 @@
    "text": "The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.",
    "values": {
     "1943": "quote",
-    "1996": "quote"
+    "1996": "quote",
+    "1989": "quote"
    },
    "sources": [
     {
@@ -3676,10 +3678,18 @@
     {
      "src": "mt-appel",
      "quote": "But where a very long, dull computation is called for, surely mechanical aids shorten the time and enhance the accuracy"
+    },
+    {
+     "src": "mt-appel",
+     "quote": "The proof was published in 1989 by Appel and Haken in the form of a book"
+    },
+    {
+     "src": "mt-appel",
+     "quote": "Frank Bernhart reviewed the book and begins his review as follows"
     }
    ],
    "says": [
-    "The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”."
+    "The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. In 1989 the proof came out as a book. Reviewing it, Frank Bernhart wrote that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”."
    ],
    "era": "before",
    "people": [
@@ -3694,7 +3704,6 @@
    "text": "In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.",
    "values": {
     "2005": "quote",
-    "1958": "quote",
     "1611": "quote",
     "2014": "quote"
    },
@@ -3702,10 +3711,6 @@
     {
      "src": "wp-four-color",
      "quote": "In 2005, the theorem was verified by Georges Gonthier using a general-purpose theorem-proving software."
-    },
-    {
-     "src": "wp-hales",
-     "quote": "Thomas Callister Hales (born June 4, 1958) is an American mathematician"
     },
     {
      "src": "wp-kepler",
@@ -3717,7 +3722,7 @@
     }
    ],
    "says": [
-    "In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014."
+    "In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014."
    ],
    "era": "before",
    "people": [
@@ -3741,7 +3746,7 @@
     }
    ],
    "says": [
-    "The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil."
+    "The checking language used for the proof in this room was begun in 2013, chiefly by the computer scientist Leonardo de Moura."
    ],
    "era": "before",
    "people": [
@@ -3768,7 +3773,7 @@
     }
    ],
    "says": [
-    "Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed."
+    "Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. Wikipedia reports that he had listed four tests, and that they were followed."
    ],
    "era": "2026"
   },
@@ -3850,9 +3855,9 @@
    "says": [
     "Try it yourself",
     "Not marked yet. Work it out, then press the button.",
-    "What comes out Mark my answer Not marked yet. Work it out, then press the button.",
+    "Your y Your z Mark my answer Not marked yet. Work it out, then press the button.",
     "Your row of four signs Mark my answer Not marked yet. Work it out, then press the button.",
-    "Your total Mark my answer Not marked yet. Work it out, then press the button."
+    "How many Mark my answer Not marked yet. Work it out, then press the button."
    ]
   },
   {
@@ -3861,17 +3866,17 @@
    "status": "pinned",
    "text": "The task set in room 1: an instruction to the visitor.",
    "says": [
-    "Here is the first line of the recipe in this room, and one of the three inputs that the check after this uses.",
+    "Here is the first line of the recipe in this room.",
     "(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)",
-    "x = 1, y = -3/2, z = 13/2",
-    "Put the input into the line with a pencil. Mind the brackets and the fractions. Then type what comes out."
+    "One of the three lights sits at x = 0, y = 0, z = -1/4. Put it into the line and you get -1/4.",
+    "Now find a different input that gives -1/4 as well. Keep x at 0 and pick any y you like, except 0. Then work out the z that it needs, with a pencil. Type your y and your z."
    ],
    "values": {
+    "0": "figure in the recipe or in the input, as the page's data has it",
     "1": "figure in the recipe or in the input, as the page's data has it",
-    "3": "figure in the recipe or in the input, as the page's data has it",
     "2": "figure in the recipe or in the input, as the page's data has it",
-    "4": "figure in the recipe or in the input, as the page's data has it",
-    "13": "figure in the recipe or in the input, as the page's data has it"
+    "3": "figure in the recipe or in the input, as the page's data has it",
+    "4": "figure in the recipe or in the input, as the page's data has it"
    }
   },
   {
@@ -3881,9 +3886,10 @@
    "check": "A5",
    "text": "The lines the task in room 1 can print. The page works the answer out from its own data and compares it with what was typed.",
    "prints": {
-    "pass": "PASS  Yes. For this input the first line gives {v}.",
-    "fail": "FAIL  The line gives something else. You typed {got}. Check each bracket, then try again.",
-    "unread": "FAIL  That is not a number this page can read. Type a whole number, or a fraction with a slash."
+    "pass": "PASS  Yes. With your y and your z the first line gives {v} as well.",
+    "fail": "FAIL  With your y and your z the first line gives {got}, not {v}. Check each bracket, then try again.",
+    "fail.same": "FAIL  That is the light you were given. Pick a y that is not zero.",
+    "unread": "NOT MARKED  The page could not read that. Type each as a whole number, or as a fraction with a slash."
    },
    "says": [
     "Not marked yet. Work it out, then press the button."
@@ -3913,7 +3919,7 @@
     "fail.first": "FAIL  Your row differs from the first row in {k} places, not two. Try again.",
     "fail.second": "FAIL  Your row differs from the second row in {k} places, not two. Try again.",
     "fail.third": "FAIL  Your row differs from the third row in {k} places, not two. Try again.",
-    "unread": "FAIL  Type four signs, each a plus or a minus."
+    "unread": "NOT MARKED  The page could not read that. Type four signs, each a plus or a minus."
    },
    "says": [
     "Not marked yet. Work it out, then press the button."
@@ -3925,7 +3931,7 @@
    "status": "pinned",
    "text": "The task set in room 3: an instruction to the visitor.",
    "says": [
-    "Find every whole number that divides sixty exactly: one, two, three and so on, up to sixty itself. Add them all up with a pencil. Then type the total."
+    "Find every whole number that divides one hundred and twenty exactly: one, two, three and so on, up to the number itself. Count them, with a pencil. Then type how many there are."
    ]
   },
   {
@@ -3935,9 +3941,9 @@
    "check": "A5",
    "text": "The lines the task in room 3 can print. The page works the answer out from its own data and compares it with what was typed.",
    "prints": {
-    "pass": "PASS  Yes. The numbers that divide sixty add up to {v}.",
-    "fail": "FAIL  Not that. You typed {got}. Did you count one and sixty themselves?",
-    "unread": "FAIL  Type a whole number."
+    "pass": "PASS  Yes. {v} whole numbers divide one hundred and twenty.",
+    "fail": "FAIL  Not that. You typed {got}. Did you count one, and the number itself?",
+    "unread": "NOT MARKED  The page could not read that. Type a whole number."
    },
    "says": [
     "Not marked yet. Work it out, then press the button."
@@ -3970,7 +3976,7 @@
    "status": "pinned",
    "text": "A worked example of the habit from schoolwork: what to ask for, and what to check. An example, not a report of anything that happened.",
    "says": [
-    "Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know it is right, and you know why. If they do not match, you have caught a mistake that sounded just as sure."
+    "Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know that seven works. Some equations have more than one answer, so ask about that too. If they do not match, you have caught a mistake that sounded just as sure."
    ]
   },
   {
@@ -4036,5 +4042,6 @@
     "Each of these cost nothing to use on the day this page was made."
    ]
   }
- ]
+ ],
+ "guide_sha256": "02062616a163a4382308470155e986e644690e9c01bed5a214d6118ba020f58c"
 }

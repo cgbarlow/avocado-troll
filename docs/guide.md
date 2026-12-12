@@ -8,7 +8,7 @@ Six rooms, side by side. The first four each hold one picture that fills the scr
 
 Nothing scrolls. A visitor moves with buttons, or by swiping on a touch screen.
 
-- "Go on" moves to the next room. "Back" returns.
+- "Next" moves to the next room. "Back" returns.
 - "Go deeper" slides down to a room's words, a screen at a time: "Next page" and "Page back" turn them, and "Back to the picture" returns.
 - "Full screen" asks the browser for the whole screen.
 - "Start again", in every room after the first, returns to the first.
@@ -25,8 +25,8 @@ If a device cannot draw the pictures, the page says so, and every check still wo
 
 ## How long it takes
 
-- The four pictures, with "Go on" alone: about five minutes.
-- With "Go deeper" in one room, and its "Try it yourself": about fifteen minutes more. Each task is a sum for a pencil. The page marks the answer, and a wrong answer is marked FAIL.
+- The four pictures, with "Next" alone: about five minutes.
+- With "Go deeper" in one room, and its "Try it yourself": about fifteen minutes more. Each task is a job for a pencil. The page marks the answer, and a wrong answer is marked FAIL. An answer the page cannot read is not marked at all.
 - All of it: about an hour.
 
 ## What to ask afterwards
@@ -37,7 +37,7 @@ If a device cannot draw the pictures, the page says so, and every check still wo
 4. The proof in room four has been checked by machines, and nobody has read it all. Would you trust it? What would change your mind?
 5. Think of something an AI system told you this week. How could you check it? If you cannot, what then?
 
-There are no right answers to the last two. The page takes no side on them: it gives the people who trust the proof and the people who object, each in their own words.
+There are no right answers to the last two. The page takes no side on them: it gives the people who trust the proof and the people who object, in their own words where it has them and as others report them where it does not.
 
 ## What it does not claim
 

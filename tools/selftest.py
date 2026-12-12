@@ -379,9 +379,9 @@ GALLERY_CASES = [
         says("unread.what", "Machines accept every line; no mathematician has read it through.", "Mechanical verification authenticates every proposition; no mathematician has comprehensively examined it."))),
     # steps D, E and F: something to try, the last room, the guide, the looks on record
     ("try it: room one's task passes whatever number is typed", G6,
-     edit(PAGE, "say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got }]]);", "say(out, [['pass', 'pass', { v: want }]]);")),
+     edit(PAGE, "say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got, v: want }]]);", "say(out, [['pass', 'pass', { v: want }]]);")),
     ("try it: room two's task passes a row that differs in four places", G6, edit(PAGE, "if (k !== 2) { say(out, [['fail', 'fail.' + names[r]", "if (k !== 2 && k !== 4) { say(out, [['fail', 'fail.' + names[r]")),
-    ("try it: room three's task marks against the wrong total", G6, edit(PAGE, "var want = Core.robin(60).sigma", "var want = Core.robin(66).sigma")),
+    ("try it: room three's task marks against the wrong count", G6, edit(PAGE, "    var n = 120, count = 0;", "    var n = 126, count = 0;")),
     ("try it: room three's task takes the answer without its button", caught_at_all, edit(PAGE, '<button type="button" id="try-ceiling-run">Mark my answer</button>', "")),
     ("try it: a wrong answer is no longer marked FAIL", caught_at_all, edit(PAGE, '"fail": "FAIL  Not that. You typed {got}.', '"fail": "Not that. You typed {got}.')),
     ("try it: room two has nothing to try", G6, resub(PAGE, r'(?s)<div class="tryit" id="try-voices">.*?\n  </div>\n', "")),
@@ -396,23 +396,56 @@ GALLERY_CASES = [
     ("the guide is emptied", G7, lambda root: wr(root, GUIDE, "# A guide\n")),
     ("the guide names a button the page does not have", G7, edit(GUIDE, '"Go deeper"', '"Dive in"')),
     ("the guide no longer says how long it takes", G7, edit(GUIDE, "## How long it takes", "## Timing")),
-    ("looks: the record says a control was cut off at one size", G1, edit(LOOKS, '"cut_off": []', '"cut_off": ["Go on"]')),
+    ("looks: the record says a control was cut off at one size", G1, edit(LOOKS, '"cut_off": []', '"cut_off": ["Next"]')),
     ("looks: the record says the page scrolled", G1, edit(LOOKS, '"page_scrolls": false', '"page_scrolls": true')),
-    ("looks: nothing on record at the size of a phone", G1, edit(LOOKS, '"width": 390,\n   "height": 780,', '"width": 900,\n   "height": 780,')),
+    ("looks: nothing on record at the size of a phone", G1, resub(LOOKS, r'"width": (320|360|390),', '"width": 900,')),
+    ("looks: nothing on record at the size of a small phone", G1, resub(LOOKS, r'"width": (320|360),', '"width": 380,')),
+    ("looks: nothing on record at the size of a phone held sideways", G1, edit(LOOKS, '"width": 780,\n   "height": 390,', '"width": 780,\n   "height": 600,')),
+    ("looks: nothing on record at the size of a wall", G1, edit(LOOKS, '"width": 1920,', '"width": 1800,')),
     ("looks: a frame set to a size is recorded as a real device", G1, edit(LOOKS, '"real_device": false', '"real_device": true')),
     ("looks: a walk stopped after three screens", G1, resub(LOOKS, r'"screens_walked": \d+', '"screens_walked": 3')),
-    ("looks: the record is of an earlier page, which is owed and not a failure", looks_owed, resub(LOOKS, r'"page_sha256": "[0-9a-f]{8}', '"page_sha256": "00000000')),
+    ("looks: the record is of an earlier page", G1, resub(LOOKS, r'"page_sha256": "[0-9a-f]{8}', '"page_sha256": "00000000')),
+    # the Dragon's third round (proof/reviews/dragon-round-3.json): each of its changes that verify let through, and the repairs' own faults
+    ("round 3: a style rule gives room five's words no height, and nobody looks again", G1, edit(PAGE, "</style>", "#limits .reader { grid-template-rows: auto 0 auto; }\n</style>"), {"stamps": None}),
+    ("round 3: the same rule, with the looks stamped as taken again", A6, edit(PAGE, "</style>", "#limits .reader { grid-template-rows: auto 0 auto; }\n</style>"), {"stamps": "looks"}),
+    ("round 3: a rule gives room five no width, with the looks stamped as taken again", A6, edit(PAGE, "</style>", "#limits { flex: 0 0 0; }\n</style>"), {"stamps": "looks"}),
+    ("round 3: on a narrow window Next skips room five", G2, edit(PAGE, "press(s, 'go', function () { go(i + 1); hold(1); });", "press(s, 'go', function () { go(i + 1 + (i === 3 && hall.clientWidth < 500 ? 1 : 0)); hold(1); });")),
+    ("round 3: the page moves on by itself after eight minutes", G8, edit(PAGE, "      if (now === seen) quiet++; else { quiet = 0; seen = now; }", "      if (now === seen) quiet++; else { quiet = 0; seen = now; }\n      if (quiet === 30000) go(at + 1);")),
+    ("round 3: the page moves on by itself after a day, which only the pin on the rooms' code can tell", G2,
+     edit(PAGE, "      if (now === seen) quiet++; else { quiet = 0; seen = now; }", "      if (now === seen) quiet++; else { quiet = 0; seen = now; }\n      if (quiet === 5000000) go(at + 1);"), {"stamps": "looks"}),
+    ("round 3: code outside the rooms' code slides the row of rooms", G8, edit(PAGE, "  var tried = { lights: false, voices: false, ceiling: false };",
+     "  requestAnimationFrame(function creep() { document.querySelector('main').scrollLeft += 1; requestAnimationFrame(creep); });\n  var tried = { lights: false, voices: false, ceiling: false };")),
+    ("round 3: room one's task marks one wrong answer right", G6, edit(PAGE, "say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got, v: want }]]);", "say(out, got === want || y === '1/3' ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got, v: want }]]);")),
+    ("round 3: room three's task reads a comma as nothing", G6, edit(PAGE, "exec($('try-ceiling-in').value.trim());", "exec($('try-ceiling-in').value.replace(/[,\\s]/g, ''));")),
+    ("round 3: an answer the page cannot read is called wrong", A5, edit(PAGE, '"unread": "NOT MARKED  The page could not read that. Type a whole number."', '"unread": "FAIL  Type a whole number."')),
+    ("round 3: the looks record a walk that looked at five things", G1, resub(LOOKS, r'"things_looked_at": \d+', '"things_looked_at": 5')),
+    ("round 3: a walk on record saw a room's last screen move when left alone", G8, edit(LOOKS, '"moved_when_left_alone": []', '"moved_when_left_alone": ["lights"]')),
+    ("round 3: a walk on record had a press that never came to rest", G8, edit(LOOKS, '"moves_not_come_to_rest": 0', '"moves_not_come_to_rest": 2')),
+    ("round 3: a walk on record did not look for movement at all", G8, resub(LOOKS, r'\s*"moved_when_left_alone": \[\],', '')),
+    ("round 3: the padding column is set afresh at every look, so the last screen slips back and slides again without end", G2,
+     edit(PAGE, "      if (el.getAttribute('data-state') !== want) el.setAttribute('data-state', want);", "      el.setAttribute('data-state', 'none'); el.setAttribute('data-state', want);"), {"stamps": "looks"}),
+    ("round 3: a change of room is made a jump", G3, resub(PAGE, r" scroll-behavior: smooth;", "")),
+    ("round 3: the guide describes a Sound button, in no quotation marks, and its hash is not recorded again", G7, edit(GUIDE, "## How long it takes", "Press the Sound button to hear each picture.\n\n## How long it takes"), {"stamps": "looks"}),
+    ("round 3: a heading calls the check easy, on the page and in the ledger", G6, both(edit(PAGE, "Hard to find. Quick to check.", "Hard to find. Easy to check."),
+     ledger(lambda d, by: by["text.addsup"].update(says=[x.replace("Quick to check", "Easy to check") for x in by["text.addsup"]["says"]])))),
+    ("round 3: the short prime test is called certain with no condition, on the page and in the ledger", A6, both(edit(PAGE, "So if the proof stands, the answers of this short test are certain.", "So the answers of this short test are certain."),
+     ledger(lambda d, by: by["miller.use"].update(says=[x.replace("So if the proof stands, the answers of this short test are certain.", "So the answers of this short test are certain.") for x in by["miller.use"]["says"]])))),
+    ("round 3: room one's label no longer says that no use is known, on the page and in the ledger", W6, both(edit(PAGE, " No use for it is known.</p>", "</p>"),
+     ledger(lambda d, by: by["lights.credit"].update(says=[x.replace(" No use for it is known.", "") for x in by["lights.credit"]["says"]])))),
+    ("round 3: the study's first questions always count as answered first", C, edit(PAGE, "study.first = picked('pre-worry') !== null && picked('pre-hope') !== null && picked('pre-overall') !== null;", "study.first = true;")),
+    ("round 3: the page reads its address a second time", A4, edit(PAGE, "  var tried = { lights: false, voices: false, ceiling: false };", "  var came = typeof location === 'object' ? location.hash : '';\n  var tried = { lights: false, voices: false, ceiling: false };")),
+    ("round 3: the room in view is set aside from the keyboard", G2, edit(PAGE, "        s.room.inert = i !== at;", "        s.room.inert = i === 4 || i !== at;")),
     # the form: rooms, screens, glass
-    ("gallery: a room's words get a scroll bar", caught_at_all, edit(PAGE, "column-fill: auto; overflow: hidden; scroll-behavior: smooth; }", "column-fill: auto; overflow: auto; scroll-behavior: smooth; }")),
+    ("gallery: a room's words get a scroll bar", caught_at_all, edit(PAGE, "column-fill: auto; overflow: hidden; scroll-behavior: smooth; padding-top: 0.25rem; }", "column-fill: auto; overflow: auto; scroll-behavior: smooth; padding-top: 0.25rem; }")),
     ("gallery: a picture's sliders are folded into a panel that opens and closes", caught_at_all,
      edit(PAGE, '<div class="sliders" data-claim="text.voices">', '<details><summary data-claim="text.voices">Controls</summary><div class="sliders" data-claim="text.voices">')),
     ("gallery: the glass is made so clear that white words over a white picture cannot be read", caught_at_all, edit(PAGE, ".face { background: rgba(7, 10, 16, 0.78); }", ".face { background: rgba(7, 10, 16, 0.2); }")),
     ("gallery: a line of the label is laid over another", caught_at_all, edit(PAGE, ".face .note { font-size: 0.92rem; }", ".face .note { font-size: 0.92rem; grid-area: 1 / 1; }")),
     ("gallery: a room is taken out of the row", G1, edit(PAGE, '<section class="room" id="limits">', '<section class="room" id="limits-kept-apart">')),
-    ("gallery: a required limit is moved out of the room that Go on walks through", A6, both(
+    ("gallery: a required limit is moved out of the room that Next walks through", A6, both(
         edit(PAGE, '    <li data-claim="d_feelings">' + FEEL + "</li>\n", ""),
         edit(PAGE, '<div class="use" id="use-voices">', '<ul><li data-claim="d_feelings">' + FEEL + '</li></ul>\n<div class="use" id="use-voices">'))),
-    ("gallery: Go on skips a room", G2, edit(PAGE, "press(s, 'go', function () { go(i + 1); hold(1); });", "press(s, 'go', function () { go(i + 2); hold(1); });")),
+    ("gallery: Next skips a room", G2, edit(PAGE, "press(s, 'go', function () { go(i + 1); hold(1); });", "press(s, 'go', function () { go(i + 2); hold(1); });")),
     ("gallery: the page moves on by itself after a while", G2, edit(PAGE, "      if (now === seen) quiet++; else { quiet = 0; seen = now; }", "      if (now === seen) quiet++; else { quiet = 0; seen = now; }\n      if (quiet === 300) go(at + 1);")),
     ("gallery: a button of the scrolling page is gone", G4, edit(PAGE, 'id="jac-reset"', 'id="jac-undo"')),
     # step B: the label, the description, swiping, one button, the aim, the change of room
@@ -741,6 +774,36 @@ def run(root, cache, plain):
     return json.loads(out.stdout), out.returncode
 
 
+with open(os.path.join(ROOT, PAGE), "rb") as _fh:
+    PAGE_SHA = hashlib.sha256(_fh.read()).hexdigest()
+
+
+def restamp(root, stamps):
+    """The forger's side of the records. After a change, the looks are stamped as taken of the changed page, the pins in verify are
+    filled again from it, and the guide's hash is recorded again: so a case is caught by a check that reads the page, not by a stamp
+    that merely went stale. A case about a stamp itself asks for fewer: stamps "looks" leaves the pins and the guide's hash alone,
+    and stamps None leaves everything."""
+    if stamps is None:
+        return
+    with open(os.path.join(root, PAGE), "rb") as fh:
+        now = hashlib.sha256(fh.read()).hexdigest()
+    if now != PAGE_SHA:
+        wr(root, LOOKS, rd(root, LOOKS).replace(PAGE_SHA, now))
+    if stamps != "all":
+        return
+    try:
+        subprocess.run([sys.executable, "-B", "tools/repin.py"], cwd=root, check=True, capture_output=True)
+    except (subprocess.CalledProcessError, OSError):
+        pass                                               # a change that breaks the pinning tool is for verify to judge
+    try:
+        book = json.loads(rd(root, LEDGER))
+        with open(os.path.join(root, GUIDE), "rb") as fh:
+            book["guide_sha256"] = hashlib.sha256(fh.read()).hexdigest()
+        wr(root, LEDGER, json.dumps(book, indent=1, ensure_ascii=False) + "\n")
+    except (OSError, ValueError):
+        pass
+
+
 def one(job):
     tmp, n, name, judge, mutate, opts = job
     root = os.path.join(tmp, f"case{n}")
@@ -748,6 +811,9 @@ def one(job):
     try:
         if mutate is not None:
             mutate(root)
+            restamp(root, opts.get("stamps", "all"))
+        if os.environ.get("AVT_DRY"):                      # only try each change against the files: for finding cases that are out of date
+            return name, True, "changed, not run"
         if not opts.get("keep_published"):
             shutil.copyfile(os.path.join(root, PAGE), os.path.join(root, "index.html"))
         cache = opts.get("cache", CACHE)

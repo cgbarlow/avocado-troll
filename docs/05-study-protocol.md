@@ -25,17 +25,21 @@ Tell each person, before they start: what the page is, that it takes about fifte
 
 Send this message:
 
-> I'm testing a web page and would like your honest reaction. It takes about 15 minutes. Open the link on your phone or computer. At the very top, open "Taking part in a study of this page?" and answer the four questions before you read anything else. Then go through the page and press the buttons. At the bottom there are six more questions and a "Copy my answers" button. Paste what it copies into a reply to me. There are no right answers, and "this did nothing for me" is as useful as anything else.
+> I'm testing a web page and would like your honest reaction. It takes about 15 minutes. Open this link on your phone or computer: https://cgbarlow.github.io/avocado-troll/#study . It opens on four questions. Answer them before you look at anything else. Then press "Start again" and go through the six rooms with "Next". In any room, "Go deeper" shows more, with things to try. In the last room there are ten more questions and a "Copy my answers" button. Paste what it copies into a reply to me. There are no right answers, and nothing is sent anywhere by the page itself.
 
 What comes back is a short block of text like this:
 
 ```json
-{"page": "check-it-yourself", "version": 2, "group": "reader",
+{"page": "wild-and-exact", "version": 6, "group": "reader", "pre_first": true,
  "checks_completed": {"rung1": true, "rung2": true, "rung3": false},
+ "tasks_right": {"lights": true, "voices": false, "ceiling": false},
  "pre_worry": 4, "pre_hope": 2, "pre_overall": 2, "post_surprise": 4,
  "post_worry": 3, "post_hope": 3, "post_overall": 3, "post_agree": 4, "post_share": 4,
- "sentence": "I checked that three different inputs gave the same output."}
+ "post_learn": null, "post_show": null,
+ "sentence": "I checked that three different inputs gave the same output.", "why": null}
 ```
+
+The link must end in `#study`. That is what puts the four "before" questions first: without it the page opens on its first picture, and the questions are only met in the last room. `pre_first` is filled in by the page. It is true only if all three "before" scales were answered before any room was left, and `tools/study_analyze.py` leaves a row out of C3 unless it is. Answers of version 5 or earlier have no `pre_first` and cannot count toward C3.
 
 `checks_completed` is filled in by the page: a rung counts once its check has passed on the visitor's device.
 

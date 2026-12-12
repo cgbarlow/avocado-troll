@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-claim="page.head">Wild, and exact</title>
-<meta name="claude:search" data-claim="page.head" content="Four live 3D pictures drawn from mathematics that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a Hadamard matrix of order 668, and a proof of the Riemann hypothesis. Under each picture is a plain account of what that mathematics is used for, with a picture you send through noise. Further down you test each result yourself: press buttons, type numbers and try to make each check fail. A dark page with glowing pictures and receipt-style results. No AI runs inside the page and nothing leaves your device.">
+<meta name="claude:search" data-claim="page.head" content="Four live 3D pictures drawn from mathematics that people found with AI systems in 2026: a counterexample to the Jacobian conjecture, a Hadamard matrix of order 668, and a proof of the Riemann hypothesis. One step down from each picture is a plain account of what that mathematics is used for, with a picture you send through noise, the people behind it, and checks you run yourself: press buttons, type numbers and try to make each check fail. A dark page with glowing pictures and receipt-style results. No AI runs inside the page and nothing leaves your device.">
 <style>
 :root {
   /* Layout idea: a gallery of full screens. Rooms lie side by side, one filling the window. Under each picture lie its screens of words. Nothing scrolls: buttons move. */
@@ -113,8 +113,8 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 .count { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
 .reader > .nav { padding: 0.6rem 1.5rem; border-top: 1px solid var(--line); background: var(--sheet); justify-content: flex-start; }
 .reader > .nav > .where { margin-left: auto; }
-.leaf { min-height: 0; padding: 1.25rem 0 0.75rem; }
-.pages { height: 100%; column-count: 1; column-gap: 0; column-fill: auto; overflow: hidden; scroll-behavior: smooth; }
+.leaf { min-height: 0; padding: 1rem 0 0.75rem; }
+.pages { height: 100%; column-count: 1; column-gap: 0; column-fill: auto; overflow: hidden; scroll-behavior: smooth; padding-top: 0.25rem; }
 .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > section, .pages > footer { max-width: 44rem; margin: 0 auto 1.3rem; padding-left: 1.5rem; padding-right: 1.5rem; }
 .pages > fieldset { padding-top: 0.75rem; padding-bottom: 1rem; }
 .pages section > *, .pages .use > *, .pages .part > * { margin-bottom: 0.9rem; }
@@ -122,10 +122,13 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 .pages p, .pages li, .pages h2, .pages h3, .pages h4, .pages .q, .pages .receipt, .pages .row, .pages table, .pages blockquote, .pages .shots, .pages canvas { break-inside: avoid; }
 .pages h2, .pages h3, .pages h4, .pages .label { break-after: avoid; }
 .endpad[data-state="pad"] { break-before: column; }
+#before { break-before: column; }
 /* the grid is a square as wide as its box: kept small enough to sit whole on one screen */
 .pages .gridbtn { max-width: 26rem; }
 @media (min-width: 1100px) { .pages { column-count: 2; } }
-@media (max-width: 640px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > .people, .pages > .tryit, .pages > .now, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } }
+@media (max-width: 640px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > .people, .pages > .tryit, .pages > .now, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } .pages p, .pages li { break-inside: auto; } }
+/* a short, wide window, such as a phone held sideways: the small label and rail, less room given to edges, pictures in the words kept low enough to sit whole on a screen */
+@media (max-height: 480px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .face { max-width: 40rem; } .leaf { padding: 0.35rem 0 0.25rem; } .band { padding-top: 0.35rem; padding-bottom: 0.3rem; } .reader > .nav { padding-top: 0.3rem; padding-bottom: 0.3rem; } .pages p, .pages li { break-inside: auto; } .pages canvas { max-width: 30rem; } .pages .gridbtn { max-width: 13rem; } }
 @media (min-width: 1800px) { .face { max-width: 44rem; margin: 2.5rem 2.5rem 1.2rem; padding: 2rem 2.4rem; } .face p { font-size: 1.35rem; } .face h2 { font-size: 2.6rem; } }
 </style>
 </head>
@@ -133,11 +136,11 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <main>
 
 <section class="room piece" id="piece-lights">
-  <div class="stage" data-claim="text.lights"><canvas class="view" id="lights-view" data-piece="lights" role="img" aria-describedby="lights-seen" aria-label="Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."></canvas>
+  <div class="stage" id="lights-stage" data-claim="text.lights"><canvas class="view" id="lights-view" data-piece="lights" role="img" aria-describedby="lights-seen" aria-label="Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."></canvas>
     <div class="face" id="lights-label">
       <h2 data-claim="text.lights">Three lights. One place.</h2>
-      <p data-claim="lights.what">A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen.</p>
-      <p class="note" data-claim="lights.credit">Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system.</p>
+      <p data-claim="lights.what">A recipe moves every point in space, never folding or flattening it, yet sends these three different lights to one spot. For 87 years nobody knew if that could happen.</p>
+      <p class="note" data-claim="lights.credit">Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. No use for it is known.</p>
       <p class="note" data-claim="lights.notshown">Not shown: why it works; heights are squeezed.</p>
     </div>
     <div class="rail" id="lights-rail">
@@ -149,10 +152,10 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
           <label>Unfold<input type="range" id="lights-morph" aria-controls="lights-view" min="0" max="100" step="1" value="0"></label>
         </div>
       
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="lights-full">Full screen</button><button type="button" class="quiet" id="lights-deeper">Go deeper</button><button type="button" id="lights-go">Go on</button><span class="where">Room one of six</span></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="lights-full">Full screen</button><button type="button" class="quiet" id="lights-deeper">Go deeper</button><button type="button" id="lights-go">Next</button><span class="where">Room one of six</span></div>
     </div>
   </div>
-  <div class="reader">
+  <div class="reader" id="lights-reader">
     <div class="band"><h1 data-claim="page.name">Wild, and exact</h1><p class="label" data-claim="text.lights">Three lights. One place.</p><p class="count" id="lights-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="lights-pages">
 <p class="lead" data-claim="page.opening">Four pictures from the mathematics of 2026, drawn on your device. Each looks wild and hides something exact. Go deeper in any room to see what it is for.</p>
@@ -163,13 +166,13 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <p data-claim="lights.people.kraus">Ludwig Kraus wrote the question down in 1884, for recipes with two inputs. He gave a proof in the same paper, and the proof was wrong. His paper lay unnoticed until a search found it in 2025.</p>
     <p data-claim="lights.people.keller">Ott-Heinrich Keller (1906–1990), a German mathematician, asked it in 1939 for any number of inputs. For most of a century he was thought to be the first to ask.</p>
     <p data-claim="lights.people.abhyankar">Shreeram Abhyankar (1930–2012) made the question famous: it is hard, yet it can be stated with little more than calculus. His wife, quoted in a biography, said he “fell in love with mathematics as soon as he learned to count”. A colleague, quoted there too, gave his motto: never to use a result whose proof he had not read.</p>
-    <p data-claim="lights.people.tried">Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century.</p>
+    <p data-claim="lights.people.tried">Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale put the question on his list of problems for the next century.</p>
     <p data-claim="lights.people.doubt">Some doubted it. In 1997 Arno van den Essen ended a lecture by asking his listeners to decide: “do you BElieve or not BElieve”? Tzuong-Tsieng Moh, who worked on it from 1971 to 1978, wrote that for three or more inputs there was “hardly any evidence” that it was true.</p>
     <h4 data-claim="text.people">In 2026</h4>
-    <p data-claim="lights.people.answer">On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system.</p>
+    <p data-claim="lights.people.answer">On 19 July 2026 Levent Alpöge posted the recipe in this room. He credited it to Claude, an AI system.</p>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
-    <p data-claim="lights.people.how">How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear.</p>
-    <p data-claim="lights.people.vasiu">Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. Alpöge later said the three should get credit for their groundwork.</p>
+    <p data-claim="lights.people.how">How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that checking it takes little, but that how it was arrived at is unclear.</p>
+    <p data-claim="lights.people.vasiu">Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. He suggested that the draft had been part of what AI systems were trained on. Alpöge later said the three should get credit for their groundwork, so far as it came close to the result.</p>
     <p data-claim="lights.people.after">Others moved fast. Within days there was a whole family of such recipes, and a reason for them drawn from geometry.</p>
     <p class="open" data-claim="lights.open">Still open: the same question for recipes with two inputs. Nobody has answered it.</p>
   </div>
@@ -192,13 +195,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <p class="habit" data-claim="habit.start">The idea to keep: ask a machine for an answer you can check.</p>
 <div class="tryit" id="try-lights">
     <h3 data-claim="text.try">Try it yourself</h3>
-    <p data-claim="try.lights.task">Here is the first line of the recipe in this room, and one of the three inputs that the check after this uses.</p>
+    <p data-claim="try.lights.task">Here is the first line of the recipe in this room.</p>
     <p class="formula" data-claim="try.lights.task">(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)</p>
-    <p class="formula" data-claim="try.lights.task">x = 1, y = -3/2, z = 13/2</p>
-    <p data-claim="try.lights.task">Put the input into the line with a pencil. Mind the brackets and the fractions. Then type what comes out.</p>
+    <p data-claim="try.lights.task">One of the three lights sits at x = 0, y = 0, z = -1/4. Put it into the line and you get -1/4.</p>
+    <p data-claim="try.lights.task">Now find a different input that gives -1/4 as well. Keep x at 0 and pick any y you like, except 0. Then work out the z that it needs, with a pencil. Type your y and your z.</p>
     <div class="panel" data-claim="text.try">
       <div class="row">
-        <label>What comes out<input type="text" id="try-lights-in" spellcheck="false"></label>
+        <label>Your y<input type="text" class="w7" id="try-lights-y" spellcheck="false"></label>
+        <label>Your z<input type="text" class="w7" id="try-lights-z" spellcheck="false"></label>
         <button type="button" id="try-lights-run">Mark my answer</button>
       </div>
       <div class="receipt" id="try-lights-out" role="status" aria-live="polite" data-claim="out.try.lights text.try">Not marked yet. Work it out, then press the button.</div>
@@ -247,17 +251,17 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
     <div class="endpad" id="lights-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="lights-top">Back to the picture</button><button type="button" class="quiet" id="lights-prev">Page back</button><button type="button" id="lights-next">Next page</button><span class="where">Room one of six</span><button type="button" class="quiet" id="lights-ahead">Go on</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="lights-top">Back to the picture</button><button type="button" class="quiet" id="lights-prev">Page back</button><button type="button" id="lights-next">Next page</button><span class="where">Room one of six</span><button type="button" class="quiet" id="lights-ahead">Next</button></div>
   </div>
 </section>
 
 <section class="room piece" id="piece-voices">
-  <div class="stage" data-claim="text.voices"><canvas class="view" id="voices-view" data-piece="voices" role="img" aria-describedby="voices-seen" aria-label="A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."></canvas>
+  <div class="stage" id="voices-stage" data-claim="text.voices"><canvas class="view" id="voices-view" data-piece="voices" role="img" aria-describedby="voices-seen" aria-label="A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."></canvas>
     <div class="face" id="voices-label">
       <h2 data-claim="text.voices">Four ragged voices. One level line.</h2>
-    <p data-claim="voices.what">Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668.</p>
-    <p data-claim="voices.why">Such strings build a grid of that size; in 2014 none was known.</p>
-    <p class="note" data-claim="voices.credit">Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026.</p>
+    <p data-claim="voices.what">Each colour is a string of 166 beads, shown as its rhythms; every tower stops at one height: 668.</p>
+    <p data-claim="voices.why">Such strings build a grid that size; none was known.</p>
+    <p class="note" data-claim="voices.credit">Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. The gain is small.</p>
     <p class="note" data-claim="voices.notshown">Not shown: the grid; the picture is rounded.</p>
     </div>
     <div class="rail" id="voices-rail">
@@ -273,19 +277,19 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
         <label>Distance<input type="range" id="voices-far" aria-controls="voices-view" min="0" max="100" step="1" value="47"></label>
       </div>
     
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-full">Full screen</button><button type="button" class="quiet" id="voices-before">Back</button><button type="button" class="quiet" id="voices-deeper">Go deeper</button><button type="button" id="voices-go">Go on</button><span class="where">Room two of six</span><button type="button" class="quiet" id="voices-start">Start again</button></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-full">Full screen</button><button type="button" class="quiet" id="voices-before">Back</button><button type="button" class="quiet" id="voices-deeper">Go deeper</button><button type="button" id="voices-go">Next</button><span class="where">Room two of six</span><button type="button" class="quiet" id="voices-start">Start again</button></div>
     </div>
   </div>
-  <div class="reader">
+  <div class="reader" id="voices-reader">
     <div class="band"><p class="label" data-claim="text.voices">Four ragged voices. One level line.</p><p class="count" id="voices-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="voices-pages">
-<p class="seen" id="voices-seen" data-claim="voices.seen">The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks.</p>
+<p class="seen" id="voices-seen" data-claim="voices.seen">The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks. Each tower stands for one rhythm: how strongly a string of beads repeats at one spacing. Its four blocks are the four strings.</p>
 <div class="people" id="people-voices">
     <h3 data-claim="text.people">The people: who asked, and who answered</h3>
     <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="voices.people.sylvester">James Joseph Sylvester (1814–1897) built the first such grids in 1867. He also coined the word “matrix”. He was refused a university degree because he was Jewish.</p>
     <p data-claim="voices.people.hadamard">Jacques Hadamard (1865–1963) proved in 1893 how large a certain number worked out from a grid can be. The grids that reach his limit now carry his name. He built two more himself, of sizes 12 and 20.</p>
-    <p data-claim="voices.people.paley">Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip.</p>
+    <p data-claim="voices.people.paley">Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, Wikipedia quotes him as writing, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip.</p>
     <p data-claim="voices.people.computers">After that the grids were found a size at a time. In 1962 three researchers, Baumert, Golomb and Hall, found size 92 with a computer.</p>
     <p data-claim="voices.people.gap">In 2005 Hadi Kharaghani and Behruz Tayfeh-Rezaie published a grid of size 428. From then on, 668 was the smallest size for which nobody had one.</p>
     <h4 data-claim="text.people">In 2026</h4>
@@ -379,12 +383,12 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
     <div class="endpad" id="voices-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-top">Back to the picture</button><button type="button" class="quiet" id="voices-prev">Page back</button><button type="button" id="voices-next">Next page</button><span class="where">Room two of six</span><button type="button" class="quiet" id="voices-ahead">Go on</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-top">Back to the picture</button><button type="button" class="quiet" id="voices-prev">Page back</button><button type="button" id="voices-next">Next page</button><span class="where">Room two of six</span><button type="button" class="quiet" id="voices-ahead">Next</button></div>
   </div>
 </section>
 
 <section class="room piece" id="piece-ceiling">
-  <div class="stage" data-claim="text.ceiling"><canvas class="view" id="ceiling-view" data-piece="ceiling" role="img" aria-describedby="ceiling-seen" aria-label="A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."></canvas>
+  <div class="stage" id="ceiling-stage" data-claim="text.ceiling"><canvas class="view" id="ceiling-view" data-piece="ceiling" role="img" aria-describedby="ceiling-seen" aria-label="A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."></canvas>
     <div class="face" id="ceiling-label">
       <h2 data-claim="text.ceiling">A million numbers. One ceiling.</h2>
     <p data-claim="ceiling.what">Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false.</p>
@@ -399,27 +403,27 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
         <label>Distance<input type="range" id="ceiling-far" aria-controls="ceiling-view" min="0" max="100" step="1" value="60"></label>
       </div>
     
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-full">Full screen</button><button type="button" class="quiet" id="ceiling-before">Back</button><button type="button" class="quiet" id="ceiling-deeper">Go deeper</button><button type="button" id="ceiling-go">Go on</button><span class="where">Room three of six</span><button type="button" class="quiet" id="ceiling-start">Start again</button></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-full">Full screen</button><button type="button" class="quiet" id="ceiling-before">Back</button><button type="button" class="quiet" id="ceiling-deeper">Go deeper</button><button type="button" id="ceiling-go">Next</button><span class="where">Room three of six</span><button type="button" class="quiet" id="ceiling-start">Start again</button></div>
     </div>
   </div>
-  <div class="reader">
+  <div class="reader" id="ceiling-reader">
     <div class="band"><p class="label" data-claim="text.ceiling">A million numbers. One ceiling.</p><p class="count" id="ceiling-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="ceiling-pages">
-<p class="seen" id="ceiling-seen" data-claim="ceiling.seen">The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs.</p>
+<p class="seen" id="ceiling-seen" data-claim="ceiling.seen">The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs. A point's height is the sum of the numbers that divide it, set against the limit for a number of its size.</p>
 <div class="people" id="people-ceiling">
     <h3 data-claim="text.people">The people: who asked, and who answered</h3>
     <h4 data-claim="text.people">Why people cared</h4>
     <p data-claim="ceiling.people.riemann">Bernhard Riemann (1826–1866) made the claim in 1859, in a paper on how many primes there are below a given number. He wrote that it was “very probable”, and that he had put the search for a proof aside “after some fleeting futile attempts”.</p>
-    <p data-claim="ceiling.people.hadamard">Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”.</p>
+    <p data-claim="ceiling.people.hadamard">Wikipedia quotes Jacques Hadamard: it took him some thirty years to prove what Riemann had only stated, “all of them but one”.</p>
     <p data-claim="ceiling.people.hilbert">In 1900 David Hilbert (1862–1943) put it on his famous list of open problems. He is reported to have said that if he woke after a thousand years, his first question would be: “Has the Riemann hypothesis been proved?”</p>
-    <p data-claim="ceiling.people.ramanujan">Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough.</p>
-    <p data-claim="ceiling.people.selberg">Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false.</p>
+    <p data-claim="ceiling.people.ramanujan">Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter that the MacTutor archive quotes. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough.</p>
+    <p data-claim="ceiling.people.selberg">Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. Wikipedia reports that in 1962 J. E. Littlewood flatly said he believed it to be false.</p>
     <p data-claim="ceiling.people.robin">In 1984 Guy Robin proved the link that this room draws: the limit holds for every number past 5040 exactly when Riemann's claim is true.</p>
     <h4 data-claim="text.people">In 2026</h4>
     <p data-claim="ceiling.people.answer">On 20 November 2026 Levent Alpöge released a proof written for machines to check. He called the problem “the sacred object in mathematics for me since my childhood”.</p>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
     <p data-claim="ceiling.people.parts">On who did what, his own account is that he guided the work to the right setting, “and then Claude began to leave me in awe”. A newspaper, as Wikipedia reports it, wrote that Claude did not work on its own.</p>
-    <p data-claim="ceiling.people.objection">Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”.</p>
+    <p data-claim="ceiling.people.objection">Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Wikipedia reports Alpöge's first comment on the proof. It was about his own code for the checker, which he called “full of garbage”. All criticism of it, he wrote, “is totally reasonable and accepted”.</p>
     <p data-claim="ceiling.people.timing">Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false.</p>
     <p data-claim="ceiling.people.checked">The two bodies that look after the checking language said they have “full confidence” that the proof is correct. The Clay Mathematics Institute said that the journey to “rigorous human understanding will undoubtedly be arduous”.</p>
     <p class="open" data-claim="ceiling.open">Still open: why. Daniel Litt, a mathematician quoted in The Conversation, put it in two lines. The proof “is exceedingly likely to be correct”, and “No human understands it yet.”</p>
@@ -433,7 +437,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <div class="part" data-part="changed">
       <h4 data-claim="text.use">What the result changed</h4>
       <p data-claim="use.ceiling.changed">The Riemann hypothesis is a claim about how the primes are spread out. <span data-define="hypothesis">For 167 years it was a hypothesis: a claim that nobody had proved.</span> One short test for primes, from 1976, was only known to be right if a wider form of that claim is true. If the proof stands, that test is certain.</p>
-      <p data-claim="d_benefit_prime">This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new is only that this short test is certain too.</p>
+      <p data-claim="d_benefit_prime">This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new, if the proof stands, is only that this short test is certain too.</p>
       <p data-claim="d_disputed">Not everyone accepts the proof. A manuscript by J. L. Nielsen argues that the checked files do not hold a real proof of the hypothesis. Eryk Schiller rebuilt the files to test that objection. That report says the objection does not, by itself, break a result the checkers accept. It also says it is no guarantee that the proof is right. Andrew Granville and Maksym Radziwill, two mathematicians, have faulted the proof as unclear and not understood by people. The groups behind <span data-define="Lean">Lean, the language the proof is written in so that a computer can check every step,</span> say they have full confidence in it.</p>
     </div>
     <div class="part" data-part="hoped">
@@ -443,10 +447,10 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   </div>
 <div class="tryit" id="try-ceiling">
     <h3 data-claim="text.try">Try it yourself</h3>
-    <p data-claim="try.ceiling.task">Find every whole number that divides sixty exactly: one, two, three and so on, up to sixty itself. Add them all up with a pencil. Then type the total.</p>
+    <p data-claim="try.ceiling.task">Find every whole number that divides one hundred and twenty exactly: one, two, three and so on, up to the number itself. Count them, with a pencil. Then type how many there are.</p>
     <div class="panel" data-claim="text.try">
       <div class="row">
-        <label>Your total<input type="text" id="try-ceiling-in" spellcheck="false"></label>
+        <label>How many<input type="text" class="w7" id="try-ceiling-in" spellcheck="false"></label>
         <button type="button" id="try-ceiling-run">Mark my answer</button>
       </div>
       <div class="receipt" id="try-ceiling-out" role="status" aria-live="polite" data-claim="out.try.ceiling text.try">Not marked yet. Work it out, then press the button.</div>
@@ -490,8 +494,8 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <div class="receipt" id="scan-out" role="status" aria-live="polite" data-claim="out.scan text.rung3">Not run yet. Press "Test every number up to one million".</div>
   </div>
   <p data-claim="robin.exceptions">Try 5040 first. It breaks the limit. Up to one million, 26 numbers break it, and all of them are small: 120, 180, 240, 360, 720, 840, 2520 and 5040 are the largest eight. Numbers with many divisors, like 10080 or 720720, get close and still fall short.</p>
-  <p data-claim="robin.last">Past one million, no device can try every number. That is where the proof comes in. It says that no number above 5040 ever reaches the limit, so 5040 is the last.</p>
-  <p data-claim="robin.tested">Two programs tested every number up to one million when this page was built. None above 5040 reached the limit. The closest was 10080. The second button makes your own device run the same test.</p>
+  <p data-claim="robin.last">Past one million, no device can try every number. That is where the proof comes in. It says that no number above 5040 ever reaches the limit. If the proof stands, 5040 is the last.</p>
+  <p data-claim="robin.tested">Two programs tested every number up to one million when this page was built. None above 5040 reached the limit. The closest was 10080. The button "Test every number up to one million" makes your own device run the same test.</p>
   <p data-claim="d_trying">Trying numbers is not a proof. You could try for a lifetime and prove nothing. That is the job the 17,374,215 lines do. What you can see for yourself is that the claim is the kind of thing that could fail, and does not.</p>
 
   <h3 data-claim="text.rung3">A second test: the primes are fenced in</h3>
@@ -501,8 +505,8 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <div class="receipt" id="psi-out" role="status" data-claim="out.psi text.rung3">Drawing the chart.</div>
   </div>
 
-  <h3 data-claim="miller.use">One use: a short prime test that is now certain</h3>
-  <p data-claim="miller.use">For decades there has been a short, simple test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So the answers of this short test are now certain.</p>
+  <h3 data-claim="miller.use">One use: a short prime test, certain if the proof stands</h3>
+  <p data-claim="miller.use">For decades there has been a short test for whether a number is prime. In 1990 Eric Bach showed how few steps it needs, but only if the Riemann hypothesis held for a family of related problems. The Lean proof covers that family. So if the proof stands, the answers of this short test are certain.</p>
   <div class="panel" data-claim="text.rung3">
     <div class="row">
       <label>A whole number with up to 40 digits<input type="text" id="prime-n" inputmode="numeric" value="170141183460469231731687303715884105727" class="wide"></label>
@@ -510,32 +514,32 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     </div>
     <div class="receipt" id="prime-out" role="status" aria-live="polite" data-claim="out.prime text.rung3">Not run yet. Press "Is it prime?".</div>
   </div>
-  <p data-claim="d_benefit_prime">This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new is only that this short test is certain too.</p>
+  <p data-claim="d_benefit_prime">This gain is small. Certainty about primes is not new. Other tests were already certain without the hypothesis, and they are faster. What is new, if the proof stands, is only that this short test is certain too.</p>
   <p data-claim="miller.paper">One link in this chain was not part of the machine check. Bach's step from the hypothesis to the test is a published proof on paper.</p>
 
 
   <h3 data-claim="text.rung3">What the person did, and what is left for people</h3>
   <p data-claim="human.role">Alpöge chose the problem. He had been getting ready for it since he was a student. He set the line of attack: join two ideas that had worked in a simpler, toy version of the problem. Then he steered the work to the matching place in the real problem. Near the end, he wrote, "Claude far outpaced me." He also wrote that it is natural to feel "a loss of a principal guiding light."</p>
-  <p data-claim="human.next">What is left is the part only people can do. He wrote that he intends "to understand and impart understanding of this argument." The groups that look after Lean said they look forward to work that will "help explain the new ideas in this proof." The proof is checked. Understanding it has barely begun.</p>
+  <p data-claim="human.next">What is left is the part only people can do. He wrote that he intends "to understand and impart understanding of this argument." The groups that look after Lean said they look forward to work that will "help explain the new ideas in this proof." Machines have checked the proof. Understanding it has barely begun.</p>
 </section>
     <div class="endpad" id="ceiling-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-top">Back to the picture</button><button type="button" class="quiet" id="ceiling-prev">Page back</button><button type="button" id="ceiling-next">Next page</button><span class="where">Room three of six</span><button type="button" class="quiet" id="ceiling-ahead">Go on</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-top">Back to the picture</button><button type="button" class="quiet" id="ceiling-prev">Page back</button><button type="button" id="ceiling-next">Next page</button><span class="where">Room three of six</span><button type="button" class="quiet" id="ceiling-ahead">Next</button></div>
   </div>
 </section>
 
 <section class="room piece" id="piece-unread">
-  <div class="stage" data-claim="text.unread"><canvas class="view" id="unread-view" data-closing="unread" role="img" aria-describedby="unread-seen" aria-label="A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."></canvas>
+  <div class="stage" id="unread-stage" data-claim="text.unread"><canvas class="view" id="unread-view" data-closing="unread" role="img" aria-describedby="unread-seen" aria-label="A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."></canvas>
     <div class="face" id="unread-label">
       <h2 data-claim="unread.what">17,374,215 lines. One light each.</h2>
     <p data-claim="unread.what">A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it.</p>
     </div>
     <div class="rail" id="unread-rail">
       <p class="status" id="unread-status" role="status" data-claim="out.nogl"></p>
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-full">Full screen</button><button type="button" class="quiet" id="unread-before">Back</button><button type="button" class="quiet" id="unread-deeper">Go deeper</button><button type="button" id="unread-go">Go on</button><span class="where">Room four of six</span><button type="button" class="quiet" id="unread-start">Start again</button></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-full">Full screen</button><button type="button" class="quiet" id="unread-before">Back</button><button type="button" class="quiet" id="unread-deeper">Go deeper</button><button type="button" id="unread-go">Next</button><span class="where">Room four of six</span><button type="button" class="quiet" id="unread-start">Start again</button></div>
     </div>
   </div>
-  <div class="reader">
+  <div class="reader" id="unread-reader">
     <div class="band"><p class="label" data-claim="unread.what">17,374,215 lines. One light each.</p><p class="count" id="unread-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="unread-pages">
 <p class="seen" id="unread-seen" data-claim="unread.seen">The picture, in words. A few lights in the dark, seen from just above. The view rises. More and more lights come into sight, row on row, until they are a road of light that runs to the horizon. Each light is one line of the proof.</p>
@@ -545,12 +549,12 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <p data-claim="unread.people.guthrie">In 1852 Francis Guthrie (1831–1899) was colouring a map of the counties of England. He noticed that four colours were enough. Is that so for every map?</p>
     <p data-claim="unread.people.appel">In 1976 Kenneth Appel (1932–2013) and Wolfgang Haken (1928–2022) proved that it is, with 1200 hours of computer time. It was the first major result with a proof that other mathematicians could not check directly.</p>
     <p data-claim="unread.people.laurel">People still checked what they could. Appel's daughter Laurel, his son said, found some 800 mistakes, most of which she could fix herself.</p>
-    <p data-claim="unread.people.tymoczko">The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.</p>
-    <p data-claim="unread.people.formal">In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.</p>
-    <p data-claim="unread.people.moura">The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil.</p>
+    <p data-claim="unread.people.tymoczko">The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. In 1989 the proof came out as a book. Reviewing it, Frank Bernhart wrote that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.</p>
+    <p data-claim="unread.people.formal">In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.</p>
+    <p data-claim="unread.people.moura">The checking language used for the proof in this room was begun in 2013, chiefly by the computer scientist Leonardo de Moura.</p>
     <h4 data-claim="text.people">What it means that a machine found it</h4>
     <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
-    <p data-claim="unread.people.buzzard">Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed.</p>
+    <p data-claim="unread.people.buzzard">Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. Wikipedia reports that he had listed four tests, and that they were followed.</p>
     <p data-claim="unread.people.radziwill">Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”.</p>
     <p data-claim="unread.people.sarnak">Wikipedia reports Peter Sarnak, of the Institute for Advanced Study, as calling the proof a victory for people and AI working together. It reports him as stressing human understanding too, and as worried that AI companies could come to own theorems.</p>
     <p data-claim="unread.people.hariharan">Sidharth Hariharan is a doctoral student who works with the checking language. He told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.</p>
@@ -573,27 +577,27 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <p data-claim="use.method.habit">That is the idea this page is built on. Let a machine find the answer. Then check it.</p>
   </div>
 <section id="evidence">
-  <p class="label" data-claim="intro.years">Three results from 2026 that you can test</p>
+  <p class="label" data-claim="intro.years">Three results from 2026</p>
   <h2 data-claim="intro.claim">Found with a machine. Tested by you.</h2>
-  <p class="lead" data-claim="intro.years">In 2026, people working with AI systems proved mathematics that nobody had managed to prove for decades. One problem had stood for 167 years. On this page you check two of those results in full, on your own device. The third is too big for that, so you test what follows from it. Who found each result is taken from the people who announced it.</p>
+  <p class="lead" data-claim="intro.years">In 2026, people working with AI systems gave answers to questions that had stood for decades. One had stood for 167 years. In rooms one and two you can check the answer in full, on your own device. The third is too big for that, and some dispute it, so in room three you test what follows from it. Who found each result is taken from the people who announced it.</p>
   <p class="note" data-claim="page.noai">This page has no AI inside it. It sends nothing over the network. Every check runs on your own device.</p>
 </section>
     <div class="endpad" id="unread-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-top">Back to the picture</button><button type="button" class="quiet" id="unread-prev">Page back</button><button type="button" id="unread-next">Next page</button><span class="where">Room four of six</span><button type="button" class="quiet" id="unread-ahead">Go on</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-top">Back to the picture</button><button type="button" class="quiet" id="unread-prev">Page back</button><button type="button" id="unread-next">Next page</button><span class="where">Room four of six</span><button type="button" class="quiet" id="unread-ahead">Next</button></div>
   </div>
 </section>
 
 <section class="room" id="limits">
-  <div class="reader">
+  <div class="reader" id="limits-reader">
     <div class="band"><p class="label" data-claim="text.limits">What this does not show</p><p class="count" id="limits-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="limits-pages">
 <section id="adds-up">
   <p class="label" data-claim="text.addsup">What it adds up to</p>
-  <h2 data-claim="text.addsup">Hard to find. Easy to check.</h2>
+  <h2 data-claim="text.addsup">Hard to find. Quick to check.</h2>
   <p data-claim="sum.facts">People had tried to settle these three questions for decades and had not managed it. In 2026 people working with an AI system gave an answer to each. The third answer, the Riemann proof, has been checked by machine. As of December 2026 no journal had published it.</p>
   <p data-claim="d_disputed">Not everyone accepts that proof. One manuscript argues that the checked files hold no real proof. A report that tested that objection did not uphold it, and did not vouch for the proof either.</p>
-  <p data-claim="text.addsup">You checked two of the answers yourself, and tested the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.</p>
+  <p data-claim="text.addsup">You can check two of the answers yourself, and test the third. That gap between finding and checking is the useful thing here. It is how a machine can be far better than us at a task and still be held to account.</p>
   <p data-claim="text.addsup">You can use the same idea away from mathematics.</p>
   <ul>
     <li data-claim="ex.route"><strong>A travel plan.</strong> Ask for each leg with its times. Then add the times up yourself and look up one connection.</li>
@@ -605,14 +609,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
   <h2 data-claim="text.limits">Read this before you go on</h2>
   <ul>
-    <li data-claim="d_benefit">None of these results is a big practical tool today. The number test from the third rung is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together.</li>
+    <li data-claim="d_benefit">None of these results is a big practical tool today. The number test in room three is slower than tests already in use. The grid makes a wasteful code. This page knows of no everyday use for the recipe. What matters is what the three show together.</li>
     <li data-claim="d_unverified">Other claims from 2026 are not settled. One example is a claimed solution to a famous problem about how fluids flow, which has not been verified and whose credit is disputed. This page does not rely on any of them.</li>
     <li data-claim="d_feelings">Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions in the last room are one way you can help.</li>
   </ul>
   <h3 data-claim="text.bent">How the pictures are bent to fit</h3>
   <ul>
     <li data-claim="text.bent">Three Lights: heights are drawn at two fifths of their true size, and far lines are drawn closer together than they are. While the picture unfolds, the shapes in between are ours, not mathematics. The room has edges. The sheets do not.</li>
-    <li data-claim="text.bent">Four Voices: tower heights are rounded so that they can be drawn. The line under the picture is worked out in whole numbers.</li>
+    <li data-claim="text.bent">Four Voices: tower heights are rounded so that they can be drawn. The line printed with the picture is worked out in whole numbers.</li>
     <li data-claim="text.bent">The Ceiling: bigger numbers sit further out, but less and less so as they grow. Heights above the rings are squeezed. A slow device draws fewer lights, and says how many.</li>
     <li data-claim="unread.block">The last picture: the lights sit in a block 2,141 long, 541 wide and 15 deep. That shape is our choice. Far lights blur into one glow.</li>
     <li data-claim="text.bent">A graphics chip works in rounded numbers, so no picture here is exact. The exact work is in the checks.</li>
@@ -646,19 +650,19 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
     <div class="endpad" id="limits-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="limits-prev">Back</button><span class="where">Room five of six</span><button type="button" id="limits-next">Go on</button><button type="button" class="quiet" id="limits-start">Start again</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="limits-prev">Back</button><span class="where">Room five of six</span><button type="button" id="limits-next">Next</button><button type="button" class="quiet" id="limits-start">Start again</button></div>
   </div>
 </section>
 
 <section class="room" id="after-section">
-  <div class="reader">
+  <div class="reader" id="after-reader">
     <div class="band"><p class="label" data-claim="text.study">Now you</p><p class="count" id="after-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="after-pages">
 <div class="now" id="now-you">
     <h2 data-claim="text.now">One habit to take with you</h2>
     <p class="habit" data-claim="now.habit">Ask a machine for an answer you can check. Then check it.</p>
     <h3 data-claim="text.now">Tomorrow, with your homework</h3>
-    <p data-claim="ex.school">Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know it is right, and you know why. If they do not match, you have caught a mistake that sounded just as sure.</p>
+    <p data-claim="ex.school">Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know that seven works. Some equations have more than one answer, so ask about that too. If they do not match, you have caught a mistake that sounded just as sure.</p>
     <h3 data-claim="text.now">Where the habit runs out</h3>
     <p data-claim="now.limit">Some answers have no check like that. Which essay is better? What should you do next year? Is a proof that nobody has read the best way to know something? For those, slow down. Ask where the answer comes from. Look for someone who disagrees. Hold the answer more loosely than one you checked yourself.</p>
     <h3 data-claim="text.now">What to learn next</h3>
@@ -671,23 +675,6 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     </ul>
     <p class="note" data-claim="now.cost">Each of these cost nothing to use on the day this page was made.</p>
   </div>
-<fieldset id="before" data-claim="text.study">
-      <legend>Taking part in a study of this page? Answer four questions first.</legend>
-      <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
-      <div class="q"><span id="q-group-l">Which describes you best?</span>
-        <select id="q-group" aria-labelledby="q-group-l">
-          <option value="">Choose one</option>
-          <option value="reader">I am not a mathematician</option>
-          <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
-          <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
-          <option value="math-other">I am a mathematician and neither fits</option>
-          <option value="young-12-16">I am 12 to 16, and a parent or guardian has agreed to this</option>
-          <option value="gallery">I choose or build what a gallery, museum or science centre shows</option>
-        </select></div>
-      <div class="q"><span id="pre-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="pre-worry-q"><label><input type="radio" name="pre-worry" id="pre-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-worry" id="pre-worry-2" value="2">2</label><label><input type="radio" name="pre-worry" id="pre-worry-3" value="3">3</label><label><input type="radio" name="pre-worry" id="pre-worry-4" value="4">4</label><label><input type="radio" name="pre-worry" id="pre-worry-5" value="5">5 strongly agree</label></div></div>
-      <div class="q"><span id="pre-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="pre-hope-q"><label><input type="radio" name="pre-hope" id="pre-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-hope" id="pre-hope-2" value="2">2</label><label><input type="radio" name="pre-hope" id="pre-hope-3" value="3">3</label><label><input type="radio" name="pre-hope" id="pre-hope-4" value="4">4</label><label><input type="radio" name="pre-hope" id="pre-hope-5" value="5">5 strongly agree</label></div></div>
-      <div class="q"><span id="pre-overall-q">Overall, AI makes me feel</span><div class="scale" role="radiogroup" aria-labelledby="pre-overall-q"><label><input type="radio" name="pre-overall" id="pre-overall-1" value="1">1 mostly afraid</label><label><input type="radio" name="pre-overall" id="pre-overall-2" value="2">2</label><label><input type="radio" name="pre-overall" id="pre-overall-3" value="3">3</label><label><input type="radio" name="pre-overall" id="pre-overall-4" value="4">4</label><label><input type="radio" name="pre-overall" id="pre-overall-5" value="5">5 mostly hopeful</label></div></div>
-      </fieldset>
 <p class="label" data-claim="text.study">Optional</p>
   <h2 data-claim="text.study">Now that you have tried it</h2>
   <fieldset id="after" data-claim="text.study">
@@ -709,6 +696,24 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <footer>
   <p data-claim="page.author">This page was written by Claude, an AI system made by Anthropic, at the request of the repository's owner. That is one more reason not to take it on trust. Run the checks.</p>
 </footer>
+    <div class="endpad" id="study-pad" data-state="none"></div>
+<fieldset id="before" data-claim="text.study">
+      <legend>For a study of this page: four questions to answer before the pictures</legend>
+      <p class="note">A study link opens the page on this screen. Answer these first. Then press "Start again" and look round. Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
+      <div class="q"><span id="q-group-l">Which describes you best?</span>
+        <select id="q-group" aria-labelledby="q-group-l">
+          <option value="">Choose one</option>
+          <option value="reader">I am not a mathematician</option>
+          <option value="math-welcoming">I am a mathematician and I welcome AI in mathematics</option>
+          <option value="math-troubled">I am a mathematician and I am troubled by AI in mathematics</option>
+          <option value="math-other">I am a mathematician and neither fits</option>
+          <option value="young-12-16">I am 12 to 16, and a parent or guardian has agreed to this</option>
+          <option value="gallery">I choose or build what a gallery, museum or science centre shows</option>
+        </select></div>
+      <div class="q"><span id="pre-worry-q">I worry people will not be able to tell when AI is wrong.</span><div class="scale" role="radiogroup" aria-labelledby="pre-worry-q"><label><input type="radio" name="pre-worry" id="pre-worry-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-worry" id="pre-worry-2" value="2">2</label><label><input type="radio" name="pre-worry" id="pre-worry-3" value="3">3</label><label><input type="radio" name="pre-worry" id="pre-worry-4" value="4">4</label><label><input type="radio" name="pre-worry" id="pre-worry-5" value="5">5 strongly agree</label></div></div>
+      <div class="q"><span id="pre-hope-q">I feel hopeful about what AI could do for people.</span><div class="scale" role="radiogroup" aria-labelledby="pre-hope-q"><label><input type="radio" name="pre-hope" id="pre-hope-1" value="1">1 strongly disagree</label><label><input type="radio" name="pre-hope" id="pre-hope-2" value="2">2</label><label><input type="radio" name="pre-hope" id="pre-hope-3" value="3">3</label><label><input type="radio" name="pre-hope" id="pre-hope-4" value="4">4</label><label><input type="radio" name="pre-hope" id="pre-hope-5" value="5">5 strongly agree</label></div></div>
+      <div class="q"><span id="pre-overall-q">Overall, AI makes me feel</span><div class="scale" role="radiogroup" aria-labelledby="pre-overall-q"><label><input type="radio" name="pre-overall" id="pre-overall-1" value="1">1 mostly afraid</label><label><input type="radio" name="pre-overall" id="pre-overall-2" value="2">2</label><label><input type="radio" name="pre-overall" id="pre-overall-3" value="3">3</label><label><input type="radio" name="pre-overall" id="pre-overall-4" value="4">4</label><label><input type="radio" name="pre-overall" id="pre-overall-5" value="5">5 mostly hopeful</label></div></div>
+      </fieldset>
     <div class="endpad" id="after-pad" data-state="none"></div>
     </div></div>
     <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="after-prev">Back</button><span class="where">Room six of six</span><button type="button" id="after-next">Next page</button><button type="button" class="quiet" id="after-again">Start again</button></div>
@@ -807,27 +812,13 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
    "chart.limit": "limit",
    "chart.range": "numbers from 74 to {top}"
   },
-  "out.try.lights": {
-   "pass": "PASS  Yes. For this input the first line gives {v}.",
-   "fail": "FAIL  The line gives something else. You typed {got}. Check each bracket, then try again.",
-   "unread": "FAIL  That is not a number this page can read. Type a whole number, or a fraction with a slash."
-  },
-  "out.try.voices": {
-   "pass": "PASS  Your row differs from each of the other three in exactly two places.",
-   "fail.first": "FAIL  Your row differs from the first row in {k} places, not two. Try again.",
-   "fail.second": "FAIL  Your row differs from the second row in {k} places, not two. Try again.",
-   "fail.third": "FAIL  Your row differs from the third row in {k} places, not two. Try again.",
-   "unread": "FAIL  Type four signs, each a plus or a minus."
-  },
-  "out.try.ceiling": {
-   "pass": "PASS  Yes. The numbers that divide sixty add up to {v}.",
-   "fail": "FAIL  Not that. You typed {got}. Did you count one and sixty themselves?",
-   "unread": "FAIL  Type a whole number."
-  },
+  "out.try.lights": {"pass": "PASS  Yes. With your y and your z the first line gives {v} as well.", "fail": "FAIL  With your y and your z the first line gives {got}, not {v}. Check each bracket, then try again.", "fail.same": "FAIL  That is the light you were given. Pick a y that is not zero.", "unread": "NOT MARKED  The page could not read that. Type each as a whole number, or as a fraction with a slash."},
+  "out.try.voices": {"pass": "PASS  Your row differs from each of the other three in exactly two places.", "fail.first": "FAIL  Your row differs from the first row in {k} places, not two. Try again.", "fail.second": "FAIL  Your row differs from the second row in {k} places, not two. Try again.", "fail.third": "FAIL  Your row differs from the third row in {k} places, not two. Try again.", "unread": "NOT MARKED  The page could not read that. Type four signs, each a plus or a minus."},
+  "out.try.ceiling": {"pass": "PASS  Yes. {v} whole numbers divide one hundred and twenty.", "fail": "FAIL  Not that. You typed {got}. Did you count one, and the number itself?", "unread": "NOT MARKED  The page could not read that. Type a whole number."},
   "out.prime": {
    "number": "number  {n}",
    "small": "PRIME.  It is too small to need the test.",
-   "prime": "PRIME, for certain.  It passed the test with every starting number up to {top}.",
+   "prime": "PRIME, if the proof stands.  It passed the test with every starting number up to {top}.",
    "even": "NOT PRIME.  It is even, so two divides it.",
    "composite": "NOT PRIME, for certain.  It fails the test with the starting number {witness}. Anyone can confirm that one step.",
    "time": "worked out in {ms} ms on this device",
@@ -857,7 +848,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   },
   "out.send": {
    "noise": "Noise: {share} cells in every hundred flipped on the way.",
-   "plain": "Sent plainly: {wrong} of {dots} dots arrived wrong.",
+   "cells": "Cells spent: {plain} sent plainly, {grid} sent with the grid.", "plain": "Sent plainly: {wrong} of {dots} dots arrived wrong.",
    "pass": "PASS  sent with the grid: all {dots} dots arrived right.",
    "fail": "FAIL  sent with the grid: {wrong} of {dots} dots arrived wrong.",
    "worst": "The worst-hit row had {worst} of its {cells} cells flipped."
@@ -1632,18 +1623,34 @@ var Core = (function () {
   }
   $('prime-run').addEventListener('click', primeRun);
 
+  var study = { left: false, first: false };                       // were the study's "before" questions answered before the first room was left?
   var tried = { lights: false, voices: false, ceiling: false };     // which tasks have been marked right, for the study's answers
-  // ----- try it yourself: three sums for a pencil. The page works each answer out from its own data, then marks what was typed -----
+  // ----- try it yourself: three jobs for a pencil. The page works each answer out from its own data, then marks what was typed -----
+  // People type the same answer in many ways. Every kind of dash is read as a minus; in a row of signs a long dash is two of them.
+  function dashes(v, long) { return String(v).replace(/[—―]/g, long).replace(/[−‐‑‒–﹣－]/g, '-'); }
+  // A whole number, a fraction or a decimal: spaces anywhere, a comma or a point for the decimals, brackets round either part, the sign on either part
+  function typedNumber(v) {
+    var t = dashes(v, '-').replace(/\s/g, '').replace(/^\+/, '').replace(/[.]$/, '');
+    var m = /^\(?(-?\d+)\)?\/\(?(-?\d+)\)?$/.exec(t);
+    if (m) t = ((m[1][0] === '-') !== (m[2][0] === '-') ? '-' : '') + m[1].replace('-', '') + '/' + m[2].replace('-', '');
+    else if (/^-?\d+,\d+$/.test(t)) t = t.replace(',', '.');
+    return Core.qstr(Core.qparse(t));
+  }
   $('try-lights-run').addEventListener('click', function () {
-    var out = $('try-lights-out'), got;
-    try { got = Core.qstr(Core.qparse($('try-lights-in').value)); } catch (e) { say(out, [['fail', 'unread']]); return; }
-    var want = Core.jacobianCheck(DATA.jacobian.map, DATA.jacobian.points).images[1][0];
+    var out = $('try-lights-out'), y, z;
+    try { y = typedNumber($('try-lights-y').value); z = typedNumber($('try-lights-z').value); } catch (e) { say(out, [['', 'unread']]); return; }
+    if (y === '0') { say(out, [['fail', 'fail.same']]); return; }
+    var first = DATA.jacobian.points[0], images = Core.jacobianCheck(DATA.jacobian.map, [['0', y, z], first, DATA.jacobian.points[1]]).images;
+    var got = images[0][0], want = images[1][0];
     if (got === want) tried.lights = true;
-    say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got }]]);
+    say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got, v: want }]]);
   });
   $('try-voices-run').addEventListener('click', function () {
-    var out = $('try-voices-out'), row = $('try-voices-in').value.replace(/\s/g, '').replace(/\u2212/g, '-');
-    if (!/^[+-]{4}$/.test(row)) { say(out, [['fail', 'unread']]); return; }
+    var out = $('try-voices-out'), typed = dashes($('try-voices-in').value, '--').trim(), parts = typed.split(/[\s,;]+/);
+    var ones = parts.length === 4 && parts.every(function (p) { return /^[+-]?1$/.test(p); });
+    var row = typed.replace(/[\s,;]/g, '');
+    if (ones) { row = ''; parts.forEach(function (p) { row += p[0] === '-' ? '-' : '+'; }); }
+    if (!/^[+-]{4}$/.test(row)) { say(out, [['', 'unread']]); return; }
     var rows = ['++++', '+-+-', '++--'], names = ['first', 'second', 'third'];
     for (var r = 0; r < rows.length; r++) {
       var k = 0;
@@ -1654,9 +1661,11 @@ var Core = (function () {
     say(out, [['pass', 'pass']]);
   });
   $('try-ceiling-run').addEventListener('click', function () {
-    var out = $('try-ceiling-out'), typed = $('try-ceiling-in').value.replace(/[,\s]/g, '');
-    if (!/^\d{1,9}$/.test(typed)) { say(out, [['fail', 'unread']]); return; }
-    var want = Core.robin(60).sigma, got = String(Number(typed));
+    var out = $('try-ceiling-out'), m = /^\+?(\d{1,9})(?:[.,]0*)?$/.exec($('try-ceiling-in').value.trim());
+    if (!m) { say(out, [['', 'unread']]); return; }
+    var n = 120, count = 0;
+    for (var d = 1; d <= n; d++) if (n % d === 0) count++;
+    var want = String(count), got = String(Number(m[1]));
     if (got === want) tried.ceiling = true;
     say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: commas(got) }]]);
   });
@@ -1664,7 +1673,7 @@ var Core = (function () {
   // ----- answers -----
   function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? Number(el.value) : null; }
   function answers() {
-    var a = { page: 'wild-and-exact', version: 5, group: $('q-group').value || null, checks_completed: done, tasks_right: tried };
+    var a = { page: 'wild-and-exact', version: 6, group: $('q-group').value || null, pre_first: study.first, checks_completed: done, tasks_right: tried };
     ['pre-worry', 'pre-hope', 'pre-overall', 'post-surprise', 'post-worry', 'post-hope', 'post-overall', 'post-agree', 'post-share', 'post-learn', 'post-show'].forEach(function (k) { a[k.replace('-', '_')] = picked(k); });
     a.sentence = $('post-sentence').value.trim() || null;
     a.why = $('post-why').value.trim() || null;
@@ -2025,6 +2034,7 @@ var Core = (function () {
       paint('send-plain', got.plain); paint('send-grid', got.coded);
       say(out, [
         ['', 'noise', { share: share }],
+        ['', 'cells', { plain: commas(dots.length * 5), grid: commas(dots.length / 2 * Pclean.n) }],     // five cells a dot; one whole row for each pair of dots
         ['', 'plain', { wrong: commas(got.wrongPlain), dots: commas(dots.length) }],
         got.wrongCoded === 0 ? ['pass', 'pass', { dots: commas(dots.length) }] : ['fail', 'fail', { wrong: commas(got.wrongCoded), dots: commas(dots.length) }],
         ['', 'worst', { worst: got.worst, cells: Pclean.n }]
@@ -2038,19 +2048,40 @@ var Core = (function () {
   // ----- the rooms: a map of full screens. Rooms lie side by side; under each picture lie its screens of words. Nothing scrolls: buttons move. -----
   (function () {
     var hall = document.querySelector('main'), at = 0;
+    var viaStudy = typeof location === 'object' && location.hash === '#study';
     var rooms = [['lights', 'piece-lights', 1], ['voices', 'piece-voices', 1], ['ceiling', 'piece-ceiling', 1], ['unread', 'piece-unread', 1], ['limits', 'limits', 0], ['after', 'after-section', 0]].map(function (r, i, all) {
       var kinds = r[2] ? ['full', 'deeper', 'go', 'top', 'prev', 'next', 'ahead'] : ['prev', 'next'];
       if (r[2] && i > 0) kinds.push('before');
       if (i === all.length - 1) kinds.push('again'); else if (i > 0) kinds.push('start');
-      return { name: r[0], room: $(r[1]), pages: $(r[0] + '-pages'), pad: $(r[0] + '-pad'), count: $(r[0] + '-count'), kinds: kinds, wall: !r[2], deep: !r[2], page: 0 };
+      return { name: r[0], room: $(r[1]), stage: r[2] ? $(r[0] + '-stage') : null, reader: $(r[0] + '-reader'), pages: $(r[0] + '-pages'), pad: $(r[0] + '-pad'), count: $(r[0] + '-count'), kinds: kinds, wall: !r[2], deep: !r[2], page: 0,
+               gap: i === all.length - 1 ? $('study-pad') : null, first: i === all.length - 1 ? $('before') : null };
     });
     function screens(s) {                 // full screens of words; on a wide screen each holds two columns, and the last is padded out to a whole one
       var w = s.pages.clientWidth, per = w >= 1100 ? 2 : 1;
       if (!w) return 1;
-      s.pad.setAttribute('data-state', 'none');
-      var cols = Math.max(1, Math.round(s.pages.scrollWidth * per / w));
-      if (cols % per) s.pad.setAttribute('data-state', 'pad');
-      return Math.ceil(cols / per);
+      if (s.gap) even(s.gap, column(s, s.first, w / per) - (padded(s.gap) ? 1 : 0), per);   // the study's first questions start a screen of their own
+      even(s.pad, column(s, s.pad, w / per) + (padded(s.pad) ? 0 : 1), per);
+      return Math.ceil(Math.max(1, Math.round(s.pages.scrollWidth * per / w)) / per);
+    }
+    // A pad is one empty column. It is put in or taken out only when the count of columns before it calls for that. Setting it
+    // afresh at every look laid the words out again each time: the row grew shorter for an instant, the last screen slipped
+    // back, and it slid into place again, without end.
+    function padded(el) { return el.getAttribute('data-state') === 'pad'; }
+    function even(el, cols, per) {
+      var want = cols % per ? 'pad' : 'none';
+      if (el.getAttribute('data-state') !== want) el.setAttribute('data-state', want);
+    }
+    function column(s, el, width) { return Math.floor((el.getBoundingClientRect().left - s.pages.getBoundingClientRect().left + s.pages.scrollLeft + 1) / width); }
+    // The Tab key goes only where the visitor is: other rooms, the part of this room that is out of view, and controls on other screens of words are set aside
+    function reach() {
+      rooms.forEach(function (s, i) {
+        s.room.inert = i !== at;
+        if (i !== at) return;
+        if (s.stage) s.stage.inert = s.deep;
+        s.reader.inert = !s.deep;
+        var w = s.pages.clientWidth, all = w && s.pages.getBoundingClientRect && s.pages.getElementsByTagName ? s.pages.getElementsByTagName('*') : [];
+        for (var k = 0; k < all.length; k++) if (/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(all[k].tagName)) all[k].inert = column(s, all[k], w) !== s.page;
+      });
     }
     function place() {
       hall.scrollLeft = at * hall.clientWidth;
@@ -2061,8 +2092,12 @@ var Core = (function () {
         s.pages.scrollLeft = s.page * s.pages.clientWidth;
         say(s.count, [['', 'screen', { k: s.page + 1, n: n }]]);
       });
+      reach();
     }
-    function go(i) { at = Math.max(0, Math.min(rooms.length - 1, i)); rooms.forEach(function (x) { x.deep = x.wall; }); place(); }   // every room is left on its picture
+    function go(i) {
+      if (!study.left) { study.left = true; study.first = picked('pre-worry') !== null && picked('pre-hope') !== null && picked('pre-overall') !== null; }
+      at = Math.max(0, Math.min(rooms.length - 1, i)); rooms.forEach(function (x) { x.deep = x.wall; }); place();        // every room is left on its picture
+    }
     function deeper(s) { s.deep = true; s.page = 0; place(); }
     function rise(s) { s.deep = false; place(); }
     function turn(s, i, by) {             // one screen of words on or back; past either end of them, the picture, or for a room of words the room beside it
@@ -2121,6 +2156,14 @@ var Core = (function () {
       requestAnimationFrame(watch);
     }
     place();
+    if (viaStudy) {                       // a study link opens on the study's first questions, with no picture seen on the way
+      at = rooms.length - 1;
+      hall.scrollTo({ left: at * hall.clientWidth, behavior: 'instant' });
+      place();
+      rooms[at].page = column(rooms[at], rooms[at].first, rooms[at].pages.clientWidth);
+      place();
+      $('q-group').focus({ preventScroll: true });
+    } else $('lights-go').focus({ preventScroll: true });
     requestAnimationFrame(watch);
   })();
 })();

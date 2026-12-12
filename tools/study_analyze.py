@@ -58,19 +58,22 @@ def analyse(rows):
     # C3: among those who began at 3 or more on worry
     keys = ["pre_worry", "pre_hope", "pre_overall", "post_worry", "post_hope", "post_overall"]
 
-    def changes(group):
-        g = [r for r in group if complete(r, keys) and r["pre_worry"] >= 3]
+    # A change is from before to after. On the page, "before" counts only if the page recorded that all three first questions were
+    # answered before any room was left (pre_first, in answers of version 6 on): a "before" given after the pictures is not one.
+    def changes(group, first=False):
+        g = [r for r in group if complete(r, keys) and r["pre_worry"] >= 3 and (not first or r.get("pre_first") is True)]
         return {"n": len(g),
                 "worry": mean([r["post_worry"] - r["pre_worry"] for r in g]),
                 "hope": mean([r["post_hope"] - r["pre_hope"] for r in g]),
                 "overall": mean([r["post_overall"] - r["pre_overall"] for r in g])}
-    p, c = changes(page), changes(news)
+    p, c = changes(page, first=True), changes(news)
+    late = sum(1 for r in page if complete(r, keys) and r.get("pre_first") is not True)
     adequate = p["n"] >= MIN_N and c["n"] >= MIN_N
     backfire = p["n"] >= MIN_N and (p["worry"] >= 0.25 or p["overall"] <= -0.25)
     met = (adequate and not backfire
            and p["worry"] <= -0.5 and p["hope"] >= 0.5 and p["overall"] >= 0.5
            and (c["worry"] - p["worry"]) >= 0.3 and (p["hope"] - c["hope"]) >= 0.3 and (p["overall"] - c["overall"]) >= 0.3)
-    out["C3"] = {"page": p, "news": c, "adequate": adequate, "backfire": backfire, "met": met}
+    out["C3"] = {"page": p, "news": c, "adequate": adequate, "backfire": backfire, "met": met, "left_out_before_not_first": late}
 
     # C4: two groups of mathematicians
     def group(name):
@@ -119,7 +122,7 @@ def analyse(rows):
 
 def selftest():
     def reader(arm, pw, ph, po, qw, qh, qo, sur=4, ok=True, fu="yes"):
-        return {"group": "reader", "arm": arm, "pre_worry": pw, "pre_hope": ph, "pre_overall": po, "post_worry": qw,
+        return {"group": "reader", "arm": arm, "pre_first": arm == "page", "pre_worry": pw, "pre_hope": ph, "pre_overall": po, "post_worry": qw,
                 "post_hope": qh, "post_overall": qo, "post_surprise": sur, "sentence_correct": ok, "followup": fu,
                 "checks_completed": {"rung1": True, "rung2": True, "rung3": False}}
     maths = [{"group": g, "post_agree": 4, "post_share": 4} for g in ("math-welcoming", "math-troubled") for _ in range(10)]
@@ -128,6 +131,9 @@ def selftest():
     worse = [reader("page", 4, 3, 3, 5, 3, 3) for _ in range(30)] + [reader("news", 4, 2, 2, 4, 2, 2) for _ in range(30)] + maths
     r = analyse(worse)
     assert r["C3"]["backfire"] and r["verdict"] == "hypothesis not supported", r
+    after_the_pictures = [dict(r, pre_first=False) if r.get("arm") == "page" else r for r in good]
+    r = analyse(after_the_pictures)
+    assert r["C3"]["page"]["n"] == 0 and r["C3"]["left_out_before_not_first"] == 30 and r["C3"]["met"] is False and r["verdict"].startswith("undecided"), r
     few = good[:12] + maths
     assert analyse(few)["verdict"].startswith("undecided"), analyse(few)
     no_gain_over_news = [reader("page", 4, 2, 2, 3, 3, 3) for _ in range(30)] + [reader("news", 4, 2, 2, 3, 3, 3) for _ in range(30)] + maths
@@ -149,7 +155,7 @@ def selftest():
     assert analyse([young(learn=3)] * 10)["C6"]["met"] is False
     assert analyse([{"group": "gallery", "post_show": 3}] * 3)["vision"] == "not met"
     assert analyse(good)["verdict"].startswith("hypothesis supported") and analyse(good)["vision"].startswith("undecided")
-    print("SELF-TEST ON MADE-UP ROWS. THESE ARE NOT RESULTS. The scoring rules behave as written: 13 of 13 cases.")
+    print("SELF-TEST ON MADE-UP ROWS. THESE ARE NOT RESULTS. The scoring rules behave as written: 14 of 14 cases.")
 
 
 def main():

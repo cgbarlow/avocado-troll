@@ -17,9 +17,10 @@ jobs:
         with:
           python-version: "3.12"
       # This runner has no fetched copies of the sources, so the quotations cannot be re-checked here.
-      # The flag says so out loud, and the verdict line repeats it. ./verify exits 0 only when the verdict
-      # is "constructive part proved"; 2 when every A criterion and C pass but the independent review (B1)
-      # is open; 1 when an A criterion or C fails. Exit 2 is shown as a warning, not hidden and not a failure.
+      # The flag says so out loud, and the verdict line repeats it. ./verify exits 1 when any check fails; 2 when
+      # every check that is built passes but something is still owed (a part of the gallery not yet built, or the
+      # independent review, B1, not passed); 0 only when nothing is owed. Exit 2 is shown as a warning, not hidden
+      # and not a failure. The verdict line printed by ./verify is the one to read: this file adds nothing to it.
       - name: Replay the ledger
         run: |
           set +e
@@ -32,11 +33,11 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -eq 2 ]; then
-            echo "::warning title=Review open (exit 2)::Every A criterion and C pass, but the independent review (B1) has not passed. The constructive part is NOT yet proved. Quotations were not re-checked on this runner."
+            echo "::warning title=Incomplete (exit 2)::Every check that is built passes, but something is still owed: see the VERDICT line. Nothing is proved by this. Quotations were not re-checked on this runner."
             exit 0
           fi
           if [ "$code" -eq 0 ]; then
-            echo "::notice title=Constructive part proved (exit 0)::Quotations were not re-checked on this runner. The hypothesis itself is not proved while statements about people remain open."
+            echo "::notice title=Built and checked (exit 0)::Quotations were not re-checked on this runner. The hypothesis itself is not proved while statements about people remain open."
           fi
           exit "$code"
       - name: Confirm the verifier can fail

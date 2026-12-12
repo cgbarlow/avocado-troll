@@ -29,7 +29,7 @@
   {
    "date": "2026-12-12",
    "seen": "the scrolling page with the four pictures and their accounts of use, in Chrome",
-   "words": "Ok based on everything so far my vision for this is getting clearer. what we are looking for is an interactive, full screen, guided experience, something you might expect to see in one of the top art and science galleries in the world in 2027. It will absolutely blow gallary patrons away, people will be talking about this for years to come. each of the visual experiments you've created will be one full screen experience, with a seamless transition from one to the next, when the user is ready. all of the rich detail and information and is available for the user to drill into and learn more if they wish. we can also learn more on human side of things, who the mathematicians are or were, what drove them, and the meaning behind their work. [a clause about a young person in the owner's family is left out of this public copy] we want to encourage the next generation and fill them with wonder and inspire them to learn. ensure the criteria reflects all this."
+   "words": "Ok based on everything so far my vision for this is getting clearer. what we are looking for is an interactive, full screen, guided experience, something you might expect to see in one of the top art and science galleries in the world in 2027. It will absolutely blow gallary patrons away, people will be talking about this for years to come. each of the visual experiments you've created will be one full screen experience, with a seamless transition from one to the next, when the user is ready. all of the rich detail and information and is available for the user to drill into and learn more if they wish. we can also learn more on human side of things, who the mathematicians are or were, what drove them, and the meaning behind their work. [a clause is left out of this public copy] we want to encourage the next generation and fill them with wonder and inspire them to learn. ensure the criteria reflects all this."
   },
   {
    "date": "2026-12-12",
@@ -60,6 +60,16 @@
    "date": "2026-12-12",
    "seen": "the same",
    "words": "also better use of transparency to make it look more upmarket but still readable"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the gallery as published, with its buttons that read \"Go on\"",
+   "words": "instead of 'go on' replace with text 'next'"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "the published gallery, open in a browser tab in which a test of ours was pressing the focused button every twenty seconds; the page itself has no timer",
+   "words": "don't automatically move between screens on timer"
   }
  ],
  "not_yet_seen": "The gallery as built into the page was published on 2026-12-12, and later that day gained shorter labels, swiping, and a layer about the people in each room. No reaction to any of it is recorded yet."

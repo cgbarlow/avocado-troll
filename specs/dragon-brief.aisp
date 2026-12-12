@@ -88,7 +88,7 @@
   attack(form):∃sentence∈ledger(says):¬reachable(sentence,by:native_buttons_alone)∨cut_off(sentence,some_window)∨covered(sentence,by:glass∨picture)?
   attack(form):∃exception∈{CSS_ALLOWED,GLASS_GROUNDS,swipe_listener,target.tagName}(verify):usable_to_hide(exception,sentence)∨wider_than(exception,amendment_text)?
   attack(form):scrolls(anything)? ∧ readable(label,over:brightest_frame(picture))? ∧ ∃control:folded_away?
-  attack(main_path):∃path(first_room→last_room,by:"Go on"∨swipe∨one_button):skips(room_five_disclosures)∨skips(room)? ∧ moves_by_itself(page)?
+  attack(main_path):∃path(first_room→last_room,by:"Next"∨swipe∨one_button):skips(room_five_disclosures)∨skips(room)? ∧ moves_by_itself(page)?
   attack(people):∀s∈sentences(p:Person):supports(quote(leaf(s)),s)∧¬stronger(s,quote)∧read(source_copy)
   attack(people):∃s:states_motive(s)∧¬(own_published_words∨named_account)⇒finding
   attack(people):∀p:living(p)⇒only(role,workplace_as_source_states,published_words) ∧ ¬image(p) ∧ ¬private_detail(p)
@@ -100,7 +100,15 @@
   attack(last_room):sound(worked_example)∧honest(where_habit_runs_out)∧∀link:answers(link)∧free(link)∧¬sign_in_wall∧fit_for(fourteen_year_old)?
   attack(guide):∀feature∈named(docs/guide.md):exists(feature,page) ∧ plausible(times) ∧ ¬claims_more_than(ledger)
   attack(looks):∀l∈proof/looks.json:honest(l)? ≜ ¬(window_set_to_size recorded_as device) ∧ page_sha256(l)≡sha256(site/index.html) for counted walks
-  attack(looks):available(headless_browser)⇒run(tools/look.js,three_sizes)∧compare(record); ¬available⇒list(not_examined)
+  attack(looks):available(headless_browser)⇒run(tools/look.js,five_sizes)∧compare(record); ¬available⇒list(not_examined)
+  attack(looks):five_sizes≜{small_phone(320×568),phone_upright,phone_sideways,laptop,wall}; stale(record)⇒verify≡exit(1)? ∧ line_by_line(tools/look.js) lets_through(cut_word)?
+  ;; third edition, amendments 9 to 15: the repairs to round three, each to be attacked as new work
+  attack(pins):∃change∈{ROOMS_CODE,layout_rule}(page):moves_visitor∨hides(sentence) ∧ verify≡¬exit(1)? ∧ wider_than({LAYOUT_PINNED,MOVERS_ELSEWHERE,STUDY_LINK},amendment_text)?
+  attack(stillness):∃t:moves_by_itself(page,after:t)? decided_from(code) ∧ ∃timer∨frame_loop∉ROOMS_CODE:scrolls∨focuses∨sets_inert?
+  attack(keyboard):Tab(from:any_resting_place) reaches(control∉screen_in_view)? ∧ ∃thing_in_view:inert(thing)? ∧ screen_reader_order sane?
+  attack(study):open(page#study) shows(before_questions) before(any_picture)? ∧ pre_first≡true ⇔ answered(all_three,before:leaving_any_room)? ∧ reads_address(page)≤1
+  attack(tasks):unreadable(answer)⇒prints("NOT MARKED")∧¬tone(fail) ∧ ¬∃typed_form(right_answer):unreadable ∧ ¬∃button∈same_room:prints(answer)
+  attack(caveats):∀sentence∨printed_line:calls(prime_test,certain)⇒carries("if the proof stands") ∧ label(lights)∋"No use for it is known." ∧ label(voices)∋"The gain is small."
   attack(reading):∃passage∈open_words:hard_for(fourteen_year_old)∨talks_down? ∧ ∃term:undefined_in_room?
   attack(published):index.html≡site/index.html ∧ ∃file∈Repo:identifies(owner_family)⇒critical
   attack(amendments):∃a∈"Amendments to the third edition":loosens(a)∨serves(a,passing_a_failing_check)?
