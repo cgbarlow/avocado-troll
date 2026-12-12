@@ -270,7 +270,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
         <label>Distance<input type="range" id="voices-far" aria-controls="voices-view" min="0" max="100" step="1" value="47"></label>
       </div>
     
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-full">Full screen</button><button type="button" class="quiet" id="voices-before">Back</button><button type="button" class="quiet" id="voices-deeper">Go deeper</button><button type="button" id="voices-go">Go on</button><span class="where">Room two of six</span></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="voices-full">Full screen</button><button type="button" class="quiet" id="voices-before">Back</button><button type="button" class="quiet" id="voices-deeper">Go deeper</button><button type="button" id="voices-go">Go on</button><span class="where">Room two of six</span><button type="button" class="quiet" id="voices-start">Start again</button></div>
     </div>
   </div>
   <div class="reader">
@@ -394,7 +394,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
         <label>Distance<input type="range" id="ceiling-far" aria-controls="ceiling-view" min="0" max="100" step="1" value="60"></label>
       </div>
     
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-full">Full screen</button><button type="button" class="quiet" id="ceiling-before">Back</button><button type="button" class="quiet" id="ceiling-deeper">Go deeper</button><button type="button" id="ceiling-go">Go on</button><span class="where">Room three of six</span></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="ceiling-full">Full screen</button><button type="button" class="quiet" id="ceiling-before">Back</button><button type="button" class="quiet" id="ceiling-deeper">Go deeper</button><button type="button" id="ceiling-go">Go on</button><span class="where">Room three of six</span><button type="button" class="quiet" id="ceiling-start">Start again</button></div>
     </div>
   </div>
   <div class="reader">
@@ -525,7 +525,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     </div>
     <div class="rail" id="unread-rail">
       <p class="status" id="unread-status" role="status" data-claim="out.nogl"></p>
-      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-full">Full screen</button><button type="button" class="quiet" id="unread-before">Back</button><button type="button" class="quiet" id="unread-deeper">Go deeper</button><button type="button" id="unread-go">Go on</button><span class="where">Room four of six</span></div>
+      <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-full">Full screen</button><button type="button" class="quiet" id="unread-before">Back</button><button type="button" class="quiet" id="unread-deeper">Go deeper</button><button type="button" id="unread-go">Go on</button><span class="where">Room four of six</span><button type="button" class="quiet" id="unread-start">Start again</button></div>
     </div>
   </div>
   <div class="reader">
@@ -544,7 +544,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <p data-claim="unread.people.buzzard">Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed.</p>
     <p data-claim="unread.people.radziwill">Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”.</p>
     <p data-claim="unread.people.sarnak">Wikipedia reports Peter Sarnak, of the Institute for Advanced Study, as calling the proof a victory for people and AI working together. It reports him as stressing human understanding too, and as worried that AI companies could come to own theorems.</p>
-    <p data-claim="unread.people.hariharan">Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.</p>
+    <p data-claim="unread.people.hariharan">Sidharth Hariharan is a doctoral student who works with the checking language. He told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.</p>
   </div>
 <div class="use" id="use-method">
     <h3 data-claim="text.use">What is checking by machine for?</h3>
@@ -637,7 +637,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
     <div class="endpad" id="limits-pad" data-state="none"></div>
     </div></div>
-    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="limits-prev">Back</button><span class="where">Room five of six</span><button type="button" id="limits-next">Go on</button></div>
+    <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="limits-prev">Back</button><span class="where">Room five of six</span><button type="button" id="limits-next">Go on</button><button type="button" class="quiet" id="limits-start">Start again</button></div>
   </div>
 </section>
 
@@ -2022,7 +2022,7 @@ var Core = (function () {
     var rooms = [['lights', 'piece-lights', 1], ['voices', 'piece-voices', 1], ['ceiling', 'piece-ceiling', 1], ['unread', 'piece-unread', 1], ['limits', 'limits', 0], ['after', 'after-section', 0]].map(function (r, i, all) {
       var kinds = r[2] ? ['full', 'deeper', 'go', 'top', 'prev', 'next', 'ahead'] : ['prev', 'next'];
       if (r[2] && i > 0) kinds.push('before');
-      if (i === all.length - 1) kinds.push('again');
+      if (i === all.length - 1) kinds.push('again'); else if (i > 0) kinds.push('start');
       return { name: r[0], room: $(r[1]), pages: $(r[0] + '-pages'), pad: $(r[0] + '-pad'), count: $(r[0] + '-count'), kinds: kinds, wall: !r[2], deep: !r[2], page: 0 };
     });
     function screens(s) {                 // full screens of words; on a wide screen each holds two columns, and the last is padded out to a whole one
@@ -2056,6 +2056,7 @@ var Core = (function () {
       var kind = way > 0 ? (last ? 'again' : s.deep ? 'next' : 'go') : s.deep ? 'prev' : s.kinds.indexOf('before') >= 0 ? 'before' : 'go';
       $(s.name + '-' + kind).focus({ preventScroll: true });
     }
+    function again() { rooms.forEach(function (x) { x.deep = x.wall; x.page = 0; }); go(0); hold(1); }
     function press(s, kind, fn) { if (s.kinds.indexOf(kind) >= 0) $(s.name + '-' + kind).addEventListener('click', fn); }
     rooms.forEach(function (s, i) {
       press(s, 'go', function () { go(i + 1); hold(1); });
@@ -2065,7 +2066,8 @@ var Core = (function () {
       press(s, 'top', function () { rise(s); hold(1); });
       press(s, 'next', function () { turn(s, i, 1); hold(1); });
       press(s, 'prev', function () { turn(s, i, -1); hold(-1); });
-      press(s, 'again', function () { rooms.forEach(function (x) { x.deep = x.wall; x.page = 0; }); go(0); hold(1); });
+      press(s, 'again', again);
+      press(s, 'start', again);
       press(s, 'full', function () {
         if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
       });

@@ -11,7 +11,7 @@ Nothing scrolls. A visitor moves with buttons, or by swiping on a touch screen.
 - "Go on" moves to the next room. "Back" returns.
 - "Go deeper" slides down to a room's words, a screen at a time: "Next page" and "Page back" turn them, and "Back to the picture" returns.
 - "Full screen" asks the browser for the whole screen.
-- "Start again", in the last room, returns to the first.
+- "Start again", in every room after the first, returns to the first.
 
 One button is enough. After each press, the next thing to press is already in hand, so pressing Enter again and again walks every room and then starts over.
 

@@ -323,7 +323,7 @@ def add_leaf(leaf):
     return ledger(lambda data, by: data["leaves"].append(leaf))
 
 
-G1, G2, G3, G4, G5, G6, G7 = (caught_in(c) for c in ("G1", "G2", "G3", "G4", "G5", "G6", "G7"))
+G1, G2, G3, G4, G5, G6, G7, G8 = (caught_in(c) for c in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"))
 LOOKS, GUIDE = "proof/looks.json", "docs/guide.md"
 
 
@@ -345,6 +345,11 @@ def looks_owed(report, code):
     return ok, f"expected a pass that says the looks are owed; exit {code}; G1 owed: {report['summary'].get('G_owed', {}).get('G1', '')[:60]}"
 EMPLOYER = '<p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>'
 GALLERY_CASES = [
+    # step J: start again, from every room
+    ("start again: from a middle room it only goes back one room", G8, edit(PAGE, "      press(s, 'start', again);", "      press(s, 'start', function () { go(i - 1); });")),
+    ("start again: it returns to the first room but leaves a room's words open", G2,
+     edit(PAGE, "function again() { rooms.forEach(function (x) { x.deep = x.wall; x.page = 0; }); go(0); hold(1); }", "function again() { go(0); hold(1); }")),
+    ("start again: room four's button is named something else", G8, edit(PAGE, 'id="unread-start">Start again</button>', 'id="unread-start">Home</button>')),
     # step I: the layers by name; rooms five and six at the grade of the words in the open
     ("a room's check loses its layer's name, on the page and in the ledger", G4, both(
         edit(PAGE, ">Check it yourself: rung two of three</p>", ">Rung two of three</p>"), says("text.rung2", "Check it yourself: rung two of three", "Rung two of three"))),

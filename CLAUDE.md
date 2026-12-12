@@ -8,7 +8,7 @@ One web page (`site/index.html`, published as `index.html` at the root) shows fo
 | --- | --- |
 | `./verify` | Runs both checkers, the page's own code, and every ledger check. Exit 0 means every A and W criterion a program decides, and both B criteria, pass. Exit 2 means only the review (B1) is open. Exit 1 means something is wrong: never push that. Takes about 25 seconds. |
 | `./verify --ledger` | Same, and prints every leaf. |
-| `python3 tools/selftest.py` | Breaks the project about 310 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. `AVT_ONLY="words|more words"` runs only the cases whose names contain them, for use while writing a case: it says it was a subset, and is never the run to report. Run it after any change to `verify`. |
+| `python3 tools/selftest.py` | Breaks the project about 315 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. `AVT_ONLY="words|more words"` runs only the cases whose names contain them, for use while writing a case: it says it was a subset, and is never the run to report. Run it after any change to `verify`. |
 | `python3 tools/pin_page.py --write` | Records the page's current wording in the ledger. Run it after an intended change to the page's text, then review the ledger diff against each leaf's evidence. |
 | `node tools/page_ui_test.mjs <results.json>` | Presses the page's real buttons outside a browser. `./verify` calls this. |
 | `node tools/page_core_test.mjs <results.json>` | The page's checking code, run outside a browser against true and tampered inputs. `./verify` calls this. |

@@ -314,3 +314,13 @@ The hardest passage on the page as it stands is one sentence about a doctoral st
 **Checks.** `./verify`: every A and W criterion and C pass; G4 passes (8 checks); G1 17 checks, G2 10, G3 1, G5 21, G6 15, G7 2, G8 1, each still PART; exit 2. The self-test now has 312 cases and can run a chosen few while a case is being written (`AVT_ONLY`), which it then reports as a subset and not as a run. The full run against this page is recorded in the next entry.
 
 **Not yet done.** A licence, which is the owner's to choose. A real phone and a real wall display. A run with a screen reader, a moving capture of a change of room, and a half-hour run. A way to start again from every room: only the last has one. The Dragon's third review, which must also read the people against their sources and say whether each task takes thought.
+
+## The gallery, step J: start again from every room (2026-12-12)
+
+G8 asks that the experience can be started again from any room. Only the last room had a button for it. Rooms two to five now each have "Start again" in the open, beside the room's place. It does what the last room's button does: every room goes back to its picture and its first screen, and the first room shows. A test walks to each room, leaves a room's words open on the way, presses the button, and requires all of that.
+
+On a phone-sized frame the new button adds one row to the rail. Looked at by eye in room two: the picture is still drawn above the label and is not covered.
+
+The hardest sentence on the page, at grade 16.0, was one about a doctoral student quoted on trust and understanding. It is now two sentences, and its leaf carries two more quotations from the same article, for who he is and what he works with.
+
+Looks, taken again on this page: 28 screens at the laptop size, 64 at the phone size, 20 at the wall size, 705 things looked at, nothing cut off. `./verify`: exit 2; G8 now has 3 checks and owes only the half-hour run. The self-test has 315 cases.

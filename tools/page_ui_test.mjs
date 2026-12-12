@@ -1107,6 +1107,22 @@ test('on the page as published, every button that moves between rooms and screen
   return r !== true ? r : A.full.asked === 2 && A.full.left === 2 || 'Full screen was asked for ' + A.full.asked + ' times and left ' + A.full.left;
 }, 'G2');
 
+test('“Start again”, pressed in any room after the first, at any depth, returns to the first picture with every room back at its picture', () => {
+  const walk = { voices: ['lights-go'], ceiling: ['lights-go', 'voices-go'], unread: ['lights-go', 'voices-go', 'ceiling-go'], limits: ['lights-go', 'voices-go', 'ceiling-go', 'unread-go', 'limits-next'] };
+  for (const [name, path] of Object.entries(walk)) {
+    const G = boot();
+    G.press('lights-deeper'); G.pump(20); G.press('lights-next'); G.pump(20); G.press('lights-top'); G.pump(20);      // leave a room deep and turned, to see it put back
+    G.press('lights-deeper'); G.pump(20); G.press('lights-ahead'); G.pump(20);
+    for (const id of path.slice(1)) { G.press(id); G.pump(20); }
+    const before = where(G);
+    if (before.room !== path.length) return name + ': the walk ended in room ' + before.room;
+    G.press(name + '-start'); G.pump(20);
+    const w = where(G);
+    if (w.room !== 0 || !same(w.down, [0, 0, 0, 0, 0, 0]) || w.page[0] !== 0) return name + ': left at ' + JSON.stringify(w);
+  }
+  return true;
+}, 'G8');
+
 // ---------- try it yourself (G6): the test does each sum its own way, and the page must agree, and must fail every other answer ----------
 if (A) {
   const tried = (name, v) => { A.type('try-' + name + '-in', v); A.press('try-' + name + '-run'); return 'try-' + name + '-out'; };

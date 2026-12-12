@@ -1907,13 +1907,13 @@
    "says": [
     "Full screen Go deeper Go on Room one of six",
     "Back to the picture Page back Next page Room one of six Go on",
-    "Full screen Back Go deeper Go on Room two of six",
+    "Full screen Back Go deeper Go on Room two of six Start again",
     "Back to the picture Page back Next page Room two of six Go on",
-    "Full screen Back Go deeper Go on Room three of six",
+    "Full screen Back Go deeper Go on Room three of six Start again",
     "Back to the picture Page back Next page Room three of six Go on",
-    "Full screen Back Go deeper Go on Room four of six",
+    "Full screen Back Go deeper Go on Room four of six Start again",
     "Back to the picture Page back Next page Room four of six Go on",
-    "Back Room five of six Go on",
+    "Back Room five of six Go on Start again",
     "Back Room six of six Next page Start again"
    ]
   },
@@ -2001,7 +2001,7 @@
     "Four ragged voices. One level line.",
     "Stack them again Flip one bead Put it back",
     "Turn Tilt Distance",
-    "Four ragged voices. One level line. Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668. Such strings build a grid of that size; in 2014 none was known. Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. Not shown: the grid; the picture is rounded. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six",
+    "Four ragged voices. One level line. Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668. Such strings build a grid of that size; in 2014 none was known. Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. Not shown: the grid; the picture is rounded. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six Start again",
     "A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."
    ]
   },
@@ -2244,7 +2244,7 @@
    "says": [
     "A million numbers. One ceiling.",
     "Turn Tilt Distance",
-    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false. Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it. Not shown: numbers past a million; heights squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six",
+    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false. Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it. Not shown: numbers past a million; heights squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six Start again",
     "A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."
    ]
   },
@@ -2466,7 +2466,7 @@
    "status": "pinned",
    "text": "The closing picture: the description a screen reader gives of it.",
    "says": [
-    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six",
+    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six Start again",
     "A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."
    ]
   },
@@ -3798,15 +3798,23 @@
    "id": "unread.people.hariharan",
    "kind": "fact",
    "status": "cited",
-   "text": "Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.",
+   "text": "Sidharth Hariharan is a doctoral student who works with the checking language. He told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.",
    "sources": [
     {
      "src": "tartan",
      "quote": "I think that there's beginning to be a distinction between trust and understanding"
+    },
+    {
+     "src": "tartan",
+     "quote": "The Tartan spoke to Sidharth Hariharan, a Carnegie Mellon doctoral student studying formal mathematics."
+    },
+    {
+     "src": "tartan",
+     "quote": "Hariharan has been using Lean to formalize mathematics for several years."
     }
    ],
    "says": [
-    "Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”."
+    "Sidharth Hariharan is a doctoral student who works with the checking language. He told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”."
    ],
    "era": "2026"
   },

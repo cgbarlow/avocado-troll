@@ -826,7 +826,7 @@ G_OWED = {
     "G5": "whether each life is told fairly: a program cannot judge that, and the reviewer has not yet read the people against their sources",
     "G6": "whether each task takes thought is for the reviewer",
     "G7": "a licence that lets anyone use and show it for free: which one is the owner's to choose",
-    "G8": "a way to start again from every room: only the last room has one; the half-hour run in a real browser, recorded",
+    "G8": "the half-hour run in a real browser, recorded",
 }
 G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": "Seamless", "G4": "Depth on request, and nothing lost",
             "G5": "The people", "G6": "Written for a fourteen-year-old", "G7": "Of practical use", "G8": "Fit for a gallery"}
@@ -881,13 +881,16 @@ def check_gallery(res, html, page):
     want = {}
     for n, (name, rid) in enumerate(zip(ROOM_NAMES, ROOM_IDS)):
         if n < 4:
-            kinds = ["full", "deeper", "go", "top", "prev", "next", "ahead"] + (["before"] if n else [])
+            kinds = ["full", "deeper", "go", "top", "prev", "next", "ahead"] + (["before", "start"] if n else [])
         else:
-            kinds = ["prev", "next"] + (["again"] if n == 5 else [])
+            kinds = ["prev", "next"] + (["again"] if n == 5 else ["start"])
         for k in kinds:
-            want[f"{name}-{k}"] = (rid, "rail" if k in ("full", "deeper", "go", "before") else "reader")
+            want[f"{name}-{k}"] = (rid, "rail" if n < 4 and k in ("full", "deeper", "go", "before", "start") else "reader")
     wrong = [b for b, (rid, place) in want.items() if b not in buttons or room_of(buttons[b]) != rid or not inside(buttons[b], place)]
     res.check("G2", "every room has its native buttons to go on, go back and go deeper, on the screen they belong to", not wrong, ", ".join(wrong))
+    starts = [f"{name}-{'again' if n == 5 else 'start'}" for n, name in enumerate(ROOM_NAMES) if n]
+    res.check("G8", "every room after the first has, in the open, a native button named Start again", all(b in buttons and f'id="{b}">Start again</button>' in html for b in starts),
+              ", ".join(b for b in starts if b not in buttons or f'id="{b}">Start again</button>' not in html))
     readers = [i for i in items if "pages" in i["classes"]]
     counts = [i for i in items if "count" in i["classes"] and i["attrs"].get("data-claim") == "out.screen"]
     res.check("G4", "every room has its screens of words, with a counter that says which is showing",

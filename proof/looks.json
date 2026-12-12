@@ -11,10 +11,10 @@
    "pixel_ratio": 2,
    "date": "2026-12-12",
    "screens_walked": 28,
-   "things_looked_at": 697,
+   "things_looked_at": 705,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
+   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -25,11 +25,11 @@
    "height": 780,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 63,
-   "things_looked_at": 697,
+   "screens_walked": 64,
+   "things_looked_at": 705,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
+   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -41,10 +41,10 @@
    "pixel_ratio": 2,
    "date": "2026-12-12",
    "screens_walked": 20,
-   "things_looked_at": 697,
+   "things_looked_at": 705,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
+   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
   },
   {
    "what": "by eye: the first screen of the last room, and the screen of room one's words that holds its task, after a right answer was typed and marked",
@@ -58,6 +58,18 @@
    "seen": "The last room opens on the habit, the example from homework and where the habit runs out in the left column, and what to learn next in the right, with the study's first box below it. Room one's task sits in the right column under the habit: the line of the recipe, the input, a box, a button, and a green line that begins PASS. Nothing overlaps.",
    "note": "Taken on the page as it was just before the three check labels were renamed (step I); the hash here is that page's. Those two screens were not changed by the renaming.",
    "page_sha256": "b9aa8d6464827cfc8006c473bcf0bab1a9d1eface3e029beb7af4d50c0582fed"
+  },
+  {
+   "what": "by eye: room two's first screen, to see where the new button to start again sits and whether the picture is still clear of the glass",
+   "seen_as": "a frame of 390 by 780, the size of a phone held upright",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 390,
+   "height": 780,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "seen": "The ring of towers is drawn above the label and is not covered. The rail now has one more row: the room's place and the button to start again sit under the four buttons that move. The label and rail together cover a little more than half the screen.",
+   "page_sha256": "cc2ea4e557d3d99a587244daf6d5ff09d33c2fe8576440cfc4ff109dfebfc704"
   }
  ],
  "owed": [
@@ -82,6 +94,10 @@
   {
    "page_sha256": "b9aa8d6464827cfc8006c473bcf0bab1a9d1eface3e029beb7af4d50c0582fed",
    "note": "steps D and E, before the check labels were renamed: the same three sizes, 28, 63 and 20 screens, 697 things looked at, nothing cut off. Never committed."
+  },
+  {
+   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610",
+   "note": "steps D to I (commit c0d5eb8): the same three sizes, 28, 63 and 20 screens, 697 things looked at, nothing cut off"
   }
  ]
 }
