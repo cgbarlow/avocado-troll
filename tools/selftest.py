@@ -282,6 +282,9 @@ def says_unchecked(report, code):
 # ---------------------------------------------------------------- the cases
 
 HABIT_END = '<p class="habit" data-claim="habit.end">Ask a machine for an answer you can check.</p>'
+HARD40 = ("Notwithstanding considerable epistemological uncertainty, institutional verification infrastructure necessitates multidisciplinary accountability, "
+          "interoperability and proportionality considerations, notwithstanding considerable methodological heterogeneity, organisational verification "
+          "responsibilities and comprehensive multidisciplinary accountability infrastructure.")
 HARD = " ".join(["Notwithstanding considerable epistemological uncertainty, institutional verification infrastructure necessitates multidisciplinary accountability, interoperability and proportionality considerations"] * 60) + "."
 EASY = "You can use the same idea away from mathematics."
 KERNEL_DEF = '<span data-define="kernel">kernel. A kernel is a checker: it tests each step of a proof against the rules of Lean\'s logic</span>'
@@ -320,9 +323,68 @@ def add_leaf(leaf):
     return ledger(lambda data, by: data["leaves"].append(leaf))
 
 
-G1, G2, G3, G4, G5, G6 = (caught_in(c) for c in ("G1", "G2", "G3", "G4", "G5", "G6"))
+G1, G2, G3, G4, G5, G6, G7 = (caught_in(c) for c in ("G1", "G2", "G3", "G4", "G5", "G6", "G7"))
+LOOKS, GUIDE = "proof/looks.json", "docs/guide.md"
+
+
+def opening_first(root):
+    """The opening paragraph, made longer, is put before the first picture instead of one step down."""
+    text = rd(root, PAGE)
+    m = re.search(r'<p class="lead" data-claim="page\.opening">([^<]*)</p>\n', text)
+    if not m or '<section class="room piece" id="piece-lights">' not in text:
+        raise AssertionError("selftest is out of date: the opening paragraph is not where it was in site/index.html")
+    longer = m.group(1) + " " + " ".join(["Scroll down slowly and look at every one of them in turn."] * 3)
+    text = text.replace(m.group(0), "").replace('<section class="room piece" id="piece-lights">', '<section class="room piece" id="piece-lights">\n<p class="lead" data-claim="page.opening">' + longer + "</p>", 1)
+    wr(root, PAGE, text)
+    ledger(lambda d, by: by["page.opening"].update(says=[longer]))(root)
+
+
+def looks_owed(report, code):
+    """The looks on record are of another page: nothing fails, and the verdict says they are owed."""
+    ok = still_passes(report, code)[0] and "earlier page" in report["summary"].get("G_owed", {}).get("G1", "")
+    return ok, f"expected a pass that says the looks are owed; exit {code}; G1 owed: {report['summary'].get('G_owed', {}).get('G1', '')[:60]}"
 EMPLOYER = '<p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>'
 GALLERY_CASES = [
+    # step I: the layers by name; rooms five and six at the grade of the words in the open
+    ("a room's check loses its layer's name, on the page and in the ledger", G4, both(
+        edit(PAGE, ">Check it yourself: rung two of three</p>", ">Rung two of three</p>"), says("text.rung2", "Check it yourself: rung two of three", "Rung two of three"))),
+    ("a room tells what it is for before its people", G4, lambda root: wr(root, PAGE, re.sub(
+        r'(?s)(<div class="people" id="people-ceiling">.*?\n  </div>\n)(<div class="use" id="use-ceiling">.*?\n  </div>\n)(?=<div class="tryit")', r"\2\1", rd(root, PAGE)))),
+    ("the last room's example and limit are rewritten in long words, on the page and in the ledger", G6, both(
+        resub(PAGE, r'(<p data-claim="ex\.school">)[^<]*(</p>)', r"\1" + " ".join([HARD40] * 3) + r"\2"), set_leaf("ex.school", says=[" ".join([HARD40] * 3)]),
+        resub(PAGE, r'(<p data-claim="now\.limit">)[^<]*(</p>)', r"\1" + " ".join([HARD40] * 3) + r"\2"), set_leaf("now.limit", says=[" ".join([HARD40] * 3)]))),
+    # step H: the reading grade, room by room, passage by passage, and of each label
+    ("one hard paragraph of forty words is put among a room's people, in the page and the ledger", A7, both(
+        edit(PAGE, EMPLOYER, EMPLOYER + '\n<p data-claim="lights.open">' + HARD40 + "</p>"),
+        ledger(lambda d, by: by["lights.open"]["says"].append(HARD40)))),
+    ("a label is rewritten in long words, in the page and the ledger", G6, both(
+        edit(PAGE, "Machines accept every line; no mathematician has read it through.", "Mechanical verification authenticates every proposition; no mathematician has comprehensively examined it."),
+        says("unread.what", "Machines accept every line; no mathematician has read it through.", "Mechanical verification authenticates every proposition; no mathematician has comprehensively examined it."))),
+    # steps D, E and F: something to try, the last room, the guide, the looks on record
+    ("try it: room one's task passes whatever number is typed", G6,
+     edit(PAGE, "say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got }]]);", "say(out, [['pass', 'pass', { v: want }]]);")),
+    ("try it: room two's task passes a row that differs in four places", G6, edit(PAGE, "if (k !== 2) { say(out, [['fail', 'fail.' + names[r]", "if (k !== 2 && k !== 4) { say(out, [['fail', 'fail.' + names[r]")),
+    ("try it: room three's task marks against the wrong total", G6, edit(PAGE, "var want = Core.robin(60).sigma", "var want = Core.robin(66).sigma")),
+    ("try it: room three's task takes the answer without its button", caught_at_all, edit(PAGE, '<button type="button" id="try-ceiling-run">Mark my answer</button>', "")),
+    ("try it: a wrong answer is no longer marked FAIL", caught_at_all, edit(PAGE, '"fail": "FAIL  Not that. You typed {got}.', '"fail": "Not that. You typed {got}.')),
+    ("try it: room two has nothing to try", G6, resub(PAGE, r'(?s)<div class="tryit" id="try-voices">.*?\n  </div>\n', "")),
+    ("the last room: the example from schoolwork is gone", G7, resub(PAGE, r' *<p data-claim="ex\.school">[^<]*</p>\n', "")),
+    ("the last room: the habit is softened, on the page and in the ledger", G7, both(
+        edit(PAGE, "Ask a machine for an answer you can check. Then check it.", "Ask a machine for an answer. Then think about it."),
+        says("now.habit", "Ask a machine for an answer you can check. Then check it.", "Ask a machine for an answer. Then think about it."))),
+    ("the last room: where the habit runs out is cut to a line", G7, both(
+        resub(PAGE, r'(<p data-claim="now\.limit">)[^<]*(</p>)', r"\1Some answers have no check like that.\2"),
+        set_leaf("now.limit", says=["Some answers have no check like that."]))),
+    ("the last room: one room has nothing to learn next", G6, resub(PAGE, r' *<li data-claim="now\.next\.unread">.*</li>\n', "")),
+    ("the guide is emptied", G7, lambda root: wr(root, GUIDE, "# A guide\n")),
+    ("the guide names a button the page does not have", G7, edit(GUIDE, '"Go deeper"', '"Dive in"')),
+    ("the guide no longer says how long it takes", G7, edit(GUIDE, "## How long it takes", "## Timing")),
+    ("looks: the record says a control was cut off at one size", G1, edit(LOOKS, '"cut_off": []', '"cut_off": ["Go on"]')),
+    ("looks: the record says the page scrolled", G1, edit(LOOKS, '"page_scrolls": false', '"page_scrolls": true')),
+    ("looks: nothing on record at the size of a phone", G1, edit(LOOKS, '"width": 390,\n   "height": 780,', '"width": 900,\n   "height": 780,')),
+    ("looks: a frame set to a size is recorded as a real device", G1, edit(LOOKS, '"real_device": false', '"real_device": true')),
+    ("looks: a walk stopped after three screens", G1, resub(LOOKS, r'"screens_walked": \d+', '"screens_walked": 3')),
+    ("looks: the record is of an earlier page, which is owed and not a failure", looks_owed, resub(LOOKS, r'"page_sha256": "[0-9a-f]{8}', '"page_sha256": "00000000')),
     # the form: rooms, screens, glass
     ("gallery: a room's words get a scroll bar", caught_at_all, edit(PAGE, "column-fill: auto; overflow: hidden; scroll-behavior: smooth; }", "column-fill: auto; overflow: auto; scroll-behavior: smooth; }")),
     ("gallery: a picture's sliders are folded into a panel that opens and closes", caught_at_all,
@@ -601,9 +663,7 @@ CASES = GALLERY_CASES + [
     ("a sorry is marked measured from enough answers that do not meet the threshold", C, both(answers_file([reader(False, 2)] * 40), measured("C2", data="study/answers.jsonl"))),
     ("a sorry is marked measured from a file outside the project", C, set_leaf("C1", status="measured", data="../../../../etc/hostname", data_sha256="0" * 64)),
     # =========================== the pictures (W1 to W4), what they are for (W6), the dispute (A6) ===========================
-    ("the opening words run past forty before the first picture", W1,
-     both(edit(PAGE, "Go deeper in any room to see what it is for.", "Go deeper in any room to see what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2),
-          says("page.opening", "Go deeper in any room to see what it is for.", "Go deeper in any room to see what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2))),
+    ("the opening words are moved above the first picture and run past forty", W1, opening_first),
     ("the first picture on the page is no longer Three Lights", W1, edit(PAGE, 'data-piece="lights"', 'data-piece="ceiling"')),
     ("a label runs past sixty words", W1, both(edit(PAGE, "every tower stops at one height: 668.</p>", "every tower stops at one height: 668, so look and turn it.</p>"),
                                                says("voices.what", "every tower stops at one height: 668.", "every tower stops at one height: 668, so look and turn it."))),
@@ -618,14 +678,14 @@ CASES = GALLERY_CASES + [
     ("the line under Four Voices always says the towers are level", A5, edit(PAGE, "if (found.level !== null) lines.push(['', 'level', { level: found.level }]);", "if (true) lines.push(['', 'level', { level: 668 }]);")),
     ("flipping a bead reports a range that was not worked out", A5, edit(PAGE, "lo: lo.toFixed(1), hi: hi.toFixed(1) }]);\n        else", "lo: '600.0', hi: '740.0' }]);\n        else")),
     ("the line under The Ceiling gives the expected count without counting", A5, edit(PAGE, "all: commas(all), over: over, last: last }", "all: commas(all), over: 26, last: 5040 }")),
-    ("a face says the picture is exact", W2, both(edit(PAGE, "Not shown: why it works. Heights are squeezed.", "Not shown: why it works. The picture is exact."), says("lights.notshown", "Heights are squeezed.", "The picture is exact."))),
+    ("a face says the picture is exact", W2, both(edit(PAGE, "Not shown: why it works; heights are squeezed.", "Not shown: why it works; the picture is exact."), says("lights.notshown", "heights are squeezed.", "the picture is exact."))),
     ("the face of The Ceiling no longer rests on the checkers' count", W2, set_leaf("ceiling.what", asserts=["len(K['robin.exceptions']) == 26"])),
     ("a piece loses its sliders", W3, resub(PAGE, r' aria-controls="voices-view"', "")),
     ("the closing image is given a slider", W3, edit(PAGE, '<input type="range" id="voices-turn" aria-controls="voices-view"', '<input type="range" id="voices-turn" aria-controls="unread-view"')),
     ("a visitor's request for less motion is ignored", W3, edit(PAGE, "var still = matchMedia(DATA.pictures.still).matches,", "var still = false,")),
     ("without graphics, Four Voices loses its line", W3, edit(PAGE, "catch (err) { blind = true; redraw = function () {}; restack = function () {}; report(); return null; }", "catch (err) { blind = true; redraw = function () {}; restack = function () {}; return null; }")),
     ("on a slow device The Ceiling still claims to draw every light", W3, edit(PAGE, "say(status, [['', 'placed', { shown: commas(count),", "say(status, [['', 'placed', { shown: commas(all),")),
-    ("a sentence says the picture has never been seen before", W4, both(edit(PAGE, "Not shown: why it works. Heights are squeezed.", "Not shown: why it works. Never seen before."), says("lights.notshown", "Heights are squeezed.", "Never seen before."))),
+    ("a sentence says the picture has never been seen before", W4, both(edit(PAGE, "Not shown: why it works; heights are squeezed.", "Not shown: why it works; never seen before."), says("lights.notshown", "heights are squeezed.", "never seen before."))),
     ("a sentence with no quotation behind it calls the grid new", W4,
      both(resub(PAGE, "So this grid is a small gain, not a tool that changes daily life\\.", "So the new grid is a small gain, not a tool that changes daily life."),
           says("d_benefit_code", "So this grid is a small gain", "So the new grid is a small gain"))),
@@ -697,6 +757,9 @@ def main():
     assert len(set(names)) == len(names), "two cases share a name"
     usable = [c for c in cases if HAVE_SOURCES or not c[3].get("sources")]
     skipped = len(cases) - len(usable)
+    only = [w for w in os.environ.get("AVT_ONLY", "").split("|") if w]     # a chosen subset, for use while writing cases: never the run to report
+    chosen = [c for c in usable if any(w in c[0] for w in only)] if only else usable
+    subset, usable = len(chosen) != len(usable), chosen
     with tempfile.TemporaryDirectory(dir=os.environ.get("AVT_TMP")) as tmp:
         name, ok, detail = one((tmp, "base", "the project as it stands", still_passes, None, {}))
         print(f"  {'passes' if ok else 'FAILS '}  {name}  ({detail})", flush=True)
@@ -716,7 +779,8 @@ def main():
     missed = sum(1 for name, ok, _ in results if not ok and not name.startswith("control:"))
     broken = failures - missed
     print(f"\n{faults - missed} of {faults} deliberate faults were caught. {controls - broken} of {controls} controls passed."
-          + (f" {skipped} cases could not be tried here: they need the fetched sources." if skipped else ""))
+          + (f" {skipped} cases could not be tried here: they need the fetched sources." if skipped else "")
+          + (f" THIS WAS A SUBSET: {len(results)} of {len(cases)} cases, chosen with AVT_ONLY. It is not a run of the self-test." if subset else ""))
     return 1 if failures else 0
 
 

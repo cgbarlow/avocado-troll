@@ -38,6 +38,16 @@ def main():
         for q in leaf.get("sources", []):
             quotes.setdefault(q["src"], []).append((leaf["id"], q["quote"]))
     missing = 0
+    # the links the page offers (credits, and what to learn next): each is opened, and it is said whether it answered
+    for url, why in sorted(ledger.get("links", {}).items()):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) research-client"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                size = len(resp.read())
+            print(f"  link answered ({size} bytes)  {url}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  LINK DID NOT ANSWER  {url}: {e}   ({why})")
+            missing += 1
     for s in sources:
         if "url" not in s:
             continue

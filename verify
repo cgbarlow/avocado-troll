@@ -66,6 +66,7 @@ CHECK_TABLE = {
     "jac.recipe": "A3", "page.traceable": "A3",    # the printed recipe is the data; every sentence is in the ledger
     "jac.fail": "A5",                              # changing any one number makes a check fail
     "out.jac": "A5", "out.grid": "A5", "out.code": "A5", "out.robin": "A5",   # the lines each receipt can print:
+    "out.try.lights": "A5", "out.try.voices": "A5", "out.try.ceiling": "A5",   # the three tasks: the tests do each sum their own way
     "out.scan": "A5", "out.psi": "A5", "out.prime": "A5",                     # the tests require each line exactly when it is true
     "out.voices": "A5", "out.ceiling": "A5", "out.send": "A5",                # the lines under the pictures and the noise demonstration
 }
@@ -710,6 +711,7 @@ def check_scripts(core, ui):
 PIECES = ["lights", "voices", "ceiling"]          # in page order; Three Lights opens the page
 CLOSING = "unread"
 FACE_WORDS, CLOSING_WORDS, WORDS_BEFORE = 60, 29, 40
+PASSAGE_WORDS, PASSAGE_GRADE, OPEN_GRADE = 25, 16, 7      # a passage long enough to grade; the worst one may be; the words in the open
 FACE_SENTENCES, SEEN_WORDS = 3, 30
 PARTS = ["now", "changed", "hoped"]               # what is in use, what the result changed, what is hoped for or not known
 NO_USE_FOUND = {"use.lights.now"}                 # the one "in use today" part that says nothing was found: an absence cannot be cited
@@ -818,14 +820,13 @@ ROOM_NAMES = ["lights", "voices", "ceiling", "unread", "limits", "after"]
 # What of the third edition is not built yet, or cannot be decided by this program yet. While any is owed, the
 # verdict is "incomplete", however many of the checks below pass.
 G_OWED = {
-    "G1": "a check of the record, made in a real browser at three sizes, that no word is cut off (proof/looks.json); a look on a real phone and a real wall display",
+    "G1": "a look on a real phone and a real wall display: every look on record is a window set to a size",
     "G2": "a run with a screen reader, recorded",
     "G3": "a look by eye at a change of room, recorded as a moving capture",
-    "G4": "the layers by name, the same in every room",
     "G5": "whether each life is told fairly: a program cannot judge that, and the reviewer has not yet read the people against their sources",
-    "G6": "the reading grade of the words in the open; Try it yourself; what to learn next: not built",
-    "G7": "the habit with an example from schoolwork, and where it runs out; the guide; the licence, which is the owner's to choose",
-    "G8": "the half-hour run in a real browser, recorded",
+    "G6": "whether each task takes thought is for the reviewer",
+    "G7": "a licence that lets anyone use and show it for free: which one is the owner's to choose",
+    "G8": "a way to start again from every room: only the last room has one; the half-hour run in a real browser, recorded",
 }
 G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": "Seamless", "G4": "Depth on request, and nothing lost",
             "G5": "The people", "G6": "Written for a fourteen-year-old", "G7": "Of practical use", "G8": "Fit for a gallery"}
@@ -972,6 +973,76 @@ def check_pieces(res, K, ledger, html, page):
         l = leaves.get(f"{name}.open", {})
         res.check("G6", f"{name} names one question that nobody has answered yet, as a cited leaf", len(asked) == 1 and l.get("status") == "cited" and bool(l.get("sources"))
                   and bool(re.match(r"Still open\b", asked[0]["text"])))
+
+    # ---- G6: something to try, with a pencil, in each of the first three rooms; the page marks it, and it can come out wrong
+    for name in PIECES:
+        mine = [i for i in lay.items if i["piece"] == name and i["id"].startswith(f"try-{name}-")]
+        task = [i for i in lay.items if i["piece"] == name and i["claims"] == [f"try.{name}.task"]]
+        table = leaves.get(f"out.try.{name}", {}).get("prints", {})
+        res.check("G6", f"{name} has something to try: a task, a native button, and a line of result that can say PASS and can say FAIL",
+                  bool(task) and any(i["tag"] == "button" and i["id"] == f"try-{name}-run" for i in mine)
+                  and any(f"out.try.{name}" in i["claims"] and i["id"] == f"try-{name}-out" for i in mine)
+                  and any(s.startswith("PASS") for s in table.values()) and any(s.startswith("FAIL") for s in table.values()))
+
+    # ---- G1: the looks on record. A program outside a browser cannot take one; it can read what was recorded, and for which page.
+    # A record of an earlier page is owed, not wrong: it is not counted, and the verdict says so. A record of this page that shows
+    # something cut off, or a window set to a size recorded as a device, fails.
+    try:
+        looks = json.loads(read("proof/looks.json")).get("looks", [])
+    except (OSError, ValueError):
+        looks = []
+    with open(os.path.join(ROOT, "site/index.html"), "rb") as fh:
+        page_hash = hashlib.sha256(fh.read()).hexdigest()
+    walks = [l for l in looks if isinstance(l, dict) and l.get("page_sha256") == page_hash and "cut_off" in l]
+    if not walks:
+        G_OWED["G1"] = "the looks on record are of an earlier page: take them again with tools/look.js in a real browser; " + G_OWED["G1"]
+    else:
+        wide = lambda l: l.get("width") if isinstance(l.get("width"), int) else 0
+        sizes = {"a phone held upright": any(0 < wide(l) <= 430 and l.get("height", 0) > wide(l) for l in walks),
+                 "a laptop": any(1000 <= wide(l) <= 1700 for l in walks), "a wall display": any(wide(l) >= 1900 for l in walks)}
+        clean = [l for l in walks if l.get("cut_off") == [] and l.get("page_scrolls") is False and isinstance(l.get("screens_walked"), int) and l["screens_walked"] >= 2 * len(re.findall(r'<section class="room[ "]', html))]
+        posed = [l.get("seen_as", "?") for l in looks if isinstance(l, dict) and l.get("real_device") is not False and re.search(r"frame|window", str(l.get("seen_as", "")))]
+        res.check("G1", "proof/looks.json records a walk through every screen of this very page in a real browser at a phone, a laptop and a wall size, with no word or control cut off and no scrolling; no window set to a size is recorded as a device",
+                  all(sizes.values()) and len(clean) == len(walks) and not posed,
+                  "; ".join([f"no walk at the size of {k}" for k, ok in sizes.items() if not ok] + [f"{len(walks) - len(clean)} walk(s) found something cut off, or scrolling, or too few screens"] * (len(clean) != len(walks)) + [f"recorded as a device: {p}" for p in posed]))
+
+    # ---- G4: the layers by name. One step down, every picture room tells the same things under the same names in the same order.
+    LAYERS = [("the picture, in words", r'<p class="seen"[^>]*>The picture, in words\.'), ("the people", r'<div class="people"[^>]*>\s*<h3[^>]*>The people\b'),
+              ("what it is for", r'<div class="use"[^>]*>\s*<h3[^>]*>What is [^<]*for\?</h3>'), ("try it yourself", r'<div class="tryit"[^>]*>\s*<h3[^>]*>Try it yourself</h3>'),
+              ("check it yourself", r'<section id="rung-\d"[^>]*>\s*<p class="label"[^>]*>Check it yourself\b')]
+    for name in PIECES + [CLOSING]:
+        start = html.find(f'<section class="room piece" id="piece-{name}">')
+        room_html = html[start:html.find('<section class="room', start + 1)] if start >= 0 else ""
+        want = LAYERS if name in PIECES else LAYERS[:3]           # the last picture's proof cannot be tried or checked on a visitor's device
+        at = [[m.start() for m in re.finditer(pat, room_html)] for _, pat in want]
+        missing = [n for (n, _), hits in zip(want, at) if len(hits) != 1]
+        res.check("G4", f"{name}'s words come as layers with the same names in the same order as in every room: " + "; ".join(n for n, _ in want),
+                  not missing and [h[0] for h in at] == sorted(h[0] for h in at), ("not once each: " + ", ".join(missing)) if missing else "out of order")
+
+    # ---- G6: the words in the open are the four labels. Each is graded on its own, its heading and each line as a sentence.
+    for name in PIECES + [CLOSING]:
+        lines = [as_sentence(i["text"]) for i in lay.items if i["piece"] == name and i["face"] and i["tag"] in ("h2", "p")]
+        label = " ".join(s for s in lines if s)
+        g, w, n = fk_grade(label) if label else (99.0, 0, 0)
+        res.check("G6", f"{name}'s label, the words in the open, reads at grade {OPEN_GRADE} or below", bool(label) and g <= OPEN_GRADE, f"grade {g:.1f} over {w} words in {n} sentences")
+
+    # ---- G7 and G6: the last room, and the guide
+    last = lambda cid: [i for i in lay.items if i["section"] == "after-section" and cid in i["claims"]]
+    said = lambda cid: last(cid)[0]["text"] if len(last(cid)) == 1 else ""
+    res.check("G7", "the last room states the habit as something to do, works one example from schoolwork that says what to ask for and what to check, and says where the habit runs out",
+              HABIT in said("now.habit").lower() and bool(re.search(r"\bAsk\b.*\bcheck\b.*\bThen\b", said("ex.school"))) and len(said("now.limit").split()) >= 30,
+              f"habit: {bool(said('now.habit'))}; example: {bool(said('ex.school'))}; limit: {len(said('now.limit').split())} words")
+    pointed = [n for n in PIECES + [CLOSING] if re.search(r'<li data-claim="now\.next\.%s">[^<]*<a href="https://[^"]+">[^<]+</a>' % n, html) and last(f"now.next.{n}")]
+    res.check("G6", "the last room names what to learn next for each of the four rooms, each with a link", pointed == PIECES + [CLOSING], ", ".join(pointed))
+    try:
+        guide = read("docs/guide.md")
+    except OSError:
+        guide = ""
+    on_page = squash(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)))
+    named = re.findall(r'"([^"\n]+)"', guide)
+    absent = sorted({q for q in named if q not in on_page})
+    res.check("G7", "the repository carries a guide for parents, teachers and galleries; it says how to run it, how long it takes and what to ask; every control it names is on the page",
+              all(h in guide for h in ("## How to run it", "## How long it takes", "## What to ask afterwards")) and len(named) >= 6 and not absent, ", ".join(absent))
 
     # ---- W2: only the mathematics
     for name in PIECES + [CLOSING]:
@@ -1552,6 +1623,43 @@ def check_page_static(res, html, page, ledger):
     grade, words, sentences = fk_grade(prose)
     res.check("A7", "reading grade of everything a visitor can read (prose, captions and printed lines) is 9 or lower", grade <= 9,
               f"Flesch-Kincaid grade {grade:.1f} over {words} words in {sentences} sentences")
+    # The same measure room by room and passage by passage. Over a long page one hard passage changes the whole page's grade
+    # very little: the self-test's hard paragraph stopped being caught when the people were added. So no room may read above
+    # grade 9, and no single passage of PASSAGE_WORDS words or more may read above PASSAGE_GRADE.
+    by_room, cur, cur_sec = {}, [], ""
+    for p in page.pieces:
+        if p.get("brk"):
+            by_room.setdefault(cur_sec, []).append(" ".join(cur))
+            cur = []
+        elif not p["nofk"] and not p["head"]:
+            cur.append(p["text"])
+            cur_sec = p["section"]
+    by_room.setdefault(cur_sec, []).append(" ".join(cur))
+    for lid, lines in table.items():
+        for sec in sections_of.get(lid, {""}):
+            by_room.setdefault(sec, []).extend(re.sub(r"\{[a-z]+\}", "7", s) for s in lines.values())
+    hard_rooms, hard_passages = [], []
+    for sec, parts in sorted(by_room.items()):
+        room_prose = " ".join(s for s in (as_sentence(b) for b in parts) if s)
+        if room_prose:
+            g, w, _ = fk_grade(room_prose)
+            if g > 9:
+                hard_rooms.append(f"{sec or 'page'}: grade {g:.1f} over {w} words")
+        for b in parts:
+            s = as_sentence(b)
+            if s and len(s.split()) >= PASSAGE_WORDS:
+                g, w, _ = fk_grade(s)
+                if g > PASSAGE_GRADE:
+                    hard_passages.append(f"grade {g:.1f} in {sec or 'page'}: {s[:50]}")
+    res.check("A7", "the same holds room by room: no room's words read above grade 9", not hard_rooms, "; ".join(hard_rooms))
+    # rooms five and six have no picture and no step down: all their words are in the open, and are held to that grade (G6)
+    open_rooms = {}
+    for sec in ("limits", "after-section"):
+        room_prose = " ".join(s for s in (as_sentence(b) for b in by_room.get(sec, [])) if s)
+        open_rooms[sec] = fk_grade(room_prose) if room_prose else (99.0, 0, 0)
+    res.check("G6", f"rooms five and six, where every word is in the open, each read at grade {OPEN_GRADE} or below", all(g <= OPEN_GRADE for g, _, _ in open_rooms.values()),
+              "; ".join(f"{sec}: grade {g:.1f} over {w} words" for sec, (g, w, _) in open_rooms.items()))
+    res.check("A7", f"no single passage of {PASSAGE_WORDS} words or more reads above grade {PASSAGE_GRADE}", not hard_passages, " | ".join(hard_passages[:4]))
     odd = [i or "an element with no id" for i, _ in page.nofk if i not in NOFK_IDS]
     odd += [f"{i} holds sentences" for i, text in page.nofk if re.search(r"(?:\b[A-Za-z]{2,}[,;:]?\s+){4}[A-Za-z]{2,}", text)]
     res.check("A7", "only the listed notation is left out of the reading-grade check, and it holds no sentences", not odd, ", ".join(odd))

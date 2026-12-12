@@ -78,7 +78,12 @@
   "https://en.wikipedia.org/wiki/SeL4": "source wp-sel4",
   "https://arxiv.org/abs/2605.30106": "source klaus",
   "https://arxiv.org/abs/2611.37492": "source schiller",
-  "https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis": "source wp-rh-proof"
+  "https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis": "source wp-rh-proof",
+  "https://www.khanacademy.org/math/multivariable-calculus": "what to learn next: Khan Academy's course on calculus with many inputs",
+  "https://www.3blue1brown.com/lessons/hamming-codes": "what to learn next: A lesson on such codes from 3Blue1Brown",
+  "https://www.3blue1brown.com/lessons/zeta": "what to learn next: A lesson from 3Blue1Brown that draws it",
+  "https://adam.math.hhu.de/": "what to learn next: A server of games that teach it",
+  "https://mathshistory.st-andrews.ac.uk/": "what to learn next: the MacTutor archive of lives in mathematics"
  },
  "leaves": [
   {
@@ -214,7 +219,7 @@
    "status": "pinned",
    "text": "Headings, the recipe analogy and the controls of the first exhibit.",
    "says": [
-    "Rung one of three",
+    "Check it yourself: rung one of three",
     "You check it by hand",
     "Think of a recipe that takes three numbers and gives back three numbers. Call the inputs x, y and z. Here is one such recipe.",
     "Not run yet. Press \"Run both checks\".",
@@ -424,7 +429,7 @@
     "166": "damage filled in at the start"
    },
    "says": [
-    "Rung two of three",
+    "Check it yourself: rung two of three",
     "Your device checks it",
     "Picture a square grid. Every cell is black or white. Pick any two rows and compare them cell by cell. In a special kind of grid, the two rows match in exactly half of their cells. That holds for every pair of rows you could pick. Such a grid is called a Hadamard matrix, after Jacques Hadamard, who studied them.",
     "Not run yet. Press \"Check every pair of rows\".",
@@ -643,7 +648,7 @@
     "15": "figure in an instruction"
    },
    "says": [
-    "Rung three of three",
+    "Check it yourself: rung three of three",
     "Others checked it, and you can test it",
     "Who checked it",
     "Try to break it",
@@ -3804,6 +3809,200 @@
     "Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”."
    ],
    "era": "2026"
+  },
+  {
+   "id": "text.try",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "Try it yourself: its heading, the captions of its boxes and buttons, and what each says before it is used.",
+   "says": [
+    "Try it yourself",
+    "Not marked yet. Work it out, then press the button.",
+    "What comes out Mark my answer Not marked yet. Work it out, then press the button.",
+    "Your row of four signs Mark my answer Not marked yet. Work it out, then press the button.",
+    "Your total Mark my answer Not marked yet. Work it out, then press the button."
+   ]
+  },
+  {
+   "id": "try.lights.task",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The task set in room 1: an instruction to the visitor.",
+   "says": [
+    "Here is the first line of the recipe in this room, and one of the three inputs that the check after this uses.",
+    "(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)",
+    "x = 1, y = -3/2, z = 13/2",
+    "Put the input into the line with a pencil. Mind the brackets and the fractions. Then type what comes out."
+   ],
+   "values": {
+    "1": "figure in the recipe or in the input, as the page's data has it",
+    "3": "figure in the recipe or in the input, as the page's data has it",
+    "2": "figure in the recipe or in the input, as the page's data has it",
+    "4": "figure in the recipe or in the input, as the page's data has it",
+    "13": "figure in the recipe or in the input, as the page's data has it"
+   }
+  },
+  {
+   "id": "out.try.lights",
+   "kind": "fact",
+   "status": "checked",
+   "check": "A5",
+   "text": "The lines the task in room 1 can print. The page works the answer out from its own data and compares it with what was typed.",
+   "prints": {
+    "pass": "PASS  Yes. For this input the first line gives {v}.",
+    "fail": "FAIL  The line gives something else. You typed {got}. Check each bracket, then try again.",
+    "unread": "FAIL  That is not a number this page can read. Type a whole number, or a fraction with a slash."
+   },
+   "says": [
+    "Not marked yet. Work it out, then press the button."
+   ]
+  },
+  {
+   "id": "try.voices.task",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The task set in room 2: an instruction to the visitor.",
+   "says": [
+    "Here are three rows of a small grid of pluses and minuses. Any two of them differ in exactly two places.",
+    "first row: + + + +",
+    "second row: + - + -",
+    "third row: + + - -",
+    "Find a fourth row that differs from each of these in exactly two places. Type its four signs."
+   ]
+  },
+  {
+   "id": "out.try.voices",
+   "kind": "fact",
+   "status": "checked",
+   "check": "A5",
+   "text": "The lines the task in room 2 can print. The page works the answer out from its own data and compares it with what was typed.",
+   "prints": {
+    "pass": "PASS  Your row differs from each of the other three in exactly two places.",
+    "fail.first": "FAIL  Your row differs from the first row in {k} places, not two. Try again.",
+    "fail.second": "FAIL  Your row differs from the second row in {k} places, not two. Try again.",
+    "fail.third": "FAIL  Your row differs from the third row in {k} places, not two. Try again.",
+    "unread": "FAIL  Type four signs, each a plus or a minus."
+   },
+   "says": [
+    "Not marked yet. Work it out, then press the button."
+   ]
+  },
+  {
+   "id": "try.ceiling.task",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The task set in room 3: an instruction to the visitor.",
+   "says": [
+    "Find every whole number that divides sixty exactly: one, two, three and so on, up to sixty itself. Add them all up with a pencil. Then type the total."
+   ]
+  },
+  {
+   "id": "out.try.ceiling",
+   "kind": "fact",
+   "status": "checked",
+   "check": "A5",
+   "text": "The lines the task in room 3 can print. The page works the answer out from its own data and compares it with what was typed.",
+   "prints": {
+    "pass": "PASS  Yes. The numbers that divide sixty add up to {v}.",
+    "fail": "FAIL  Not that. You typed {got}. Did you count one and sixty themselves?",
+    "unread": "FAIL  Type a whole number."
+   },
+   "says": [
+    "Not marked yet. Work it out, then press the button."
+   ]
+  },
+  {
+   "id": "text.now",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The headings of the last room's first screen.",
+   "says": [
+    "One habit to take with you",
+    "Tomorrow, with your homework",
+    "Where the habit runs out",
+    "What to learn next"
+   ]
+  },
+  {
+   "id": "now.habit",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The habit, as something to do. An instruction.",
+   "says": [
+    "Ask a machine for an answer you can check. Then check it."
+   ]
+  },
+  {
+   "id": "ex.school",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A worked example of the habit from schoolwork: what to ask for, and what to check. An example, not a report of anything that happened.",
+   "says": [
+    "Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know it is right, and you know why. If they do not match, you have caught a mistake that sounded just as sure."
+   ]
+  },
+  {
+   "id": "now.limit",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "Where the habit runs out, and what to do there. Advice, in the page's own voice.",
+   "says": [
+    "Some answers have no check like that. Which essay is better? What should you do next year? Is a proof that nobody has read the best way to know something? For those, slow down. Ask where the answer comes from. Look for someone who disagrees. Hold the answer more loosely than one you checked yourself."
+   ]
+  },
+  {
+   "id": "now.next.lights",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A pointer to a place to learn more. The link was opened on 2026-12-12 and answered.",
+   "says": [
+    "After room one: how a recipe with more than one input stretches space. Khan Academy's course on calculus with many inputs."
+   ]
+  },
+  {
+   "id": "now.next.voices",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A pointer to a place to learn more. The link was opened on 2026-12-12 and answered.",
+   "says": [
+    "After room two: codes that mend their own errors. A lesson on such codes from 3Blue1Brown."
+   ]
+  },
+  {
+   "id": "now.next.ceiling",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A pointer to a place to learn more. The link was opened on 2026-12-12 and answered.",
+   "says": [
+    "After room three: the function behind Riemann's claim. A lesson from 3Blue1Brown that draws it."
+   ]
+  },
+  {
+   "id": "now.next.unread",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A pointer to a place to learn more. The link was opened on 2026-12-12 and answered.",
+   "says": [
+    "After room four: proving things to a proof checker yourself. A server of games that teach it."
+   ]
+  },
+  {
+   "id": "now.next.people",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "A pointer to a place to learn more. The link was opened on 2026-12-12 and answered.",
+   "says": [
+    "For the people in every room: the MacTutor archive of lives in mathematics."
+   ]
+  },
+  {
+   "id": "now.cost",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The page speaking about its own links: each was opened without payment or an account on 2026-12-12. Not a promise about the future.",
+   "says": [
+    "Each of these cost nothing to use on the day this page was made."
+   ]
   }
  ]
 }

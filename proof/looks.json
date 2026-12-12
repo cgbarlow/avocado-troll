@@ -1,5 +1,5 @@
 {
- "about": "Looks that a program outside a browser cannot take. Each entry says what was looked at, with what, and whether the device was real or a window set to a size. A look at a window set to a size is never recorded as the device. ./verify does not yet read this file (see G1 in ./verify's list of what is owed).",
+ "about": "Looks that a program outside a browser cannot take. Each entry says what was looked at, with what, and whether the device was real or a window set to a size. A look at a window set to a size is never recorded as the device. ./verify reads this file: a walk counts only if it is of the page as it stands.",
  "looks": [
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -10,11 +10,11 @@
    "height": 707,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 26,
-   "things_looked_at": 643,
+   "screens_walked": 28,
+   "things_looked_at": 697,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "965ee3005948b4f66ee4c9d5f877bfbe17b64854db10741f0db15d5a7344f3d3"
+   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -25,11 +25,11 @@
    "height": 780,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 57,
-   "things_looked_at": 643,
+   "screens_walked": 63,
+   "things_looked_at": 697,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "965ee3005948b4f66ee4c9d5f877bfbe17b64854db10741f0db15d5a7344f3d3"
+   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box",
@@ -40,23 +40,24 @@
    "height": 1080,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 18,
-   "things_looked_at": 643,
+   "screens_walked": 20,
+   "things_looked_at": 697,
    "cut_off": [],
    "page_scrolls": false,
-   "page_sha256": "965ee3005948b4f66ee4c9d5f877bfbe17b64854db10741f0db15d5a7344f3d3"
+   "page_sha256": "725839b850f24652ab15238d4a801837128e4e0b2323a70bfac55cb29f096610"
   },
   {
-   "what": "by eye: the first screen of rooms one to three, to see whether each picture sits in the part of the screen the glass leaves clear",
-   "seen_as": "three frames of 390 by 660 side by side, the size of a phone held upright",
+   "what": "by eye: the first screen of the last room, and the screen of room one's words that holds its task, after a right answer was typed and marked",
+   "seen_as": "a laptop-sized frame",
    "device": "Chrome on a Linux desktop",
    "real_device": false,
-   "width": 390,
-   "height": 660,
+   "width": 1416,
+   "height": 707,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "seen": "Each picture is drawn above its label and centred there. The label and rail still cover a little more than half the screen. In room two the three buttons take two rows.",
-   "page_sha256": "965ee3005948b4f66ee4c9d5f877bfbe17b64854db10741f0db15d5a7344f3d3"
+   "seen": "The last room opens on the habit, the example from homework and where the habit runs out in the left column, and what to learn next in the right, with the study's first box below it. Room one's task sits in the right column under the habit: the line of the recipe, the input, a box, a button, and a green line that begins PASS. Nothing overlaps.",
+   "note": "Taken on the page as it was just before the three check labels were renamed (step I); the hash here is that page's. Those two screens were not changed by the renaming.",
+   "page_sha256": "b9aa8d6464827cfc8006c473bcf0bab1a9d1eface3e029beb7af4d50c0582fed"
   }
  ],
  "owed": [
@@ -68,8 +69,19 @@
  ],
  "earlier": [
   {
+   "note": "On the first look at this page's last room, at the laptop size, the heading \"One habit to take with you\" touched the top edge of its screen and was reported cut off. The heading was given room above it, and the three walks recorded here were taken after that."
+  },
+  {
    "page_sha256": "b5444889248d40c69b6cc1f403b29f54f131793367155dd4679760be21ce3d67",
    "note": "the gallery's first form (commit 4478dc6): the same three sizes, 22, 44 and 15 screens, nothing cut off"
+  },
+  {
+   "page_sha256": "965ee3005948b4f66ee4c9d5f877bfbe17b64854db10741f0db15d5a7344f3d3",
+   "note": "steps B and C (commit 389d9c6): the same three sizes, 26, 57 and 18 screens, 643 things looked at, nothing cut off; by eye in three frames of 390 by 660, each picture sat above its label"
+  },
+  {
+   "page_sha256": "b9aa8d6464827cfc8006c473bcf0bab1a9d1eface3e029beb7af4d50c0582fed",
+   "note": "steps D and E, before the check labels were renamed: the same three sizes, 28, 63 and 20 screens, 697 things looked at, nothing cut off. Never committed."
   }
  ]
 }

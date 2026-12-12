@@ -96,9 +96,10 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 .face p { font-size: 1.05rem; line-height: 1.5; }
 .face .note { font-size: 0.92rem; }
 .seen { color: var(--muted); }
-.pages > .people { max-width: 44rem; margin: 0 auto 1.3rem; padding-left: 1.5rem; padding-right: 1.5rem; }
-.pages .people > * { margin-bottom: 0.9rem; }
-.pages .people > h3 { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
+.pages > .now, .pages > .tryit, .pages > .people { max-width: 44rem; margin: 0 auto 1.3rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+.pages .people > *, .pages .tryit > *, .pages .now > * { margin-bottom: 0.9rem; }
+.pages .people > h3, .pages .tryit > h3, .pages .now > h3 { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
+.pages .now > h2 { padding-top: 0.4rem; }
 .open { border-left: 3px solid var(--accent); padding-left: 0.8rem; }
 .sliders { flex: 3 1 22rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .sliders label { flex: 1 1 5.5rem; }
@@ -123,7 +124,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 /* the grid is a square as wide as its box: kept small enough to sit whole on one screen */
 .pages .gridbtn { max-width: 26rem; }
 @media (min-width: 1100px) { .pages { column-count: 2; } }
-@media (max-width: 640px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > .people, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } }
+@media (max-width: 640px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > .people, .pages > .tryit, .pages > .now, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } }
 @media (min-width: 1800px) { .face { max-width: 44rem; margin: 2.5rem 2.5rem 1.2rem; padding: 2rem 2.4rem; } .face p { font-size: 1.35rem; } .face h2 { font-size: 2.6rem; } }
 </style>
 </head>
@@ -186,8 +187,22 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
       <p data-claim="use.lights.check">The answer is also one you can test with school arithmetic. That part is a few screens on.</p>
     </div>
 <p class="habit" data-claim="habit.start">The idea to keep: ask a machine for an answer you can check.</p>
+<div class="tryit" id="try-lights">
+    <h3 data-claim="text.try">Try it yourself</h3>
+    <p data-claim="try.lights.task">Here is the first line of the recipe in this room, and one of the three inputs that the check after this uses.</p>
+    <p class="formula" data-claim="try.lights.task">(1+x*y)^3*z + y^2*(1+x*y)*(4+3*x*y)</p>
+    <p class="formula" data-claim="try.lights.task">x = 1, y = -3/2, z = 13/2</p>
+    <p data-claim="try.lights.task">Put the input into the line with a pencil. Mind the brackets and the fractions. Then type what comes out.</p>
+    <div class="panel" data-claim="text.try">
+      <div class="row">
+        <label>What comes out<input type="text" id="try-lights-in" spellcheck="false"></label>
+        <button type="button" id="try-lights-run">Mark my answer</button>
+      </div>
+      <div class="receipt" id="try-lights-out" role="status" aria-live="polite" data-claim="out.try.lights text.try">Not marked yet. Work it out, then press the button.</div>
+    </div>
+  </div>
 <section id="rung-1">
-  <p class="label" data-claim="text.rung1">Rung one of three</p>
+  <p class="label" data-claim="text.rung1">Check it yourself: rung one of three</p>
   <h2 data-claim="text.rung1">You check it by hand</h2>
   <p data-claim="text.rung1">Think of a recipe that takes three numbers and gives back three numbers. Call the inputs x, y and z. Here is one such recipe.</p>
   <div class="formula" id="jac-recipe" data-nofk data-claim="jac.recipe" aria-label="The recipe">
@@ -306,8 +321,23 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
       <p data-claim="use.voices.hoped">We found nobody using this grid itself. Smaller, older grids already do this work.</p>
     </div>
   </div>
+<div class="tryit" id="try-voices">
+    <h3 data-claim="text.try">Try it yourself</h3>
+    <p data-claim="try.voices.task">Here are three rows of a small grid of pluses and minuses. Any two of them differ in exactly two places.</p>
+    <p class="formula" data-claim="try.voices.task">first row: + + + +</p>
+    <p class="formula" data-claim="try.voices.task">second row: + - + -</p>
+    <p class="formula" data-claim="try.voices.task">third row: + + - -</p>
+    <p data-claim="try.voices.task">Find a fourth row that differs from each of these in exactly two places. Type its four signs.</p>
+    <div class="panel" data-claim="text.try">
+      <div class="row">
+        <label>Your row of four signs<input type="text" id="try-voices-in" spellcheck="false"></label>
+        <button type="button" id="try-voices-run">Mark my answer</button>
+      </div>
+      <div class="receipt" id="try-voices-out" role="status" aria-live="polite" data-claim="out.try.voices text.try">Not marked yet. Work it out, then press the button.</div>
+    </div>
+  </div>
 <section id="rung-2">
-  <p class="label" data-claim="text.rung2">Rung two of three</p>
+  <p class="label" data-claim="text.rung2">Check it yourself: rung two of three</p>
   <h2 data-claim="text.rung2">Your device checks it</h2>
   <p data-claim="text.rung2">Picture a square grid. Every cell is black or white. Pick any two rows and compare them cell by cell. In a special kind of grid, the two rows match in exactly half of their cells. That holds for every pair of rows you could pick. Such a grid is called a <span data-define="Hadamard matrix">Hadamard matrix, after Jacques Hadamard, who studied them</span>.</p>
   <p data-claim="had.story">These grids are hard to find. People think one exists for every size that divides by four, but nobody has proved it. For years, size 668 was the smallest size for which no grid was known. In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle, working with Claude, announced grids for 668 and for eleven other missing sizes.</p>
@@ -404,8 +434,19 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
       <p data-claim="use.ceiling.hoped">The groups that checked the proof say they look forward to work that will help explain the ideas in it. What those ideas may be good for is not known.</p>
     </div>
   </div>
+<div class="tryit" id="try-ceiling">
+    <h3 data-claim="text.try">Try it yourself</h3>
+    <p data-claim="try.ceiling.task">Find every whole number that divides sixty exactly: one, two, three and so on, up to sixty itself. Add them all up with a pencil. Then type the total.</p>
+    <div class="panel" data-claim="text.try">
+      <div class="row">
+        <label>Your total<input type="text" id="try-ceiling-in" spellcheck="false"></label>
+        <button type="button" id="try-ceiling-run">Mark my answer</button>
+      </div>
+      <div class="receipt" id="try-ceiling-out" role="status" aria-live="polite" data-claim="out.try.ceiling text.try">Not marked yet. Work it out, then press the button.</div>
+    </div>
+  </div>
 <section id="rung-3">
-  <p class="label" data-claim="text.rung3">Rung three of three</p>
+  <p class="label" data-claim="text.rung3">Check it yourself: rung three of three</p>
   <h2 data-claim="text.rung3">Others checked it, and you can test it</h2>
   <p data-claim="rh.story">The Riemann <span data-define="hypothesis">hypothesis (a hypothesis here is a claim that has not yet been proved)</span> was first posed in 1859. It is a claim about how the <span data-define="prime">prime numbers are spread out. A prime number is a whole number, bigger than one, that only one and itself divide</span>. It was one of the most important open problems in mathematics. On 20 November 2026 Levent Alpöge announced a proof, found with Claude over about six weeks.</p>
   <p data-claim="rh.size">The proof is written in <span data-define="Lean">Lean, a language for writing proofs so that a computer can check every step</span>. It is 17,374,215 lines long. If you read one line every five seconds and never slept, you would need 2.75 years.</p>
@@ -604,6 +645,23 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   <div class="reader">
     <div class="band"><p class="label" data-claim="text.study">Now you</p><p class="count" id="after-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="after-pages">
+<div class="now" id="now-you">
+    <h2 data-claim="text.now">One habit to take with you</h2>
+    <p class="habit" data-claim="now.habit">Ask a machine for an answer you can check. Then check it.</p>
+    <h3 data-claim="text.now">Tomorrow, with your homework</h3>
+    <p data-claim="ex.school">Say an AI system solves an equation for you and tells you that x is seven. Do not ask it whether it is sure. Ask it how you could check. Then do the check yourself: put seven back into the equation with a pencil. If the two sides match, you know it is right, and you know why. If they do not match, you have caught a mistake that sounded just as sure.</p>
+    <h3 data-claim="text.now">Where the habit runs out</h3>
+    <p data-claim="now.limit">Some answers have no check like that. Which essay is better? What should you do next year? Is a proof that nobody has read the best way to know something? For those, slow down. Ask where the answer comes from. Look for someone who disagrees. Hold the answer more loosely than one you checked yourself.</p>
+    <h3 data-claim="text.now">What to learn next</h3>
+    <ul>
+      <li data-claim="now.next.lights">After room one: how a recipe with more than one input stretches space. <a href="https://www.khanacademy.org/math/multivariable-calculus">Khan Academy's course on calculus with many inputs</a>.</li>
+      <li data-claim="now.next.voices">After room two: codes that mend their own errors. <a href="https://www.3blue1brown.com/lessons/hamming-codes">A lesson on such codes from 3Blue1Brown</a>.</li>
+      <li data-claim="now.next.ceiling">After room three: the function behind Riemann's claim. <a href="https://www.3blue1brown.com/lessons/zeta">A lesson from 3Blue1Brown that draws it</a>.</li>
+      <li data-claim="now.next.unread">After room four: proving things to a proof checker yourself. <a href="https://adam.math.hhu.de/">A server of games that teach it</a>.</li>
+      <li data-claim="now.next.people">For the people in every room: <a href="https://mathshistory.st-andrews.ac.uk/">the MacTutor archive of lives in mathematics</a>.</li>
+    </ul>
+    <p class="note" data-claim="now.cost">Each of these cost nothing to use on the day this page was made.</p>
+  </div>
 <fieldset id="before" data-claim="text.study">
       <legend>Taking part in a study of this page? Answer four questions first.</legend>
       <p class="note">Your answers stay on this device. At the end you can copy them and send them to whoever shared this page with you.</p>
@@ -734,6 +792,23 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
    "fail": "FAIL  the gap reached the limit",
    "chart.limit": "limit",
    "chart.range": "numbers from 74 to {top}"
+  },
+  "out.try.lights": {
+   "pass": "PASS  Yes. For this input the first line gives {v}.",
+   "fail": "FAIL  The line gives something else. You typed {got}. Check each bracket, then try again.",
+   "unread": "FAIL  That is not a number this page can read. Type a whole number, or a fraction with a slash."
+  },
+  "out.try.voices": {
+   "pass": "PASS  Your row differs from each of the other three in exactly two places.",
+   "fail.first": "FAIL  Your row differs from the first row in {k} places, not two. Try again.",
+   "fail.second": "FAIL  Your row differs from the second row in {k} places, not two. Try again.",
+   "fail.third": "FAIL  Your row differs from the third row in {k} places, not two. Try again.",
+   "unread": "FAIL  Type four signs, each a plus or a minus."
+  },
+  "out.try.ceiling": {
+   "pass": "PASS  Yes. The numbers that divide sixty add up to {v}.",
+   "fail": "FAIL  Not that. You typed {got}. Did you count one and sixty themselves?",
+   "unread": "FAIL  Type a whole number."
   },
   "out.prime": {
    "number": "number  {n}",
@@ -1542,6 +1617,31 @@ var Core = (function () {
     } catch (e) { refuse(out, e); }
   }
   $('prime-run').addEventListener('click', primeRun);
+
+  // ----- try it yourself: three sums for a pencil. The page works each answer out from its own data, then marks what was typed -----
+  $('try-lights-run').addEventListener('click', function () {
+    var out = $('try-lights-out'), got;
+    try { got = Core.qstr(Core.qparse($('try-lights-in').value)); } catch (e) { say(out, [['fail', 'unread']]); return; }
+    var want = Core.jacobianCheck(DATA.jacobian.map, DATA.jacobian.points).images[1][0];
+    say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: got }]]);
+  });
+  $('try-voices-run').addEventListener('click', function () {
+    var out = $('try-voices-out'), row = $('try-voices-in').value.replace(/\s/g, '').replace(/\u2212/g, '-');
+    if (!/^[+-]{4}$/.test(row)) { say(out, [['fail', 'unread']]); return; }
+    var rows = ['++++', '+-+-', '++--'], names = ['first', 'second', 'third'];
+    for (var r = 0; r < rows.length; r++) {
+      var k = 0;
+      for (var c = 0; c < row.length; c++) if (rows[r][c] !== row[c]) k++;
+      if (k !== 2) { say(out, [['fail', 'fail.' + names[r], { k: String(k) }]]); return; }
+    }
+    say(out, [['pass', 'pass']]);
+  });
+  $('try-ceiling-run').addEventListener('click', function () {
+    var out = $('try-ceiling-out'), typed = $('try-ceiling-in').value.replace(/[,\s]/g, '');
+    if (!/^\d{1,9}$/.test(typed)) { say(out, [['fail', 'unread']]); return; }
+    var want = Core.robin(60).sigma, got = String(Number(typed));
+    say(out, got === want ? [['pass', 'pass', { v: want }]] : [['fail', 'fail', { got: commas(got) }]]);
+  });
 
   // ----- answers -----
   function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? Number(el.value) : null; }

@@ -93,6 +93,9 @@ const MEANING = {
   'text.study': { 'copied': ['', /^Copied\. Nothing was sent/], 'select': ['', /Select the text and copy it/] },
   'out.nogl': { 'nogl': ['', /cannot draw this picture/] },
   'out.screen': { 'screen': ['', /^Screen \{k\} of \{n\}$/] },
+  'out.try.lights': { 'pass': ['pass', /^PASS  Yes\..*first line gives \{v\}/], 'fail': ['fail', /^FAIL  .*something else.*\{got\}/], 'unread': ['fail', /^FAIL  .*not a number this page can read/] },
+  'out.try.voices': { 'pass': ['pass', /^PASS  Your row differs from each of the other three in exactly two places/], 'fail.first': ['fail', /^FAIL  .*the first row in \{k\} places, not two/], 'fail.second': ['fail', /^FAIL  .*the second row in \{k\} places, not two/], 'fail.third': ['fail', /^FAIL  .*the third row in \{k\} places, not two/], 'unread': ['fail', /^FAIL  Type four signs/] },
+  'out.try.ceiling': { 'pass': ['pass', /^PASS  Yes\..*add up to \{v\}/], 'fail': ['fail', /^FAIL  Not that\..*\{got\}/], 'unread': ['fail', /^FAIL  Type a whole number/] },
   'out.voices': { 'level': ['', /^Every tower: exactly \{level\}\.$/], 'flipped': ['', /^Flipped bead \{bead\} of string \{string\}\. .*from \{lo\} to \{hi\}/], 'uneven': ['', /do not stack level.*from \{lo\} to \{hi\}/] },
   'out.ceiling': { 'placing': ['', /^Working out/], 'placed': ['', /^Drawing \{shown\} of \{all\} numbers\. \{over\} reach the rings\. The last is \{last\}\.$/] },
   'out.send': {
@@ -1103,6 +1106,41 @@ test('on the page as published, every button that moves between rooms and screen
   const r = both(...ROOMS.map(r => counter(A, r[0], 1, 1)));
   return r !== true ? r : A.full.asked === 2 && A.full.left === 2 || 'Full screen was asked for ' + A.full.asked + ' times and left ' + A.full.left;
 }, 'G2');
+
+// ---------- try it yourself (G6): the test does each sum its own way, and the page must agree, and must fail every other answer ----------
+if (A) {
+  const tried = (name, v) => { A.type('try-' + name + '-in', v); A.press('try-' + name + '-run'); return 'try-' + name + '-out'; };
+  test('Try it yourself, room one: the page accepts the right answer written three ways, and fails every other number', () => {
+    const x = 1, y = -3 / 2, z = 13 / 2, own = Math.pow(1 + x * y, 3) * z + y * y * (1 + x * y) * (4 + 3 * x * y);
+    if (own !== -0.25) return 'the test’s own sum gave ' + own;
+    for (const v of ['-1/4', '-0.25', ' −2/8 ']) { const r = whole(A, tried('lights', v), [L('pass', 'out.try.lights', 'pass', { v: '-1/4' })]); if (r !== true) return v + ': ' + r; }
+    for (const v of ['0', '1/4', '-1/3', '-13/16', '2']) { const r = whole(A, tried('lights', v), [L('fail', 'out.try.lights', 'fail', { got: v })]); if (r !== true) return v + ': ' + r; }
+    for (const v of ['', 'a quarter', '1/x']) { const r = whole(A, tried('lights', v), [L('fail', 'out.try.lights', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+    return true;
+  }, 'G6');
+  test('Try it yourself, room two: of the sixteen rows of four signs, the page passes exactly the two that fit and names what is wrong with each of the rest', () => {
+    const rows = ['++++', '+-+-', '++--'], names = ['first', 'second', 'third'];
+    let passed = 0;
+    for (let n = 0; n < 16; n++) {
+      const row = [8, 4, 2, 1].map(b => n & b ? '-' : '+').join('');
+      const off = rows.map(r => [...r].filter((s, c) => s !== row[c]).length), bad = off.findIndex(k => k !== 2);
+      const want = bad < 0 ? [L('pass', 'out.try.voices', 'pass')] : [L('fail', 'out.try.voices', 'fail.' + names[bad], { k: String(off[bad]) })];
+      const r = whole(A, tried('voices', n % 2 ? row.split('').join(' ') : row.replace(/-/g, '−')), want);
+      if (r !== true) return row + ': ' + r;
+      if (bad < 0) passed++;
+    }
+    if (passed !== 2) return passed + ' rows passed';
+    for (const v of ['', '+-+', '+-+-+', 'plus', '++-x']) { const r = whole(A, tried('voices', v), [L('fail', 'out.try.voices', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+    return true;
+  }, 'G6');
+  test('Try it yourself, room three: the page passes the total the test adds up for itself, and fails the totals a slip would give', () => {
+    let own = 0; for (let d = 1; d <= 60; d++) if (60 % d === 0) own += d;
+    for (const v of [String(own), ' ' + own + ' ', '0' + own]) { const r = whole(A, tried('ceiling', v), [L('pass', 'out.try.ceiling', 'pass', { v: String(own) })]); if (r !== true) return v + ': ' + r; }
+    for (const v of [own - 60, own - 61, own - 1, own + 1, 60, 0]) { const r = whole(A, tried('ceiling', String(v)), [L('fail', 'out.try.ceiling', 'fail', { got: String(v) })]); if (r !== true) return v + ': ' + r; }
+    for (const v of ['', 'lots', '1.5', '-168']) { const r = whole(A, tried('ceiling', v), [L('fail', 'out.try.ceiling', 'unread')]); if (r !== true) return '"' + v + '": ' + r; }
+    return true;
+  }, 'G6');
+}
 
 // ---------- step B: swiping, one button, where a picture aims, and a change of room ----------
 const touch = (G, type, ev) => (hall(G).handlers[type] || []).forEach(fn => fn(Object.assign({ pointerId: 1, pointerType: 'touch', clientX: 0, clientY: 0, target: { tagName: 'DIV' } }, ev || {})));
