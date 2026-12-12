@@ -8,7 +8,7 @@ One web page (`site/index.html`, published as `index.html` at the root) shows fo
 | --- | --- |
 | `./verify` | Runs both checkers, the page's own code, and every ledger check. Exit 0 means every A and W criterion a program decides, and both B criteria, pass. Exit 2 means only the review (B1) is open. Exit 1 means something is wrong: never push that. Takes about 25 seconds. |
 | `./verify --ledger` | Same, and prints every leaf. |
-| `python3 tools/selftest.py` | Breaks the project about 260 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. Run it after any change to `verify`. |
+| `python3 tools/selftest.py` | Breaks the project about 285 ways in temporary copies and confirms `./verify` catches each. Takes about 25 minutes; set `AVT_JOBS` to run cases side by side. Run it after any change to `verify`. |
 | `python3 tools/pin_page.py --write` | Records the page's current wording in the ledger. Run it after an intended change to the page's text, then review the ledger diff against each leaf's evidence. |
 | `node tools/page_ui_test.mjs <results.json>` | Presses the page's real buttons outside a browser. `./verify` calls this. |
 | `node tools/page_core_test.mjs <results.json>` | The page's checking code, run outside a browser against true and tampered inputs. `./verify` calls this. |
@@ -25,10 +25,12 @@ Needs Python 3 and Node 20 or later. No packages. PDF sources need `pdftotext` o
 - **Every piece of text on the page must sit inside an element with `data-claim="<leaf id>"`, and that element's text must match the leaf's `says` word for word.** Every number, of any size, must be in the leaf's `values`, backed by an expression over the checkers' results (`K[...]`), a number from the quoted text (`q('76,149')`), or `"quote"`. `./verify` fails otherwise.
 - **`pin_page.py` copies wording; it does not make it true.** After pinning, read each changed sentence against its leaf's quotations. The verifier cannot judge whether a quotation supports a sentence.
 - **A `cited` leaf needs a quotation from an outside source.** This project's own files are not sources. Headings, instructions, examples and the page speaking about itself are `illustration` leaves.
-- **Handlers go on native `<button>` elements only.** No `tabindex`, no inline handlers. Every printed result starts its verdict with a word (PASS, FAIL, ...).
+- **Handlers go on native `<button>` elements only.** No `tabindex`, no inline handlers. The one exception is the swipe listener on `main` (third edition, amendment 1): it may only call what a button calls. Every printed result starts its verdict with a word (PASS, FAIL, ...).
 - **Do not weaken the page's Content-Security-Policy.** `./verify` requires it verbatim.
 - **Every factual sentence added to the page needs a ledger leaf**, and a `cited` leaf needs an exact quote that appears in the source. Read the source; do not quote from memory.
 - **The published copy must equal the page.** After any change to `site/index.html` run `cp site/index.html index.html`. `./verify` fails if they differ. GitHub Pages serves the root of `main` with no gate, so never push a commit on which `./verify` exits 1.
+- **A sentence about a person is a cited leaf with `era` (`before` or `2026`) and, for people from before 2026, `people`.** No motive without the person's own words or a named account. Living people: role, workplace as a source states it, their published words. No images of anyone. `specs/people-brief.aisp` is the brief for gathering more; its notes are in `/mnt/data/avocado-troll-scratch/people/NOTES.md`.
+- **After any change to the page, take the looks again**: serve the page, run `tools/look.js` in a real browser at a phone, a laptop and a wall size, and record the result in `proof/looks.json` with the page's hash. Mark a window set to a size as that, never as the device.
 - **Pictures are tested for what they ask to be drawn, not for how they look.** A look by eye is recorded, with the device and whether it was real or a window set to a size. Never record an emulated look as a device.
 - **`proof/owner.json` holds the owner's words verbatim.** Add each reaction as given; never paraphrase, never infer approval.
 - **Nothing that identifies the owner's family goes in the repository** or in any request to an outside service.

@@ -95,7 +95,7 @@ TAGS_ALLOWED = {"html", "head", "meta", "title", "style", "script", "body", "mai
                 "legend", "label", "input", "select", "option", "optgroup", "textarea", "button", "canvas"}
 ATTRS_ALLOWED = {"lang", "charset", "http-equiv", "content", "name", "id", "class", "role", "href", "type", "value", "for", "min", "max", "step",
                  "rows", "readonly", "spellcheck", "inputmode", "scope", "data-claim", "data-define", "data-recipe", "data-nofk", "data-robin",
-                 "data-piece", "data-closing", "data-part", "aria-label", "aria-labelledby", "aria-live", "aria-controls", "aria-pressed", "aria-busy", "aria-valuenow", "data-state",
+                 "data-piece", "data-closing", "data-part", "aria-label", "aria-labelledby", "aria-describedby", "aria-live", "aria-controls", "aria-pressed", "aria-busy", "aria-valuenow", "data-state",
                  "title", "placeholder", "label", "alt"}   # the last four are read by the visitor, so they must also be pinned in the ledger
 ATTRS_CANVAS_ONLY = {"width", "height"}
 INPUT_TYPES = {"text", "number", "radio", "range", "checkbox"}
@@ -154,7 +154,7 @@ SCRIPT_BANNED = [
     # WebRTC and navigation, which the policy does not stop
     r"rtcpeer", r"webkitrtc", r"mozrtc", r"peerconnection", r"datachannel", r"\.links\b", r"\.anchors\b", r"\.forms\b",
     r"\.embeds\b", r"\.scripts\b", r"\bdocument\b(?!\s*\.)", r"\.click\s*\(", r"\.submit\s*\(", r"requestsubmit", r"dispatchevent",
-    r"\.(href|search|hash|pathname|host|hostname|port|protocol|username|password|origin|action|formaction|target|ping"
+    r"\.(href|search|hash|pathname|host|hostname|port|protocol|username|password|origin|action|formaction|target(?!\.tagname\b)|ping"
     r"|srcdoc|srcset|referrer|domain|baseuri|documenturi|url)\b",
     r"navigator\.(?!clipboard\b)", r"clipboard\.(?!writetext\b)", r"serviceworker", r"\bhistory\b",
     r"createelement(?!\s*\(\s*'canvas'\s*\))", r"document\.(?!getelementbyid\b|queryselector\b|queryselectorall\b|documentelement\b|createelement\b|fullscreenelement\b|exitfullscreen\b)",
@@ -709,7 +709,8 @@ def check_scripts(core, ui):
 # ---------------------------------------------------------------- the pieces (second edition)
 PIECES = ["lights", "voices", "ceiling"]          # in page order; Three Lights opens the page
 CLOSING = "unread"
-FACE_WORDS, CLOSING_WORDS, WORDS_BEFORE = 80, 29, 40
+FACE_WORDS, CLOSING_WORDS, WORDS_BEFORE = 60, 29, 40
+FACE_SENTENCES, SEEN_WORDS = 3, 30
 PARTS = ["now", "changed", "hoped"]               # what is in use, what the result changed, what is hoped for or not known
 NO_USE_FOUND = {"use.lights.now"}                 # the one "in use today" part that says nothing was found: an absence cannot be cited
 PIECE_FACTS = {                                   # what each face must rest on: results that both checkers decide
@@ -747,7 +748,7 @@ class Layout(HTMLParser):
             self.stack.append(entry)
 
     def place(self):
-        out = {"section": "", "piece": "", "face": False, "trial": False, "part": "", "folded": False, "buttons": 0}
+        out = {"section": "", "piece": "", "face": False, "trial": False, "part": "", "folded": False, "buttons": 0, "people": False}
         for e in self.stack:
             a = e["attrs"]
             classes = a.get("class", "").split()
@@ -757,6 +758,8 @@ class Layout(HTMLParser):
                 out["piece"] = a["id"][len("piece-"):]
             if "face" in classes:
                 out["face"] = True
+            if "people" in classes:
+                out["people"] = True
             if "try" in classes:
                 out["trial"] = True
             if a.get("data-part"):
@@ -771,7 +774,7 @@ class Layout(HTMLParser):
                 e = self.stack[i]
                 where = self.place()
                 if "data-claim" in e["attrs"] or tag == "button":
-                    self.items.append({"tag": tag, "claims": e["attrs"].get("data-claim", "").split(), "text": squash(e["text"]), **where})
+                    self.items.append({"tag": tag, "id": e["attrs"].get("id", ""), "claims": e["attrs"].get("data-claim", "").split(), "text": squash(e["text"]), **where})
                 del self.stack[i:]
                 break
 
@@ -815,12 +818,12 @@ ROOM_NAMES = ["lights", "voices", "ceiling", "unread", "limits", "after"]
 # What of the third edition is not built yet, or cannot be decided by this program yet. While any is owed, the
 # verdict is "incomplete", however many of the checks below pass.
 G_OWED = {
-    "G1": "the label's limit of three sentences and 60 words; a description of each picture in words, beyond a caption; the record, made in a real browser at three sizes, that no word is cut off (proof/looks.json)",
-    "G2": "swiping, and the keyboard's arrow keys",
-    "G3": "a test that both pictures are drawn all through a change of room; a look by eye, recorded",
+    "G1": "a check of the record, made in a real browser at three sizes, that no word is cut off (proof/looks.json); a look on a real phone and a real wall display",
+    "G2": "a run with a screen reader, recorded",
+    "G3": "a look by eye at a change of room, recorded as a moving capture",
     "G4": "the layers by name, the same in every room",
-    "G5": "the people: not built",
-    "G6": "the reading grade of the words in the open; Try it yourself; a question still open in each room; what to learn next: not built",
+    "G5": "whether each life is told fairly: a program cannot judge that, and the reviewer has not yet read the people against their sources",
+    "G6": "the reading grade of the words in the open; Try it yourself; what to learn next: not built",
     "G7": "the habit with an example from schoolwork, and where it runs out; the guide; the licence, which is the owner's to choose",
     "G8": "the half-hour run in a real browser, recorded",
 }
@@ -934,6 +937,41 @@ def check_pieces(res, K, ledger, html, page):
         n = sum(words(i["text"]) for i in face)
         limit = CLOSING_WORDS if name == CLOSING else FACE_WORDS
         res.check("W1", f"the face of {name} is at most {limit} words", 0 < n <= limit, f"{n} words")
+
+    # ---- G1: the label is short, and each picture is described in words
+    for name in PIECES + [CLOSING]:
+        face = [i for i in lay.items if i["piece"] == name and i["face"] and i["claims"]]
+        body = [i for i in face if i["tag"] != "h2" and f"{name}.credit" not in i["claims"]]
+        n = sum(max(1, len(re.findall(r"[.!?](?=\s|$)", i["text"]))) for i in body)
+        res.check("G1", f"the label of {name} is at most {FACE_SENTENCES} sentences, its heading and its line of credit apart", 0 < n <= FACE_SENTENCES, f"{n} sentences")
+    for name, attrs, where in views:
+        told = [i for i in lay.items if i["id"] and i["id"] == attrs.get("aria-describedby")]
+        res.check("G1", f"the picture {name} names a description of itself in words: a statement of its own, in its own room, of at least {SEEN_WORDS} words",
+                  len(told) == 1 and told[0]["piece"] == name and told[0]["claims"] == [f"{name}.seen"] and words(told[0]["text"]) >= SEEN_WORDS and not told[0]["face"],
+                  f"{len(told)} found" + (f", {words(told[0]['text'])} words" if told else ""))
+
+    # ---- G5: the people, one step down in each picture's room
+    boss = leaves.get("people.employer", {})
+    for name in PIECES + [CLOSING]:
+        layer = [(i, leaves.get(c, {})) for i in lay.items if i["piece"] == name and i["people"] and not i["face"] for c in i["claims"] if c != "text.people" and c != f"{name}.open"]
+        res.check("G5", f"{name} has a layer about the people, among its screens of words", len(layer) >= 4, f"{len(layer)} statements")
+        loose = [l.get("id") or "?" for _, l in layer if not (l.get("kind") == "fact" and l.get("status") == "cited" and l.get("sources") and l.get("era") in ("before", "2026"))]
+        res.check("G5", f"every statement about the people of {name} is a cited leaf, marked as before 2026 or as 2026", bool(layer) and not loose, ", ".join(loose))
+        named = sorted({p for i, l in layer if l.get("era") == "before" for p in l.get("people", []) if p in i["text"]})
+        res.check("G5", f"the people of {name} include at least two named from before 2026", len(named) >= 2, ", ".join(named))
+        wb = sum(words(i["text"]) for i, l in layer if l.get("era") == "before")
+        wn = sum(words(i["text"]) for i, l in layer if l.get("era") == "2026")
+        res.check("G5", f"in {name}, those who asked and worked before 2026 get at least as many words as the 2026 announcement", wb >= wn > 0, f"{wb} words and {wn}")
+        res.check("G5", f"the people of {name} include that the person who announced the results works for the company that makes the AI system",
+                  any(l.get("id") == "people.employer" for _, l in layer) and bool(boss.get("sources"))
+                  and any(re.search(r"\bworks for \w+, the company that makes Claude\b", s) for s in boss.get("says", [])))
+    res.check("G5", "the page has no portraits: it holds no image at all", not re.search(r"<(img|picture|svg|image|video)\b", html, re.I))
+    # ---- G6: a question nobody has answered yet, in each of the first three rooms
+    for name in PIECES:
+        asked = [i for i in lay.items if i["piece"] == name and i["claims"] == [f"{name}.open"]]
+        l = leaves.get(f"{name}.open", {})
+        res.check("G6", f"{name} names one question that nobody has answered yet, as a cited leaf", len(asked) == 1 and l.get("status") == "cited" and bool(l.get("sources"))
+                  and bool(re.match(r"Still open\b", asked[0]["text"])))
 
     # ---- W2: only the mathematics
     for name in PIECES + [CLOSING]:

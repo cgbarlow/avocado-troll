@@ -182,5 +182,317 @@
   "retrieved": "2026-12-12",
   "file": "wp-rh-proof.html",
   "sha256": "a1d0c397f583f9acf6ccc32e5b6c889cdfb359a2f4ed1df33cbf7bdbf28681a6"
+ },
+ {
+  "id": "arxiv-egan-2026-full",
+  "title": "R. Egan, I. Kotsireas, S. London, P. Ó Catháin, arXiv:2610.27175 (full text)",
+  "url": "https://arxiv.org/html/2610.27175",
+  "retrieved": "2026-12-12",
+  "file": "arxiv-egan-2026-full.html",
+  "sha256": "3c0a9ab4636018aa1c76fd3e8034dbea8644357cc97fbffa090a422e53bb8079"
+ },
+ {
+  "id": "clay-update",
+  "title": "Clay Mathematics Institute, Millennium Prize Problems update, 4 December 2026",
+  "url": "https://www.claymath.org/news/millennium-prize-problems-update/",
+  "retrieved": "2026-12-12",
+  "file": "clay-update.html",
+  "sha256": "fd34a6e46299873c062eec8901a2ba9d23c95693def2227201ae3b7ed2d3802b"
+ },
+ {
+  "id": "conv-jacobian",
+  "title": "M. Lee, The Conversation, on the counterexample to the Jacobian conjecture",
+  "url": "https://theconversation.com/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai-283883",
+  "retrieved": "2026-12-12",
+  "file": "conv-jacobian.html",
+  "sha256": "7e99bd4583a3656f1814375112a02ff22bfd088b2ed92cac1c2a46a86eadda16"
+ },
+ {
+  "id": "conv-rh",
+  "title": "M. Lee, The Conversation, on the Riemann hypothesis proof",
+  "url": "https://theconversation.com/the-sacred-object-in-mathematics-the-riemann-hypothesis-ai-and-a-proof-no-human-can-read-297276",
+  "retrieved": "2026-12-12",
+  "file": "conv-rh.html",
+  "sha256": "0a61f6fb2cb8947accf289f54c7f0ff3e3c97d7bf2c2315680e3ae0880999bbe"
+ },
+ {
+  "id": "epoch-hadamard",
+  "title": "Epoch AI, FrontierMath open problems: Hadamard matrices",
+  "url": "https://epoch.ai/frontiermath/open-problems/hadamard",
+  "retrieved": "2026-12-12",
+  "file": "epoch-hadamard.html",
+  "sha256": "8515d90bb91aa1c2bc6c4096b9d9c25e9b97a4ede4f878deb08b6b69a85c6cd7"
+ },
+ {
+  "id": "essen-believe",
+  "title": "A. van den Essen, To believe or not to believe: the Jacobian conjecture, Rend. Sem. Mat. Univ. Pol. Torino 55 (1997)",
+  "url": "https://seminariomatematico.polito.it/rendiconti/cartaceo/55-4/283.pdf",
+  "retrieved": "2026-12-12",
+  "file": "essen-believe.pdf",
+  "sha256": "ffffcc0ab01209cf5f7a25159fde3c01f9ddefa09d3e4eed07b2d592abbb9b61"
+ },
+ {
+  "id": "moh-jacobian",
+  "title": "T. T. Moh, The Jacobian Conjecture (his page at Purdue University)",
+  "url": "https://www.math.purdue.edu/~ttm/jacobian.html",
+  "retrieved": "2026-12-12",
+  "file": "moh-jacobian.html",
+  "sha256": "29591bbc082ec140b2dd85b9a34c891af021f336a9ac4cb7d84fc81690c01ed3"
+ },
+ {
+  "id": "mt-abhyankar",
+  "title": "MacTutor History of Mathematics, Shreeram Abhyankar",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Abhyankar/",
+  "retrieved": "2026-12-12",
+  "file": "mt-abhyankar.html",
+  "sha256": "318ad583e342b3b50e0f6ab837327d27ae6f25b5b753600e307347ecc5d69aa9"
+ },
+ {
+  "id": "mt-appel",
+  "title": "MacTutor History of Mathematics, Kenneth Appel",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Appel/",
+  "retrieved": "2026-12-12",
+  "file": "mt-appel.html",
+  "sha256": "3e2cce6fd390744945024c35da48cf18e015eba12d8c37157c8bae6f6b7e2ef4"
+ },
+ {
+  "id": "mt-four-colour",
+  "title": "MacTutor History of Mathematics, The four colour theorem",
+  "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/The_four_colour_theorem/",
+  "retrieved": "2026-12-12",
+  "file": "mt-four-colour.html",
+  "sha256": "f3bcaa3ac2fccd24f1c3b3e6baf5faa4e69e33925b41ff7e8f344617feef3d95"
+ },
+ {
+  "id": "mt-hadamard",
+  "title": "MacTutor History of Mathematics, Jacques Hadamard",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Hadamard/",
+  "retrieved": "2026-12-12",
+  "file": "mt-hadamard.html",
+  "sha256": "cd63308bbff5f441b7208a5ac761d89b805833fc04f6985c5dadd36d2e38b6ad"
+ },
+ {
+  "id": "mt-hilbert",
+  "title": "MacTutor History of Mathematics, David Hilbert",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/",
+  "retrieved": "2026-12-12",
+  "file": "mt-hilbert.html",
+  "sha256": "8d9329efca79aa2dbfcc5475be0060e8f572a3ad43aea4c842ec6fa97576be2e"
+ },
+ {
+  "id": "mt-paley",
+  "title": "MacTutor History of Mathematics, Raymond Paley",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Paley/",
+  "retrieved": "2026-12-12",
+  "file": "mt-paley.html",
+  "sha256": "5c53d6436d017eca40a128ffa0f4c1fa924d792050bab211d70a3244e712a6f0"
+ },
+ {
+  "id": "mt-ramanujan",
+  "title": "MacTutor History of Mathematics, Srinivasa Ramanujan",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/",
+  "retrieved": "2026-12-12",
+  "file": "mt-ramanujan.html",
+  "sha256": "4427bb2d3051af5df9c4eee0e452cd7e4fb9c514e992e9cceb973f3b7a4c7bf1"
+ },
+ {
+  "id": "mt-riemann",
+  "title": "MacTutor History of Mathematics, Bernhard Riemann",
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/",
+  "retrieved": "2026-12-12",
+  "file": "mt-riemann.html",
+  "sha256": "55899400342dc870aff3fe043366594cbcdedbb7a15dc081872f7a4a5bcad06b"
+ },
+ {
+  "id": "nature-rh",
+  "title": "Nature, news report on the Riemann hypothesis proof",
+  "url": "https://www.nature.com/articles/d41586-026-03812-7",
+  "retrieved": "2026-12-12",
+  "file": "nature-rh.html",
+  "sha256": "3d4a04bb8c5ce19aafa72ad76e1e5d5254ab1d26995f74ec59063befc7edcd90"
+ },
+ {
+  "id": "quanta-rh",
+  "title": "Quanta Magazine, update on the Riemann hypothesis proof",
+  "url": "https://www.quantamagazine.org/update/169569/",
+  "retrieved": "2026-12-12",
+  "file": "quanta-rh.html",
+  "sha256": "56fc17a8a7a5dda7e5f5abd4b4ce06714be6fe3fcdfd4d6e4c221116a99cc144"
+ },
+ {
+  "id": "riemann-1859-wilkins",
+  "title": "B. Riemann, On the Number of Prime Numbers less than a Given Quantity (1859), translated by D. R. Wilkins",
+  "url": "https://www.maths.tcd.ie/pub/HistMath/People/Riemann/Zeta/EZeta.pdf",
+  "retrieved": "2026-12-12",
+  "file": "riemann-1859-wilkins.pdf",
+  "sha256": "6b24341e3406d165baeb7ab1e00cfa0a544d0399e2b33175dfa71480bdddd24f"
+ },
+ {
+  "id": "wp-abhyankar",
+  "title": "Wikipedia, Shreeram Shankar Abhyankar",
+  "url": "https://en.wikipedia.org/wiki/Shreeram_Shankar_Abhyankar",
+  "retrieved": "2026-12-12",
+  "file": "wp-abhyankar.html",
+  "sha256": "7be1342a9e8d0baf05e295d238dfbddec6f241d472b98f1c11be92ab4e4e97db"
+ },
+ {
+  "id": "wp-appel",
+  "title": "Wikipedia, Kenneth Appel",
+  "url": "https://en.wikipedia.org/wiki/Kenneth_Appel",
+  "retrieved": "2026-12-12",
+  "file": "wp-appel.html",
+  "sha256": "30ff15e4a60573f25c0b4fdab16560c79052162f3664ec806ee3c0b400521b0f"
+ },
+ {
+  "id": "wp-buzzard",
+  "title": "Wikipedia, Kevin Buzzard",
+  "url": "https://en.wikipedia.org/wiki/Kevin_Buzzard",
+  "retrieved": "2026-12-12",
+  "file": "wp-buzzard.html",
+  "sha256": "53c78d1f17fd2d96e987dafd864c2de4dba1e3632809f8636c2296133caabcb9"
+ },
+ {
+  "id": "wp-divisor",
+  "title": "Wikipedia, Divisor function",
+  "url": "https://en.wikipedia.org/wiki/Divisor_function",
+  "retrieved": "2026-12-12",
+  "file": "wp-divisor.html",
+  "sha256": "f7b154326542a11281717528e79e8f5240e5fe63822aa335c7e19bd3adb2dce0"
+ },
+ {
+  "id": "wp-four-color",
+  "title": "Wikipedia, Four color theorem",
+  "url": "https://en.wikipedia.org/wiki/Four_color_theorem",
+  "retrieved": "2026-12-12",
+  "file": "wp-four-color.html",
+  "sha256": "7524d0d439dae3392efdd3839da795cf2e8555dc2bfd1050926527c81cdf41a5"
+ },
+ {
+  "id": "wp-guthrie",
+  "title": "Wikipedia, Francis Guthrie",
+  "url": "https://en.wikipedia.org/wiki/Francis_Guthrie",
+  "retrieved": "2026-12-12",
+  "file": "wp-guthrie.html",
+  "sha256": "076ae9b84bb30d8fa64134e2119f7e1d3eec409ee01e98b705d6e8a911ac6ee7"
+ },
+ {
+  "id": "wp-haken",
+  "title": "Wikipedia, Wolfgang Haken",
+  "url": "https://en.wikipedia.org/wiki/Wolfgang_Haken",
+  "retrieved": "2026-12-12",
+  "file": "wp-haken.html",
+  "sha256": "2c8fd8e4ecd04a93bfb910375d78d8fd228538e511cfe4596d027f4eaaafdc1c"
+ },
+ {
+  "id": "wp-hales",
+  "title": "Wikipedia, Thomas Callister Hales",
+  "url": "https://en.wikipedia.org/wiki/Thomas_Callister_Hales",
+  "retrieved": "2026-12-12",
+  "file": "wp-hales.html",
+  "sha256": "c788750205d1ccc5493c479f7b51b4bfeee73c11a78da9d9fb61ff8b8b4a0a77"
+ },
+ {
+  "id": "wp-hilbert-problems",
+  "title": "Wikipedia, Hilbert's problems",
+  "url": "https://en.wikipedia.org/wiki/Hilbert%27s_problems",
+  "retrieved": "2026-12-12",
+  "file": "wp-hilbert-problems.html",
+  "sha256": "42b181293e84b2bc0c1a30c93963082aae55b158e716b9857dc033ba9c5ae51b"
+ },
+ {
+  "id": "wp-keller",
+  "title": "Wikipedia, Ott-Heinrich Keller",
+  "url": "https://en.wikipedia.org/wiki/Ott-Heinrich_Keller",
+  "retrieved": "2026-12-12",
+  "file": "wp-keller.html",
+  "sha256": "1b5b9dd346a654ffebe770ff6a90b0c328105a726887b9681f7203643fa3cbe9"
+ },
+ {
+  "id": "wp-kepler",
+  "title": "Wikipedia, Kepler conjecture",
+  "url": "https://en.wikipedia.org/wiki/Kepler_conjecture",
+  "retrieved": "2026-12-12",
+  "file": "wp-kepler.html",
+  "sha256": "36ec49f076fabc6a0b3b8eac57c6e10b3c87157a335f7ba3f21622588e02d8e0"
+ },
+ {
+  "id": "wp-lean",
+  "title": "Wikipedia, Lean (proof assistant)",
+  "url": "https://en.wikipedia.org/wiki/Lean_(proof_assistant)",
+  "retrieved": "2026-12-12",
+  "file": "wp-lean.html",
+  "sha256": "c1ce72f88cc5fc42b170a0b0b348ab42957b10eb259c4011d8a6d73803b94c53"
+ },
+ {
+  "id": "wp-nonsurveyable",
+  "title": "Wikipedia, Non-surveyable proof",
+  "url": "https://en.wikipedia.org/wiki/Non-surveyable_proof",
+  "retrieved": "2026-12-12",
+  "file": "wp-nonsurveyable.html",
+  "sha256": "ae40a18f3a68b5c872239013e05d63b368bf80026f46275d11ba4c4352d4c8d5"
+ },
+ {
+  "id": "wp-paley",
+  "title": "Wikipedia, Raymond Paley",
+  "url": "https://en.wikipedia.org/wiki/Raymond_Paley",
+  "retrieved": "2026-12-12",
+  "file": "wp-paley.html",
+  "sha256": "037c3be2412b9177ec0dff8e343696cda4fc54d9d235e03d913dea68749c0c91"
+ },
+ {
+  "id": "wp-paley-construction",
+  "title": "Wikipedia, Paley construction",
+  "url": "https://en.wikipedia.org/wiki/Paley_construction",
+  "retrieved": "2026-12-12",
+  "file": "wp-paley-construction.html",
+  "sha256": "0012bca3b648db6fa867afc53c9c113d2623ff9d29fdd7851076d422e7d9b77b"
+ },
+ {
+  "id": "wp-radziwill",
+  "title": "Wikipedia, Maksym Radziwiłł",
+  "url": "https://en.wikipedia.org/wiki/Maksym_Radziwi%C5%82%C5%82",
+  "retrieved": "2026-12-12",
+  "file": "wp-radziwill.html",
+  "sha256": "6770135e864e3dd3b4bdaac8ff3f81aebef9a781811ab527d10b3892da07f8ab"
+ },
+ {
+  "id": "wp-sarnak",
+  "title": "Wikipedia, Peter Sarnak",
+  "url": "https://en.wikipedia.org/wiki/Peter_Sarnak",
+  "retrieved": "2026-12-12",
+  "file": "wp-sarnak.html",
+  "sha256": "a55d175d6ef45e595344a47263461df5075a058663acb11e18836222df511fba"
+ },
+ {
+  "id": "wp-smale",
+  "title": "Wikipedia, Stephen Smale",
+  "url": "https://en.wikipedia.org/wiki/Stephen_Smale",
+  "retrieved": "2026-12-12",
+  "file": "wp-smale.html",
+  "sha256": "6a25830ec923c3ab8ab197c1e731f4c51d1f3cfbdfe2ee3f6b73d71eef55b86c"
+ },
+ {
+  "id": "wp-sylvester",
+  "title": "Wikipedia, James Joseph Sylvester",
+  "url": "https://en.wikipedia.org/wiki/James_Joseph_Sylvester",
+  "retrieved": "2026-12-12",
+  "file": "wp-sylvester.html",
+  "sha256": "3c6e7d694289b8154d5aed16344bd02eee353f518bacb087a509ef534ed55fac"
+ },
+ {
+  "id": "wp-tymoczko",
+  "title": "Wikipedia, Thomas Tymoczko",
+  "url": "https://en.wikipedia.org/wiki/Thomas_Tymoczko",
+  "retrieved": "2026-12-12",
+  "file": "wp-tymoczko.html",
+  "sha256": "8af4b34a45838f598ccf68c5c1062141c6bd786433d59e5572f0b064782f8629"
+ },
+ {
+  "id": "xena-checked",
+  "title": "K. Buzzard, Xena Project blog, 12 November 2026",
+  "url": "https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/",
+  "retrieved": "2026-12-12",
+  "file": "xena-checked.html",
+  "sha256": "6a3a7dc4f4d44de3b9395b9fd3a5ad0b1c8a9da8794d57942e441443d685b63a"
  }
 ]

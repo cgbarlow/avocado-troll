@@ -150,7 +150,8 @@ function boot(opts = {}) {
     addEventListener(type, fn) {
       const t = this.tag;
       const slider = t === 'canvas' && 'data-piece' in this.attrs && this.id && raws.some(e => e.tag === 'input' && e.attrs.type === 'range' && e.attrs['aria-controls'] === this.id);
-      const ok = (t === 'button' && type === 'click') || (t === 'summary' && type === 'click') || (['input', 'select', 'textarea'].includes(t) && (type === 'input' || type === 'change')) || (slider && POINTER.has(type));
+      const swipe = t === 'main' && ['pointerdown', 'pointerup', 'pointercancel'].includes(type);   // a swipe on the row of rooms does what the buttons do (third edition, amendment 1)
+      const ok = swipe || (t === 'button' && type === 'click') || (t === 'summary' && type === 'click') || (['input', 'select', 'textarea'].includes(t) && (type === 'input' || type === 'change')) || (slider && POINTER.has(type));
       if (!ok || typeof fn !== 'function') violations.push('a "' + type + '" listener on ' + t + '#' + this.id);
       listened.push({ tag: t, id: this.id, type });
       (this.handlers[type] = this.handlers[type] || []).push(fn);
@@ -1102,6 +1103,103 @@ test('on the page as published, every button that moves between rooms and screen
   const r = both(...ROOMS.map(r => counter(A, r[0], 1, 1)));
   return r !== true ? r : A.full.asked === 2 && A.full.left === 2 || 'Full screen was asked for ' + A.full.asked + ' times and left ' + A.full.left;
 }, 'G2');
+
+// ---------- step B: swiping, one button, where a picture aims, and a change of room ----------
+const touch = (G, type, ev) => (hall(G).handlers[type] || []).forEach(fn => fn(Object.assign({ pointerId: 1, pointerType: 'touch', clientX: 0, clientY: 0, target: { tagName: 'DIV' } }, ev || {})));
+const swipe = (G, dx, dy, from) => { touch(G, 'pointerdown', Object.assign({ clientX: 400, clientY: 300 }, from || {})); touch(G, 'pointerup', { clientX: 400 + dx, clientY: 300 + dy }); G.pump(20); };
+
+test('a swipe does what the buttons do: sideways to the next room or screen and back, up into a room’s words, down to its picture', () => {
+  const G = boot({ screens: { lights: 2, limits: 2 } });
+  const seen = [];
+  const note = () => { const w = where(G); seen.push(w.room + ':' + w.down[w.room] + ':' + w.page[w.room]); };
+  swipe(G, -120, 10); note();            // on: room two
+  swipe(G, 120, -10); note();            // back: room one
+  swipe(G, 5, -120); note();             // up: the words of room one
+  swipe(G, -120, 0); note();             // on: their second screen
+  swipe(G, 120, 0); note();              // back: their first
+  swipe(G, 0, 120); note();              // down: the picture
+  swipe(G, 120, 0); note();              // back from the first room: nowhere
+  if (!same(seen, ['1:0:0', '0:0:0', '0:1:0', '0:1:1', '0:1:0', '0:0:0', '0:0:0'])) return 'the swipes led to ' + seen.join(' ');
+  for (const id of ['lights-go', 'voices-go', 'ceiling-go', 'unread-go']) G.press(id);
+  seen.length = 0;
+  swipe(G, 0, -120); note();             // a room of words has nothing below it
+  swipe(G, -120, 0); note(); swipe(G, -120, 0); note(); swipe(G, 120, 0); note();
+  return same(seen, ['4:0:0', '4:0:1', '5:0:0', '4:0:1']) || 'in the rooms of words the swipes led to ' + seen.join(' ');
+}, 'G2');
+
+test('a touch that starts on a picture or a control is not a swipe; nor is a short one, a slanting one, one that was called off, or any drag of a mouse', () => {
+  const G = boot({ screens: { lights: 2 } });
+  const start = where(G);
+  for (const tag of ['CANVAS', 'INPUT', 'SELECT', 'TEXTAREA', 'BUTTON']) swipe(G, -200, 0, { target: { tagName: tag } });
+  swipe(G, -40, 0); swipe(G, -100, 80); swipe(G, 80, -100);
+  swipe(G, -200, 0, { pointerType: 'mouse' });
+  touch(G, 'pointerdown', { clientX: 400, clientY: 300 }); touch(G, 'pointercancel'); touch(G, 'pointerup', { clientX: 100, clientY: 300 }); G.pump(20);
+  return same(where(G), start) || 'the page moved to ' + JSON.stringify(where(G));
+}, 'G2');
+
+test('one button is enough: pressing whatever the last press left in hand walks every room and every screen of the two rooms of words, then starts again', () => {
+  let held = null;
+  const G = boot({ screens: { limits: 3, after: 2 }, patchEl: el => { el.focus = () => { held = el.id; }; } });
+  G.press('lights-go'); G.pump(20);
+  const seen = [];
+  for (let k = 0; k < 9 && held; k++) { const w = where(G); seen.push(held + '@' + w.room + ':' + w.page[w.room]); G.press(held); G.pump(20); }
+  const want = ['voices-go@1:0', 'ceiling-go@2:0', 'unread-go@3:0', 'limits-next@4:0', 'limits-next@4:1', 'limits-next@4:2', 'after-next@5:0', 'after-again@5:1', 'lights-go@0:0'];
+  return same(seen, want) || 'the walk was ' + seen.join(' ');
+}, 'G2');
+
+test('going back leaves “Back” in hand; going deeper leaves the next screen in hand, and its last screen leaves “Go on”', () => {
+  let held = null;
+  const G = boot({ screens: { voices: 2 }, patchEl: el => { el.focus = () => { held = el.id; }; } });
+  G.press('lights-go'); G.press('voices-go'); G.press('ceiling-before');
+  if (held !== 'voices-before') return 'after Back the hand held ' + held;
+  G.press('voices-before'); if (held !== 'lights-go') return 'in the first room, which has no Back, the hand held ' + held;
+  G.press('lights-go'); G.press('voices-deeper'); if (held !== 'voices-next') return 'after Go deeper the hand held ' + held;
+  G.press('voices-next'); G.press('voices-prev'); if (held !== 'voices-prev') return 'after Page back the hand held ' + held;
+  G.press('voices-next'); G.press('voices-next');
+  return held === 'voices-go' || 'back on the picture the hand held ' + held;
+}, 'G2');
+
+test('a change of room draws both pictures all the way across and no third; at rest only the room in view is drawn; nothing navigates', () => {
+  const idx = { 'lights-view': 0, 'voices-view': 1, 'ceiling-view': 2, 'unread-view': 3 }, ref = {};
+  const G = boot({ patchEl: el => { if (el.id in idx) el.getBoundingClientRect = () => { const left = idx[el.id] * 800 - (ref.G ? hall(ref.G).scrollLeft : 0); return { left, top: 0, right: left + 800, bottom: 400, width: 800, height: 400 }; }; } });
+  ref.G = G;
+  const count = () => Object.keys(idx).map(id => G.gls[id] ? G.gls[id].draws.length : 0);
+  const drew = n => { const a = count(); G.pump(n); const b = count(); return b.map((x, i) => x - a[i] > 0 ? 1 : 0).join(''); };
+  G.pump(5);
+  const rest = drew(3);
+  if (rest !== '1000') return 'at rest in room one the pictures drawn were ' + rest;
+  const across = [];
+  for (const f of [0.02, 0.25, 0.5, 0.75, 0.98]) { hall(G).scrollLeft = 800 * f; across.push(drew(1)); }
+  if (across.some(a => a !== '1100')) return 'part-way from room one to room two the pictures drawn were ' + across.join(' ');
+  G.press('lights-go'); G.pump(3);
+  const there = drew(2);
+  if (there !== '0100') return 'at rest in room two the pictures drawn were ' + there;
+  G.press('voices-go'); G.pump(3); across.length = 0;
+  for (const f of [2.02, 2.5, 2.98]) { hall(G).scrollLeft = 800 * f; across.push(drew(1)); }
+  if (across.some(a => a !== '0011')) return 'part-way from room three to room four the pictures drawn were ' + across.join(' ');
+  return G.reached.length === 0 || 'the page reached for ' + G.reached.join(', ');
+}, 'G3');
+
+test('each picture aims at the middle of what the glass leaves clear: above the rail on a wide screen, above the label where it runs the full width', () => {
+  const lay = (label, rail) => el => {
+    if (/-label$/.test(el.id)) el.getBoundingClientRect = () => label;
+    if (/-rail$/.test(el.id)) el.getBoundingClientRect = () => rail;
+    if (/-view$/.test(el.id)) el.getBoundingClientRect = () => ({ left: 0, top: 0, right: 800, bottom: 400, width: 800, height: 400 });
+  };
+  const lifts = G => {
+    G.pump(6);
+    const f = G.gls['lights-view'].uniforms.uFwd, m = G.gls['voices-view'].uniforms.uM, c = G.gls['ceiling-view'].uniforms.uM;
+    const dot = (q, r, s) => q[r] * q[s] + q[4 + r] * q[4 + s] + q[8 + r] * q[8 + s];
+    return [Math.sqrt(Math.max(0, f[0] * f[0] + f[1] * f[1] + f[2] * f[2] - 1)) * 1.7, dot(m, 1, 3) / dot(m, 3, 3), dot(c, 1, 3) / dot(c, 3, 3)];
+  };
+  const off = (got, want) => got.some(x => !(Math.abs(x - want) < 0.004)) ? got.map(x => x.toFixed(3)).join(' ') : '';
+  const wide = off(lifts(boot({ patchEl: lay({ left: 20, top: 200, right: 300, bottom: 330 }, { left: 20, top: 340, right: 780, bottom: 390 }) })), 0.15);
+  const phone = off(lifts(boot({ patchEl: lay({ left: 8, top: 180, right: 792, bottom: 300 }, { left: 8, top: 310, right: 792, bottom: 392 }) })), 0.55);
+  const none = off(lifts(boot({ patchEl: lay({ left: 0, top: 0, right: 0, bottom: 0 }, { left: 0, top: 0, right: 0, bottom: 0 }) })), 0);
+  if (wide) return 'on a wide screen with the rail over the bottom 60 of 400, the pictures were lifted by ' + wide + ', not 0.150';
+  if (phone) return 'with the label across the screen from 180 of 400 down, the pictures were lifted by ' + phone + ', not 0.550';
+  return !none || 'with no glass laid out, the pictures were lifted by ' + none;
+}, 'G1');
 
 // Run every handler and every queued frame once more with a plain event, so that code no test above
 // happened to reach still runs under the tripwires. What it prints is not judged here; errors are ignored.

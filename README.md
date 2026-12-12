@@ -15,12 +15,12 @@ The idea the page teaches is one sentence: **ask a machine for an answer you can
 
 ## Status
 
-**What is live** is the gallery in its first form: six rooms side by side, each filling the screen. The first four hold one live picture each, with a glass label and a rail of controls over it. "Go deeper" slides to that room's words: what the mathematics is for, and a check you run yourself. "Go on" moves to the next room. Nothing scrolls. Room five says what the page does not show, and "Go on" walks all of it before the last room.
+**What is live** is the gallery, part built: six rooms side by side, each filling the screen. The first four hold one live picture each, with a short glass label and a rail of controls over it. "Go deeper" slides to that room's words: the people who asked the question and who answered it, what the mathematics is for, and a check you run yourself. "Go on" moves to the next room; so does a swipe. Nothing scrolls. Room five says what the page does not show, and "Go on" walks all of it before the last room.
 
 `./verify` passes every criterion a program decides (A1 to A8, W1 to W4, W6), the honest marking of the claims about people, and every check of the gallery that exists. It still says **incomplete**, for two reasons it prints itself:
 
-- **The third edition is part built.** Its form is there. Owed: the people behind each question, "Try it yourself", a question still open in each room, what to learn next, the guide for parents, teachers and galleries, a licence, and looks on a real phone and a real wall display. `./verify` lists what is owed under G1 to G8 and prints PART, never PASS, for a criterion that is only part built.
-- **The independent review (B1) is open.** No review covers the page as it now is.
+- **The third edition is part built.** Built and checked: the rooms, the labels, the screens of words, swiping and one-button use, the people behind each question, a question still open in each of the first three rooms. Owed: "Try it yourself", what to learn next, the habit with an example from schoolwork, the guide for parents, teachers and galleries, a licence, and looks on a real phone and a real wall display. `./verify` lists what is owed under G1 to G8 and prints PART, never PASS, for a criterion that is only part built.
+- **The independent review (B1) is open.** No review covers the page as it now is. Whether each person's story is told fairly is for that review: a program cannot judge it.
 
 The gallery is written with a fourteen-year-old who likes mathematics in mind, and its aim is practical: a habit to use with any AI system, something learned, and something free for a parent, a teacher or a gallery to run. Its criteria were reviewed by the Council, changed by the owner's notes on the first prototype, and frozen before building ([third edition](docs/02-success-criteria.md)).
 
@@ -46,7 +46,7 @@ Most of that hypothesis is a claim about how people will react. Nothing run from
 - The three results are real, and every mathematical statement on the page has been recomputed by two independent checkers that agree on all 41 facts.
 - Every sentence on the page is recorded word for word in the ledger. Of its 120 statements that are not about people, 40 are checked by program, 50 are cited to an outside source with the exact supporting sentence (182 quotations, each found in the fetched copy of its source), and 30 are headings, instructions and the page speaking about itself, recorded but not checked.
 - The page's own code, run outside a browser, agrees with the checkers, and its real buttons print FAIL for every tampered input they were given (152 checks). The pictures are tested for what they ask to be drawn, not for how they look: looks are recorded by eye.
-- The verifier itself can fail: 257 deliberate faults were introduced one at a time, most of them first used against it by an independent reviewer, and it caught every one. That run was on the scrolling page. The self-test has not yet been run against the gallery's verifier.
+- The verifier itself can fail: deliberate faults are introduced one at a time, most of them first used against it by an independent reviewer, and it must catch each. On the scrolling page it caught 257 of 257. Against the gallery's first form it caught 248; the other nine could not run because the text they edit had moved. The self-test now has 285 cases, and its run against the page as it stands is not yet recorded here.
 - The page carries a Content-Security-Policy that stops it loading anything. A reviewer showed this does not stop navigation or WebRTC, so it is a partial guarantee.
 
 - The Riemann proof is disputed in print, and the page says so wherever it says the proof was checked.

@@ -78,7 +78,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 /* ---- the gallery ---- */
 html { height: 100%; }
 body { height: 100%; }
-main { height: 100%; display: flex; flex-direction: row; overflow: hidden; scroll-behavior: smooth; }
+main { height: 100%; display: flex; flex-direction: row; overflow: hidden; scroll-behavior: smooth; touch-action: pinch-zoom; }
 .room { flex: 0 0 100%; width: 100%; height: 100%; overflow: hidden; scroll-behavior: smooth; }
 .stage { height: 100%; display: grid; grid-template-columns: 100%; grid-template-rows: minmax(0, 1fr) auto; }
 canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--paper); image-rendering: auto; touch-action: none; cursor: grab; }
@@ -95,6 +95,11 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 .face h2 { font-family: var(--font-body); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -0.01em; line-height: 1.1; }
 .face p { font-size: 1.05rem; line-height: 1.5; }
 .face .note { font-size: 0.92rem; }
+.seen { color: var(--muted); }
+.pages > .people { max-width: 44rem; margin: 0 auto 1.3rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+.pages .people > * { margin-bottom: 0.9rem; }
+.pages .people > h3 { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
+.open { border-left: 3px solid var(--accent); padding-left: 0.8rem; }
 .sliders { flex: 3 1 22rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .sliders label { flex: 1 1 5.5rem; }
 .status { flex: 1 1 12rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
@@ -118,7 +123,7 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 /* the grid is a square as wide as its box: kept small enough to sit whole on one screen */
 .pages .gridbtn { max-width: 26rem; }
 @media (min-width: 1100px) { .pages { column-count: 2; } }
-@media (max-width: 640px) { .face { margin: 0.6rem 0.6rem 0.5rem; padding: 0.9rem 1rem; border-radius: 14px; } .face h2 { font-size: 1.4rem; } .face p { font-size: 0.95rem; line-height: 1.42; } .face .note { font-size: 0.85rem; } .rail { margin: 0 0.6rem 0.6rem; padding: 0.5rem 0.7rem; gap: 0.35rem 0.6rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.8rem; font-size: 0.85rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } }
+@media (max-width: 640px) { .face { margin: 0.5rem 0.5rem 0.4rem; padding: 0.7rem 0.85rem 0.75rem; border-radius: 14px; gap: 0.4rem; } .face h2 { font-size: 1.25rem; } .face p { font-size: 0.9rem; line-height: 1.38; } .face .note { font-size: 0.8rem; } .rail { margin: 0 0.5rem 0.5rem; padding: 0.45rem 0.6rem; gap: 0.3rem 0.5rem; border-radius: 14px; } .sliders label { flex: 1 1 4rem; } .nav button, .rail button { padding: 0.4rem 0.7rem; font-size: 0.8rem; } .nav, .rail .row { gap: 0.35rem; } .band, .reader > .nav { padding-left: 0.75rem; padding-right: 0.75rem; } .pages > p, .pages > h2, .pages > h3, .pages > ul, .pages > fieldset, .pages > .use, .pages > .people, .pages > section, .pages > footer { padding-left: 0.9rem; padding-right: 0.9rem; } }
 @media (min-width: 1800px) { .face { max-width: 44rem; margin: 2.5rem 2.5rem 1.2rem; padding: 2rem 2.4rem; } .face p { font-size: 1.35rem; } .face h2 { font-size: 2.6rem; } }
 </style>
 </head>
@@ -126,14 +131,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 <main>
 
 <section class="room piece" id="piece-lights">
-  <div class="stage" data-claim="text.lights"><canvas class="view" id="lights-view" data-piece="lights" role="img" aria-label="Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."></canvas>
-    <div class="face">
+  <div class="stage" data-claim="text.lights"><canvas class="view" id="lights-view" data-piece="lights" role="img" aria-describedby="lights-seen" aria-label="Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."></canvas>
+    <div class="face" id="lights-label">
       <h2 data-claim="text.lights">Three lights. One place.</h2>
-      <p data-claim="lights.what">A recipe moves every point in space, and never folds or flattens it. The picture unfolds into three curved sheets: every point the recipe sends onto one flat sheet. The three lights are different points that it sends to the very same spot. For 87 years nobody knew if such a recipe could do that.</p>
+      <p data-claim="lights.what">A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen.</p>
       <p class="note" data-claim="lights.credit">Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system.</p>
-      <p class="note" data-claim="lights.notshown">Not shown: why it works. Heights are squeezed.</p>
+      <p class="note" data-claim="lights.notshown">Not shown: why it works; heights are squeezed.</p>
     </div>
-    <div class="rail">
+    <div class="rail" id="lights-rail">
       <p class="status" id="lights-status" role="status" data-claim="out.nogl"></p>
       <div class="sliders" data-claim="text.lights">
           <label>Turn<input type="range" id="lights-turn" aria-controls="lights-view" min="0" max="360" step="1" value="0"></label>
@@ -149,6 +154,21 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
     <div class="band"><h1 data-claim="page.name">Wild, and exact</h1><p class="label" data-claim="text.lights">Three lights. One place.</p><p class="count" id="lights-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="lights-pages">
 <p class="lead" data-claim="page.opening">Four pictures from the mathematics of 2026, drawn on your device. Each looks wild and hides something exact. Go deeper in any room to see what it is for.</p>
+<p class="seen" id="lights-seen" data-claim="lights.seen">The picture, in words. A dark room, seen from one side. Three curved sheets hang in it, like glass. Crossing lines of blue, pink and gold light run over them. Three white lights sit on the sheets. The sheets start as one flat cut and unfold. They are every point that the recipe sends onto one flat sheet.</p>
+<div class="people" id="people-lights">
+    <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <p data-claim="lights.people.kraus">Ludwig Kraus wrote the question down in 1884, for recipes with two inputs. He gave a proof in the same paper, and the proof was wrong. His paper lay unnoticed until a search found it in 2025.</p>
+    <p data-claim="lights.people.keller">Ott-Heinrich Keller (1906–1990), a German mathematician, asked it in 1939 for any number of inputs. For most of a century he was thought to be the first to ask.</p>
+    <p data-claim="lights.people.abhyankar">Shreeram Abhyankar (1930–2012) made the question famous: it is hard, yet it can be stated with little more than calculus. His wife, quoted in a biography, said he “fell in love with mathematics as soon as he learned to count”. A colleague, quoted there too, gave his motto: never to use a result whose proof he had not read.</p>
+    <p data-claim="lights.people.tried">Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century.</p>
+    <p data-claim="lights.people.doubt">Some doubted it. In 1997 Arno van den Essen ended a lecture by asking his listeners to decide: “do you BElieve or not BElieve”? Tzuong-Tsieng Moh, who worked on it from 1971 to 1978, wrote that for three or more inputs there was “hardly any evidence” that it was true.</p>
+    <p data-claim="lights.people.answer">On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system.</p>
+    <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
+    <p data-claim="lights.people.how">How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear.</p>
+    <p data-claim="lights.people.vasiu">Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. Alpöge later said the three should get credit for their groundwork.</p>
+    <p data-claim="lights.people.after">Others moved fast. Within days there was a whole family of such recipes, and a reason for them drawn from geometry.</p>
+    <p class="open" data-claim="lights.open">Still open: the same question for recipes with two inputs. Nobody has answered it.</p>
+  </div>
 <div class="use" id="use-lights">
       <h3 data-claim="text.use">What is it for?</h3>
       <div class="part" data-part="now">
@@ -214,14 +234,15 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
 
 <section class="room piece" id="piece-voices">
-  <div class="stage" data-claim="text.voices"><canvas class="view" id="voices-view" data-piece="voices" role="img" aria-label="A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."></canvas>
-    <div class="face">
+  <div class="stage" data-claim="text.voices"><canvas class="view" id="voices-view" data-piece="voices" role="img" aria-describedby="voices-seen" aria-label="A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."></canvas>
+    <div class="face" id="voices-label">
       <h2 data-claim="text.voices">Four ragged voices. One level line.</h2>
-    <p data-claim="voices.what">Each colour is one string of 166 beads, drawn as the strength of each rhythm in it. None is smooth. Stacked, all 165 towers stop at one height: 668. Flip one bead and the line breaks.</p>
-    <p class="note" data-claim="voices.credit">These strings build a grid of size 668, found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude in August 2026.</p>
-    <p class="note" data-claim="voices.notshown">Not shown: the grid itself. The picture is rounded; the line under it uses whole numbers.</p>
+    <p data-claim="voices.what">Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668.</p>
+    <p data-claim="voices.why">Such strings build a grid of that size; in 2014 none was known.</p>
+    <p class="note" data-claim="voices.credit">Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026.</p>
+    <p class="note" data-claim="voices.notshown">Not shown: the grid; the picture is rounded.</p>
     </div>
-    <div class="rail">
+    <div class="rail" id="voices-rail">
       <div class="row" data-claim="text.voices">
       <button type="button" id="voices-again">Stack them again</button>
       <button type="button" class="quiet" id="voices-flip">Flip one bead</button>
@@ -240,6 +261,20 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   <div class="reader">
     <div class="band"><p class="label" data-claim="text.voices">Four ragged voices. One level line.</p><p class="count" id="voices-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="voices-pages">
+<p class="seen" id="voices-seen" data-claim="voices.seen">The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks.</p>
+<div class="people" id="people-voices">
+    <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <p data-claim="voices.people.sylvester">James Joseph Sylvester (1814–1897) built the first such grids in 1867. He also coined the word “matrix”. He was refused a university degree because he was Jewish.</p>
+    <p data-claim="voices.people.hadamard">Jacques Hadamard (1865–1963) proved in 1893 how large a certain number worked out from a grid can be. The grids that reach his limit now carry his name. He built two more himself, of sizes 12 and 20.</p>
+    <p data-claim="voices.people.paley">Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip.</p>
+    <p data-claim="voices.people.computers">After that the grids were found a size at a time. In 1962 three researchers, Baumert, Golomb and Hall, found size 92 with a computer.</p>
+    <p data-claim="voices.people.gap">In 2005 Hadi Kharaghani and Behruz Tayfeh-Rezaie published a grid of size 428. From then on, 668 was the smallest size for which nobody had one.</p>
+    <p data-claim="voices.people.answer">In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle announced grids for all twelve missing sizes below 2000, size 668 among them. Of Claude's part, the source says only that it “assisted”.</p>
+    <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
+    <p data-claim="voices.people.method">They gave the grids but not how the grids were found. Epoch AI, which keeps a list of such problems, marked this one “solved by AI” for now. It said it will change that if the people turn out to have supplied the main ideas.</p>
+    <p data-claim="voices.people.checked">Other mathematicians then checked all twelve grids and studied how they are built. Checking them, they wrote, “is a matrix multiplication”.</p>
+    <p class="open" data-claim="voices.open">Still open: is there such a grid for every size that is a multiple of 4? Nobody knows.</p>
+  </div>
 <div class="use" id="use-voices">
     <h3 data-claim="text.use">What is it for?</h3>
     <div class="part" data-part="now">
@@ -314,14 +349,14 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
 
 <section class="room piece" id="piece-ceiling">
-  <div class="stage" data-claim="text.ceiling"><canvas class="view" id="ceiling-view" data-piece="ceiling" role="img" aria-label="A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."></canvas>
-    <div class="face">
+  <div class="stage" data-claim="text.ceiling"><canvas class="view" id="ceiling-view" data-piece="ceiling" role="img" aria-describedby="ceiling-seen" aria-label="A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."></canvas>
+    <div class="face" id="ceiling-label">
       <h2 data-claim="text.ceiling">A million numbers. One ceiling.</h2>
-    <p data-claim="ceiling.what">Each light is a whole number, lifted by how richly it divides. The rings are a limit set in 1984. If one number past 5040 ever reached them, the Riemann hypothesis would be false.</p>
-    <p class="note" data-claim="ceiling.credit">Levent Alpöge, with Claude, posted a proof that none ever will, in November 2026. Machines accept it. No mathematician has read it through. Not everyone accepts it.</p>
-    <p class="note" data-claim="ceiling.notshown">Not shown: numbers past a million. Heights above the rings are squeezed.</p>
+    <p data-claim="ceiling.what">Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false.</p>
+    <p class="note" data-claim="ceiling.credit">Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it.</p>
+    <p class="note" data-claim="ceiling.notshown">Not shown: numbers past a million; heights squeezed.</p>
     </div>
-    <div class="rail">
+    <div class="rail" id="ceiling-rail">
       <p class="status" id="ceiling-status" role="status" aria-live="polite" data-claim="out.ceiling out.nogl"></p>
     <div class="sliders" data-claim="text.ceiling">
         <label>Turn<input type="range" id="ceiling-turn" aria-controls="ceiling-view" min="0" max="360" step="1" value="20"></label>
@@ -335,6 +370,23 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   <div class="reader">
     <div class="band"><p class="label" data-claim="text.ceiling">A million numbers. One ceiling.</p><p class="count" id="ceiling-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="ceiling-pages">
+<p class="seen" id="ceiling-seen" data-claim="ceiling.seen">The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs.</p>
+<div class="people" id="people-ceiling">
+    <h3 data-claim="text.people">The people: who asked, and who answered</h3>
+    <p data-claim="ceiling.people.riemann">Bernhard Riemann (1826–1866) made the claim in 1859, in a paper on how many primes there are below a given number. He wrote that it was “very probable”, and that he had put the search for a proof aside “after some fleeting futile attempts”.</p>
+    <p data-claim="ceiling.people.hadamard">Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”.</p>
+    <p data-claim="ceiling.people.hilbert">In 1900 David Hilbert (1862–1943) put it on his famous list of open problems. He is reported to have said that if he woke after a thousand years, his first question would be: “Has the Riemann hypothesis been proved?”</p>
+    <p data-claim="ceiling.people.ramanujan">Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough.</p>
+    <p data-claim="ceiling.people.selberg">Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false.</p>
+    <p data-claim="ceiling.people.robin">In 1984 Guy Robin proved the link that this room draws: the limit holds for every number past 5040 exactly when Riemann's claim is true.</p>
+    <p data-claim="ceiling.people.answer">On 20 November 2026 Levent Alpöge released a proof written for machines to check. He called the problem “the sacred object in mathematics for me since my childhood”.</p>
+    <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
+    <p data-claim="ceiling.people.parts">On who did what, his own account is that he guided the work to the right setting, “and then Claude began to leave me in awe”. A newspaper, as Wikipedia reports it, wrote that Claude did not work on its own.</p>
+    <p data-claim="ceiling.people.objection">Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”.</p>
+    <p data-claim="ceiling.people.timing">Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false.</p>
+    <p data-claim="ceiling.people.checked">The two bodies that look after the checking language said they have “full confidence” that the proof is correct. The Clay Mathematics Institute said that the journey to “rigorous human understanding will undoubtedly be arduous”.</p>
+    <p class="open" data-claim="ceiling.open">Still open: why. Daniel Litt, a mathematician quoted in The Conversation, put it in two lines. The proof “is exceedingly likely to be correct”, and “No human understands it yet.”</p>
+  </div>
 <div class="use" id="use-ceiling">
     <h3 data-claim="text.use">What is it for?</h3>
     <div class="part" data-part="now">
@@ -425,12 +477,12 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
 </section>
 
 <section class="room piece" id="piece-unread">
-  <div class="stage" data-claim="text.unread"><canvas class="view" id="unread-view" data-closing="unread" role="img" aria-label="A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."></canvas>
-    <div class="face">
+  <div class="stage" data-claim="text.unread"><canvas class="view" id="unread-view" data-closing="unread" role="img" aria-describedby="unread-seen" aria-label="A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."></canvas>
+    <div class="face" id="unread-label">
       <h2 data-claim="unread.what">17,374,215 lines. One light each.</h2>
-    <p data-claim="unread.what">A proof of Riemann's 167-year-old claim. Machines accept every line. No mathematician has read it through. Not everyone accepts it.</p>
+    <p data-claim="unread.what">A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it.</p>
     </div>
-    <div class="rail">
+    <div class="rail" id="unread-rail">
       <p class="status" id="unread-status" role="status" data-claim="out.nogl"></p>
       <div class="nav" data-claim="text.rooms"><button type="button" class="quiet" id="unread-full">Full screen</button><button type="button" class="quiet" id="unread-before">Back</button><button type="button" class="quiet" id="unread-deeper">Go deeper</button><button type="button" id="unread-go">Go on</button><span class="where">Room four of six</span></div>
     </div>
@@ -438,6 +490,21 @@ canvas.view { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; min-height: 0
   <div class="reader">
     <div class="band"><p class="label" data-claim="unread.what">17,374,215 lines. One light each.</p><p class="count" id="unread-count" role="status" data-claim="out.screen"></p></div>
     <div class="leaf"><div class="pages" id="unread-pages">
+<p class="seen" id="unread-seen" data-claim="unread.seen">The picture, in words. A few lights in the dark, seen from just above. The view rises. More and more lights come into sight, row on row, until they are a road of light that runs to the horizon. Each light is one line of the proof.</p>
+<div class="people" id="people-unread">
+    <h3 data-claim="text.people">The people: who checked, and who objects</h3>
+    <p data-claim="unread.people.guthrie">In 1852 Francis Guthrie (1831–1899) was colouring a map of the counties of England. He noticed that four colours were enough. Is that so for every map?</p>
+    <p data-claim="unread.people.appel">In 1976 Kenneth Appel (1932–2013) and Wolfgang Haken (1928–2022) proved that it is, with 1200 hours of computer time. It was the first major result with a proof that other mathematicians could not check directly.</p>
+    <p data-claim="unread.people.laurel">People still checked what they could. Appel's daughter Laurel, his son said, found some 800 mistakes, most of which she could fix herself.</p>
+    <p data-claim="unread.people.tymoczko">The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.</p>
+    <p data-claim="unread.people.formal">In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.</p>
+    <p data-claim="unread.people.moura">The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil.</p>
+    <p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>
+    <p data-claim="unread.people.buzzard">Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed.</p>
+    <p data-claim="unread.people.radziwill">Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”.</p>
+    <p data-claim="unread.people.sarnak">Wikipedia reports Peter Sarnak, of the Institute for Advanced Study, as calling the proof a victory for people and AI working together. It reports him as stressing human understanding too, and as worried that AI companies could come to own theorems.</p>
+    <p data-claim="unread.people.hariharan">Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.</p>
+  </div>
 <div class="use" id="use-method">
     <h3 data-claim="text.use">What is checking by machine for?</h3>
     <div class="part" data-part="now">
@@ -1561,6 +1628,7 @@ var Core = (function () {
     return dpr;
   }
   function mul(a, b) { var o = new Float32Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function lifted(m, lift) { if (lift) for (var c = 0; c < 4; c++) m[c * 4 + 1] += lift * m[c * 4 + 3]; return m; }   // the same view, moved up the screen
   function persp(fov, asp, nr, fr) { var f = 1 / Math.tan(fov / 2), o = new Float32Array(16); if (asp < 1) f *= asp; o[0] = f / asp; o[5] = f; o[10] = (fr + nr) / (nr - fr); o[11] = -1; o[14] = 2 * fr * nr / (nr - fr); return o; }
   function look(e, c) {                          // y is up
     var f = [c[0] - e[0], c[1] - e[1], c[2] - e[2]], fl = Math.hypot(f[0], f[1], f[2]); f = [f[0] / fl, f[1] / fl, f[2] / fl];
@@ -1590,7 +1658,7 @@ var Core = (function () {
     var slider = $('lights-morph'), sliderHeld = false;
     slider.addEventListener('input', function () { sliderHeld = true; cam.dirty = true; });
     var pace = pacer(0.35), t0 = null, centre = [0, 0, 1.55];
-    return { canvas: canvas, cam: cam, draw: function (now) {
+    return { canvas: canvas, cam: cam, draw: function (now, lift) {
       if (t0 === null) t0 = now;
       var t = still ? 0 : now - t0;
       pace.tick(now); fit(gl, canvas, pace.value);
@@ -1607,7 +1675,8 @@ var Core = (function () {
       var right = [fwd[1], -fwd[0], 0], rl = Math.hypot(right[0], right[1]) || 1; right = [right[0] / rl, right[1] / rl, 0];
       var up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
       gl.uniform2f(U.uRes, canvas.width, canvas.height);
-      gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, fwd);
+      var aim = (lift || 0) * canvas.height / Math.min(canvas.width, canvas.height) / 1.7;
+      gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, [fwd[0] - up[0] * aim, fwd[1] - up[1] * aim, fwd[2] - up[2] * aim]);
       gl.uniform1f(U.uTheta, thetaOf(x)); gl.uniform1f(U.uTwinX, x); gl.uniform1f(U.uMorph, morph);
       gl.uniform1f(U.uRoom, Math.max(1, cam.dist / 5.6)); gl.uniform1f(U.uBeat, still ? 0.5 : Math.pow(0.5 + 0.5 * Math.sin(t * 2.4), 6));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1694,7 +1763,7 @@ var Core = (function () {
     redraw = function () { blend = 0; floorBeads(); cam.dirty = true; };
     restack = function () { t0 = null; rebuilt = -1; cam.dirty = true; };
     floorBeads(); report();
-    return { canvas: canvas, cam: cam, arrive: function () { restack(); }, busy: function () { return blend < 1 || rebuilt < 4; }, draw: function (now) {
+    return { canvas: canvas, cam: cam, arrive: function () { restack(); }, busy: function () { return blend < 1 || rebuilt < 4; }, draw: function (now, lift) {
       if (t0 === null) t0 = now;
       var dpr = fit(gl, canvas, 1), t = now - t0;
       // three layers rise briskly; the last one takes its time, so the level top is seen arriving
@@ -1704,7 +1773,7 @@ var Core = (function () {
       if (rise !== rebuilt) { towers(rise); rebuilt = rise; }
       if (!cam.held && !still && now - cam.touched > 4) cam.yaw += 0.0016;
       var eye = orbitEye(cam, 0.45);
-      gl.uniformMatrix4fv(U.uM, false, mul(persp(0.72, canvas.width / canvas.height, 0.05, 60), look(eye, [0, 0.42, 0])));
+      gl.uniformMatrix4fv(U.uM, false, lifted(mul(persp(0.72, canvas.width / canvas.height, 0.05, 60), look(eye, [0, 0.42, 0])), lift));
       gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uPx, 2.6 * dpr * Math.min(1.6, 3.7 / cam.dist));
       gl.clearColor(0.016, 0.024, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       bind(tri); gl.drawArrays(gl.TRIANGLES, 0, counts.tri);
@@ -1748,13 +1817,13 @@ var Core = (function () {
     var toSliders = steer('ceiling', cam, { tilt: [-0.44, 1.5], dist: [0.5, 12], turn: -1 });
     var pace = pacer(0.12), shownCount = -1;
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    return { canvas: canvas, cam: cam, draw: function (now) {
+    return { canvas: canvas, cam: cam, draw: function (now, lift) {
       if (!placed) place();
       pace.tick(now);
       var dpr = fit(gl, canvas, 1);
       if (!cam.held && !still && now - cam.touched > 4) cam.yaw += 0.0012;
       var eye = orbitEye(cam, 0.7);
-      gl.uniformMatrix4fv(U.uM, false, mul(persp(0.72, canvas.width / canvas.height, 0.05, 80), look(eye, [0, 0.7, 0])));
+      gl.uniformMatrix4fv(U.uM, false, lifted(mul(persp(0.72, canvas.width / canvas.height, 0.05, 80), look(eye, [0, 0.7, 0])), lift));
       gl.clearColor(0.016, 0.024, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       var count = Math.round(bright + (all - bright) * pace.value);
       if (count !== shownCount) { shownCount = count; say(status, [['', 'placed', { shown: commas(count), all: commas(all), over: over, last: last }]]); }
@@ -1776,7 +1845,7 @@ var Core = (function () {
     var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var U = uniforms(gl, prog, ['uRes', 'uEye', 'uRight', 'uUp', 'uFwd', 'uTan']);
     var TAN = Math.tan(27 * Math.PI / 180), RISE = 30, t0 = null, pace = pacer(0.4);
-    return { canvas: canvas, cam: { dirty: true }, arrive: function () { t0 = null; }, draw: function (now) {
+    return { canvas: canvas, cam: { dirty: true }, arrive: function () { t0 = null; }, draw: function (now, lift) {
       if (t0 === null) t0 = now;
       pace.tick(now); fit(gl, canvas, pace.value);
       var t = still ? RISE : now - t0, u = Math.min(1, t / RISE), e = ease(u);
@@ -1788,7 +1857,8 @@ var Core = (function () {
       var right = [-fwd[2], 0, fwd[0]], rl = Math.hypot(right[0], right[2]) || 1; right = [right[0] / rl, 0, right[2] / rl];
       var up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
       if (up[1] < 0) { up = [-up[0], -up[1], -up[2]]; right = [-right[0], -right[1], -right[2]]; }
-      gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up); gl.uniform3fv(U.uFwd, fwd);
+      gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up);
+      var aim = (lift || 0) * TAN; gl.uniform3fv(U.uFwd, [fwd[0] - up[0] * aim, fwd[1] - up[1] * aim, fwd[2] - up[2] * aim]);
       gl.uniform1f(U.uTan, TAN);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } };
@@ -1800,7 +1870,7 @@ var Core = (function () {
     var piece;
     try { piece = entry[1](); } catch (err) { say($(entry[0] + '-status'), [['', 'nogl']]); return; }
     if (!piece) return;                            // Four Voices without graphics: its line and buttons still work
-    piece.wide = 0; piece.tall = 0; running.push(piece);
+    piece.wide = 0; piece.tall = 0; piece.lift = 0; piece.glass = [$(entry[0] + '-label'), $(entry[0] + '-rail')]; running.push(piece);
   });
   function frame() {
     var now = seconds();
@@ -1809,9 +1879,14 @@ var Core = (function () {
       if (box.bottom <= 0 || box.top >= document.documentElement.clientHeight || box.right <= 0 || box.left >= document.documentElement.clientWidth) { piece.away = true; return; }   // out of sight: draw nothing
       if (piece.away && piece.arrive && Math.abs(box.left) < 2) { piece.away = false; piece.arrive(); }
       if (wide !== piece.wide || tall !== piece.tall) { piece.wide = wide; piece.tall = tall; piece.cam.dirty = true; }
+      // aim at the middle of what the glass leaves clear: above the label where it runs the full width, as on a phone, or else above the rail
+      var lb = piece.glass[0].getBoundingClientRect(), rb = piece.glass[1].getBoundingClientRect();
+      var clear = (lb.right - lb.left > 0.7 * wide ? lb.top : rb.top) - box.top;
+      var lift = tall > 0 && clear > 0 && clear < tall ? Math.min(0.8, (tall - clear) / tall) : 0;
+      if (Math.abs(lift - piece.lift) > 0.002) { piece.lift = lift; piece.cam.dirty = true; }
       if (still && !piece.cam.dirty && !(piece.busy && piece.busy())) return;      // reduced motion: hold still until touched
       piece.cam.dirty = false;
-      piece.draw(now);
+      piece.draw(now, piece.lift);
     });
     requestAnimationFrame(frame);
   }
@@ -1869,19 +1944,45 @@ var Core = (function () {
       });
     }
     function go(i) { at = Math.max(0, Math.min(rooms.length - 1, i)); rooms.forEach(function (x) { x.deep = x.wall; }); place(); }   // every room is left on its picture
+    function deeper(s) { s.deep = true; s.page = 0; place(); }
+    function rise(s) { s.deep = false; place(); }
+    function turn(s, i, by) {             // one screen of words on or back; past either end of them, the picture, or for a room of words the room beside it
+      if (by > 0 ? s.page < screens(s) - 1 : s.page > 0) { s.page += by; place(); }
+      else if (s.wall) go(i + by); else rise(s);
+    }
+    // one button is enough: the press that moves the visitor leaves the next thing to press under the same finger
+    function hold(way) {
+      var s = rooms[at], last = at === rooms.length - 1 && s.page >= screens(s) - 1;
+      var kind = way > 0 ? (last ? 'again' : s.deep ? 'next' : 'go') : s.deep ? 'prev' : s.kinds.indexOf('before') >= 0 ? 'before' : 'go';
+      $(s.name + '-' + kind).focus({ preventScroll: true });
+    }
     function press(s, kind, fn) { if (s.kinds.indexOf(kind) >= 0) $(s.name + '-' + kind).addEventListener('click', fn); }
     rooms.forEach(function (s, i) {
-      press(s, 'go', function () { go(i + 1); });
-      press(s, 'ahead', function () { go(i + 1); });
-      press(s, 'before', function () { go(i - 1); });
-      press(s, 'deeper', function () { s.deep = true; s.page = 0; place(); });
-      press(s, 'top', function () { s.deep = false; place(); });
-      press(s, 'next', function () { if (s.page < screens(s) - 1) { s.page++; place(); } else if (s.wall) go(i + 1); else { s.deep = false; place(); } });
-      press(s, 'prev', function () { if (s.page > 0) { s.page--; place(); } else if (s.wall) go(i - 1); else { s.deep = false; place(); } });
-      press(s, 'again', function () { rooms.forEach(function (x) { x.deep = x.wall; x.page = 0; }); go(0); });
+      press(s, 'go', function () { go(i + 1); hold(1); });
+      press(s, 'ahead', function () { go(i + 1); hold(1); });
+      press(s, 'before', function () { go(i - 1); hold(-1); });
+      press(s, 'deeper', function () { deeper(s); hold(1); });
+      press(s, 'top', function () { rise(s); hold(1); });
+      press(s, 'next', function () { turn(s, i, 1); hold(1); });
+      press(s, 'prev', function () { turn(s, i, -1); hold(-1); });
+      press(s, 'again', function () { rooms.forEach(function (x) { x.deep = x.wall; x.page = 0; }); go(0); hold(1); });
       press(s, 'full', function () {
         if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
       });
+    });
+    // a swipe does what the buttons do. A picture keeps its own drag and every control its own touch; a mouse never swipes, it marks words
+    var from = null;
+    hall.addEventListener('pointerdown', function (ev) {
+      var tag = ev.target.tagName;
+      from = ev.pointerType === 'mouse' || tag === 'CANVAS' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' ? null : [ev.clientX, ev.clientY];
+    });
+    hall.addEventListener('pointercancel', function () { from = null; });
+    hall.addEventListener('pointerup', function (ev) {
+      if (!from) return;
+      var dx = ev.clientX - from[0], dy = ev.clientY - from[1], s = rooms[at];
+      from = null;
+      if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (s.deep) turn(s, at, dx < 0 ? 1 : -1); else go(at + (dx < 0 ? 1 : -1)); }
+      else if (Math.abs(dy) >= 60 && Math.abs(dy) > 2 * Math.abs(dx) && !s.wall) { if (dy < 0 && !s.deep) deeper(s); else if (dy > 0 && s.deep) rise(s); }
     });
     // keep every screen squared up: after a change of size, or when the Tab key pulls a control into view
     var seen = '', quiet = 0;

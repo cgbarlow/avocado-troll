@@ -413,3 +413,11 @@ The owner has turned GitHub Pages on, serving the root of the `main` branch, and
 ## Council review of this edition
 
 Eighteen objections, numbered 43 to 60 in [03-council.md](03-council.md). All accepted; one (57) as an option and not a requirement. The owner then saw the first prototype, and the four notes above were written in. One of them reverses part of objection 46, and says so. Frozen under the tag `criteria-v3-frozen`.
+
+## Amendments to the third edition
+
+Made 2026-12-12, while building. Neither was made to let a failing check pass: each settles how a frozen criterion is decided where the edition had left it open, or where two of its rules met.
+
+1. **Swiping needs the row of rooms to listen for a touch.** G2 requires that going on, going back and going deeper work by swiping. Amendment 6 to the first edition allowed handlers only on native controls, and on a picture only where a slider does the same job. So one more place may listen, and only this one: the row of rooms (`main`), for a pointer going down, coming up and being called off. In return: a swipe may do only what a named button does, by calling the same function; a touch that starts on a picture or on any control is not a swipe, and nor is a short one, a slanting one or any drag of a mouse; and a test proves each of those. To tell what was touched, the code may read the tag name of the touched thing and nothing else about it. `./verify` still refuses every other use of an event's target, and the self-test breaks each part of this.
+2. **How G1's limit on the label is counted.** "At most three sentences and a line of credit, at most 60 words" is counted like this. Every word on the label counts toward the 60, the heading included. The heading and the line of credit are not counted as sentences. The line that says what is not shown is counted as one. Where a result is disputed, the line of credit carries that, so that the three sentences stay for the picture.
+3. **G2's "by keyboard" is met by the native buttons**, which the Tab key reaches and Enter presses, and by this: every press that moves the visitor leaves the next thing to press in hand, so that one button walks the whole experience and then starts it again. Arrow keys are not added. They would need a listener on the whole page, and nothing in G2 asks for more than the buttons give.

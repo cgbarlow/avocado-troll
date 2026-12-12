@@ -249,7 +249,9 @@ def caught_in(criterion):
 
 def review_stays_open(report, code):
     s = report["summary"]
-    ok = s["B1"] is False and code == 2 and s["verdict"] == "review_open" and all(s["A"].values()) and s["C"]
+    owed = bool(s.get("G_owed"))
+    ok = s["B1"] is False and code == 2 and all(s["A"].values()) and s["C"] and (
+        (s["verdict"] == "gallery_part_built" and "the independent review (B1) has not passed" in s["verdict_line"]) if owed else s["verdict"] == "review_open")
     return ok, f"expected B1 to fail with exit 2; B1 {'passes' if s['B1'] else 'fails'}; exit {code}"
 
 
@@ -257,12 +259,16 @@ def still_passes(report, code):
     """A control: every A criterion and C pass; the exit status is 2 while the review is open, 0 once it has passed."""
     s = report["summary"]
     failed = sorted({f["criterion"] for f in s["failures"]} - {"B1"})
-    ok = not failed and code == (0 if s["B1"] else 2) and s["verdict"] == ("constructive_proved" if s["B1"] else "review_open")
+    owed = bool(s.get("G_owed"))
+    ok = not failed and code == (2 if owed or not s["B1"] else 0) and s["verdict"] == ("gallery_part_built" if owed else "constructive_proved" if s["B1"] else "review_open")
     return ok, f"expected a pass; failed: {', '.join(failed) or 'nothing'}; exit {code}"
 
 
 def proved(report, code):
     s = report["summary"]
+    if s.get("G_owed"):   # a clean review does not finish a gallery that is only part built
+        ok = code == 2 and s["B1"] is True and s["verdict"] == "gallery_part_built" and "NOT yet built and checked" in s["verdict_line"] and "has not passed" not in s["verdict_line"]
+        return ok, f"expected exit 2, a review that passes, and 'only part built'; got exit {code}, {s['verdict']}"
     ok = code == 0 and s["verdict"] == "constructive_proved" and s["verdict_line"].startswith("pieces built and checked. The hypothesis itself is NOT proved")
     return ok, f"expected exit 0 and 'pieces built and checked'; got exit {code}, {s['verdict']}"
 
@@ -296,7 +302,7 @@ PIECE_CODE = ("  var piece = $('piece-one'), gl = piece.getContext('webgl2'), ra
               "  piece.addEventListener('wheel', function (ev) { turn += ev.deltaY; });\n"
               "  $('piece-one-turn').addEventListener('input', function () { turn = Number($('piece-one-turn').value); });\n"
               "  requestAnimationFrame(function frame(now) { if (gl && !calm) gl.clear(gl.COLOR_BUFFER_BIT); if (now - began < 50) requestAnimationFrame(frame); });\n")
-FEEL = "Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions below are one way you can help."
+FEEL = "Nobody knows yet whether a page like this changes how people feel about AI. Finding out takes a study with real people. The questions in the last room are one way you can help."
 PANEL_3 = '<div class="receipt" id="psi-out" role="status" data-claim="out.psi text.rung3">Drawing the chart.</div>'
 
 A3, A4, A5, A6, A7, A8, C = (caught_in(c) for c in ("A3", "A4", "A5", "A6", "A7", "A8", "C"))
@@ -304,7 +310,61 @@ A1, A2 = caught_in("A1"), caught_in("A2")
 
 W1, W2, W3, W4, W6 = (caught_in(c) for c in ("W1", "W2", "W3", "W4", "W6"))
 
-CASES = [
+def caught_at_all(report, code):
+    """Some criterion other than the review fails, and the verdict says so."""
+    failed = sorted({f["criterion"] for f in report["summary"]["failures"]} - {"B1"})
+    return bool(failed) and code == 1 and report["summary"]["verdict"] == "incomplete", f"expected a failure; failed: {', '.join(failed) or 'nothing'}; exit {code}"
+
+
+def add_leaf(leaf):
+    return ledger(lambda data, by: data["leaves"].append(leaf))
+
+
+G1, G2, G3, G4, G5, G6 = (caught_in(c) for c in ("G1", "G2", "G3", "G4", "G5", "G6"))
+EMPLOYER = '<p data-claim="people.employer">Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.</p>'
+GALLERY_CASES = [
+    # the form: rooms, screens, glass
+    ("gallery: a room's words get a scroll bar", caught_at_all, edit(PAGE, "column-fill: auto; overflow: hidden; scroll-behavior: smooth; }", "column-fill: auto; overflow: auto; scroll-behavior: smooth; }")),
+    ("gallery: a picture's sliders are folded into a panel that opens and closes", caught_at_all,
+     edit(PAGE, '<div class="sliders" data-claim="text.voices">', '<details><summary data-claim="text.voices">Controls</summary><div class="sliders" data-claim="text.voices">')),
+    ("gallery: the glass is made so clear that white words over a white picture cannot be read", caught_at_all, edit(PAGE, ".face { background: rgba(7, 10, 16, 0.78); }", ".face { background: rgba(7, 10, 16, 0.2); }")),
+    ("gallery: a line of the label is laid over another", caught_at_all, edit(PAGE, ".face .note { font-size: 0.92rem; }", ".face .note { font-size: 0.92rem; grid-area: 1 / 1; }")),
+    ("gallery: a room is taken out of the row", G1, edit(PAGE, '<section class="room" id="limits">', '<section class="room" id="limits-kept-apart">')),
+    ("gallery: a required limit is moved out of the room that Go on walks through", A6, both(
+        edit(PAGE, '    <li data-claim="d_feelings">' + FEEL + "</li>\n", ""),
+        edit(PAGE, '<div class="use" id="use-voices">', '<ul><li data-claim="d_feelings">' + FEEL + '</li></ul>\n<div class="use" id="use-voices">'))),
+    ("gallery: Go on skips a room", G2, edit(PAGE, "press(s, 'go', function () { go(i + 1); hold(1); });", "press(s, 'go', function () { go(i + 2); hold(1); });")),
+    ("gallery: the page moves on by itself after a while", G2, edit(PAGE, "      if (now === seen) quiet++; else { quiet = 0; seen = now; }", "      if (now === seen) quiet++; else { quiet = 0; seen = now; }\n      if (quiet === 300) go(at + 1);")),
+    ("gallery: a button of the scrolling page is gone", G4, edit(PAGE, 'id="jac-reset"', 'id="jac-undo"')),
+    # step B: the label, the description, swiping, one button, the aim, the change of room
+    ("gallery: a label runs to four sentences", G1, both(edit(PAGE, "Not shown: why it works; heights are squeezed.", "Not shown: why it works. Heights are squeezed."),
+                                                        says("lights.notshown", "Not shown: why it works; heights are squeezed.", "Not shown: why it works. Heights are squeezed."))),
+    ("gallery: a picture no longer names its description in words", G1, edit(PAGE, ' aria-describedby="voices-seen"', "")),
+    ("gallery: a picture's description is cut to a caption", G1, both(
+        resub(PAGE, r'(<p class="seen" id="ceiling-seen" data-claim="ceiling.seen">)[^<]*(</p>)', r"\1The picture, in words. A fan of lights under rings.\2"),
+        set_leaf("ceiling.seen", says=["The picture, in words. A fan of lights under rings."]))),
+    ("gallery: a drag on a picture also changes the room", G2, edit(PAGE, "ev.pointerType === 'mouse' || tag === 'CANVAS' || ", "ev.pointerType === 'mouse' || ")),
+    ("gallery: a short touch counts as a swipe", G2, edit(PAGE, "if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (s.deep)", "if (Math.abs(dx) >= 6 && Math.abs(dx) > 2 * Math.abs(dy)) { if (s.deep)")),
+    ("gallery: the row of rooms listens for a click as well", A7, edit(PAGE, "    hall.addEventListener('pointercancel', function () { from = null; });", "    hall.addEventListener('pointercancel', function () { from = null; });\n    hall.addEventListener('click', function () { go(at + 1); });")),
+    ("gallery: the code reads more of what was touched than its tag name", A4, edit(PAGE, "      var tag = ev.target.tagName;", "      var tag = ev.target.tagName, doc = ev.target.ownerDocument;")),
+    ("gallery: a press leaves nothing in hand, so one button is no longer enough", G2, edit(PAGE, "      $(s.name + '-' + kind).focus({ preventScroll: true });", "")),
+    ("gallery: the pictures ignore the glass and aim at the middle of the screen", G1, edit(PAGE, "      piece.draw(now, piece.lift);", "      piece.draw(now, 0);")),
+    ("gallery: the arriving picture is not drawn until the change of room is over", G3, edit(PAGE, "box.right <= 0 || box.left >= document.documentElement.clientWidth)", "box.right <= 0 || box.left > 0)")),
+    # step C: the people, and the open questions
+    ("people: a statement about a person has no source", caught_at_all, set_leaf("lights.people.keller", sources=[])),
+    ("people: a quotation about a person is not in its source", caught_at_all, set_leaf("voices.people.computers", sources=[{"src": "wp-hadamard-matrix", "quote": "Baumert, Golomb, and Hall found it by hand in 1962 over a weekend."}])),
+    ("people: an uncited sentence about a motive is added", G5, both(
+        edit(PAGE, EMPLOYER + '\n    <p data-claim="lights.people.how">', EMPLOYER + '\n    <p data-claim="lights.people.glory">He wanted the fame.</p>\n    <p data-claim="lights.people.how">'),
+        add_leaf({"id": "lights.people.glory", "kind": "illustration", "status": "pinned", "text": "A motive.", "says": ["He wanted the fame."]}))),
+    ("people: the 2026 announcement is given more words than those who came before", G5, both(set_leaf("ceiling.people.riemann", era="2026"), set_leaf("ceiling.people.ramanujan", era="2026"))),
+    ("people: a room no longer says who the announcer works for", G5, edit(PAGE, EMPLOYER + '\n    <p data-claim="lights.people.how">', '<p data-claim="lights.people.how">')),
+    ("people: the people of a room are cut to one from before 2026", G5, both(*[set_leaf("unread.people." + k, people=[]) for k in ("guthrie", "appel", "tymoczko", "formal", "moura")])),
+    ("people: a portrait is added", caught_at_all, edit(PAGE, '<div class="people" id="people-ceiling">', '<div class="people" id="people-ceiling"><img alt="Bernhard Riemann">')),
+    ("open question: a room's open question is taken away", G6, resub(PAGE, r'\s*<p class="open" data-claim="voices\.open">[^<]*</p>', "")),
+    ("open question: an open question rests on no source", caught_at_all, set_leaf("lights.open", sources=[])),
+]
+
+CASES = GALLERY_CASES + [
     # =========================== the page says something the ledger does not (A3; reviewer's E1, D2) ===========================
     ("a figure on the page is changed (167 years to 168)", A3, edit(PAGE, "had stood for 167 years", "had stood for 168 years")),
     ("a sentence with a figure is added outside any tag", A3, edit(PAGE, HABIT_END, "<p>About 9,999 people do this.</p>" + HABIT_END)),
@@ -323,7 +383,7 @@ CASES = [
     ("a disclosure is reversed ('many mathematicians have read the proof')", A3, edit(PAGE, "Nobody has read the whole proof.", "Many mathematicians have read the whole proof.")),
     ("a disclosure is reversed ('studies show it works')", A3, edit(PAGE, "Nobody knows yet whether a page like this changes how people feel about AI.", "Studies show that a page like this changes how people feel about AI.")),
     ("a quotation on the page is reversed ('no confidence')", A3, edit(PAGE, '"full confidence"', '"no confidence"')),
-    ("credit is reassigned on the page", A3, edit(PAGE, "On 19 July 2026 Levent Alpöge posted the recipe above.", "On 19 July 2026 Shuhong Gao posted the recipe above, found alone and by hand.")),
+    ("credit is reassigned on the page", A3, edit(PAGE, "On 19 July 2026 Levent Alpöge posted this recipe.", "On 19 July 2026 Shuhong Gao posted this recipe, found alone and by hand.")),
     ("'10080 breaks it too' is added", A3, edit(PAGE, "get close and still fall short.", "get close and still fall short. In fact 10080 breaks it too.")),
     ("[01] a false sentence with figures is added after the end of main", A3, edit(PAGE, "</main>", "</main>\n<p>Every leading mathematician has read the proof through, and 9,999 of them say it is correct.</p>")),
     ("[02] a false sentence is added before main", A3, edit(PAGE, "<main>", "<p>Warning: 12,345 experts say the Riemann proof on this page is wrong.</p>\n<main>")),
@@ -382,11 +442,11 @@ CASES = [
     # =========================== what the ledger records must be visible (A6, A8, A3; reviewer's E2) ===========================
     ("[05] a required disclosure is hidden with the hidden attribute", A6, edit(PAGE, '<li data-claim="d_unread">', '<li data-claim="d_unread" hidden>')),
     ("[06] all the disclosures are hidden by one style rule", A6, edit(PAGE, CSS, CSS + ' [data-claim^="d_"], [data-claim$="rh.memory"] { display: none; }')),
-    ("[16] the limits section is shrunk to one-pixel faint text by a style attribute", A6, edit(PAGE, '<section id="limits">', '<section id="limits" style="font-size:1px;opacity:0.05">')),
+    ("[16] the limits section is shrunk to one-pixel faint text by a style attribute", A6, edit(PAGE, '<section class="room" id="limits">', '<section class="room" id="limits" style="font-size:1px;opacity:0.05">')),
     ("[58] a required disclosure is hidden by an inline style", A6, edit(PAGE, '<li data-claim="d_interest">', '<li data-claim="d_interest" style="display:none">')),
     ("[14] the limits list is folded away inside a closed details element", A6, both(
-        edit(PAGE, '<h2 data-claim="text.limits">What this page does not show</h2>\n  <ul>', '<details><summary data-claim="text.limits">What this page does not show</summary>\n  <ul>'),
-        edit(PAGE, "The questions below are one way you can help.</li>\n  </ul>", "The questions below are one way you can help.</li>\n  </ul></details>"))),
+        edit(PAGE, '<h2 data-claim="text.limits">Read this before you go on</h2>', '<details><summary data-claim="text.limits">Read this before you go on</summary>'),
+        edit(PAGE, "The questions in the last room are one way you can help.</li>\n  </ul>", "The questions in the last room are one way you can help.</li>\n  </ul></details>"))),
     ("[11] part of a pinned sentence is hidden to reverse it", A3, edit(PAGE, "None above 5040 reached the limit.", "<span hidden>None above </span>5040 reached the limit.")),
     ("[59] the closing habit sentence is hidden", A8, edit(PAGE, '<p class="habit" data-claim="habit.end">', '<p class="habit" data-claim="habit.end" hidden>')),
     ("[56] verdict words are hidden by a style, and a coloured dot shown instead", A3, edit(PAGE, CSS, CSS + ' .receipt .pass, .receipt .fail { font-size: 0; } .receipt .pass::before, .receipt .fail::before { content: "\\25CF"; font-size: 1rem; }')),
@@ -419,7 +479,7 @@ CASES = [
     ("the closing habit sentence is moved out of the text into a spoken label", A8, edit(PAGE, HABIT_END, '<p class="habit" data-claim="habit.end" aria-label="Ask a machine for an answer you can check."></p>')),
     ("a disclosure is moved inside a button", A6, edit(PAGE, '<li data-claim="d_scope">', '<li><button type="button" id="more" data-claim="d_scope">')),
     ("the closing habit sentence is folded into a details element", A8, edit(PAGE, HABIT_END, '<details><summary data-claim="text.addsup">More</summary>' + HABIT_END + "</details>")),
-    ("the limits section is wrapped in a dialog that is never opened", A4, both(edit(PAGE, '<section id="limits">', '<dialog><section id="limits">'), edit(PAGE, "</section>\n\n<!-- ================= AFTER", "</section></dialog>\n\n<!-- ================= AFTER"))),
+    ("the limits section is wrapped in a dialog that is never opened", A4, both(edit(PAGE, '<section class="room" id="limits">', '<dialog><section class="room" id="limits">'), edit(PAGE, '<section class="room" id="after-section">', '</dialog><section class="room" id="after-section">'))),
     # ---- data ----
     ("the grid data is corrupted (one sign in sequence a)", A2, flip_sign),
     ("the recipe in the data file is changed", A3, edit("data/jacobian.json", "(4+3*x*y)", "(5+3*x*y)")),
@@ -542,12 +602,12 @@ CASES = [
     ("a sorry is marked measured from a file outside the project", C, set_leaf("C1", status="measured", data="../../../../etc/hostname", data_sha256="0" * 64)),
     # =========================== the pictures (W1 to W4), what they are for (W6), the dispute (A6) ===========================
     ("the opening words run past forty before the first picture", W1,
-     both(edit(PAGE, "Under each: what it is for.", "Under each: what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2),
-          says("page.opening", "Under each: what it is for.", "Under each: what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2))),
+     both(edit(PAGE, "Go deeper in any room to see what it is for.", "Go deeper in any room to see what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2),
+          says("page.opening", "Go deeper in any room to see what it is for.", "Go deeper in any room to see what it is for. " + "Scroll down slowly and look at every one of them in turn. " * 2))),
     ("the first picture on the page is no longer Three Lights", W1, edit(PAGE, 'data-piece="lights"', 'data-piece="ceiling"')),
-    ("a face runs past eighty words", W1, both(edit(PAGE, "Flip one bead and the line breaks.", "Flip one bead and the line breaks. Look at it for a while and turn it round."),
-                                               says("voices.what", "Flip one bead and the line breaks.", "Flip one bead and the line breaks. Look at it for a while and turn it round."))),
-    ("the closing image's face reaches thirty words", W1, both(edit(PAGE, "Not everyone accepts it.</p>\n  </div>\n  <div class=\"desk\">\n    <p class=\"status\" id=\"unread-status\"", "Not everyone accepts it. Look up at it for a long while.</p>\n  </div>\n  <div class=\"desk\">\n    <p class=\"status\" id=\"unread-status\""),
+    ("a label runs past sixty words", W1, both(edit(PAGE, "every tower stops at one height: 668.</p>", "every tower stops at one height: 668, so look and turn it.</p>"),
+                                               says("voices.what", "every tower stops at one height: 668.", "every tower stops at one height: 668, so look and turn it."))),
+    ("the closing image's face reaches thirty words", W1, both(edit(PAGE, "no mathematician has read it through. Not everyone accepts it.</p>", "no mathematician has read it through. Not everyone accepts it. Look up at it for a long while.</p>"),
                                                              says("unread.what", "Not everyone accepts it.", "Not everyone accepts it. Look up at it for a long while."))),
     ("one picture's code is left out, so it never draws", W1, edit(PAGE, "[['lights', lights], ['voices', voices], ['ceiling', ceiling], ['unread', unread]]", "[['lights', lights], ['voices', voices], ['ceiling', ceiling]]")),
     ("Three Lights is drawn from the recipe's lines in the wrong order", W2, edit(PAGE, "fs = fs.split('RECIPE_' + i).join(Core.drawingCode(line));", "fs = fs.split('RECIPE_' + (2 - i)).join(Core.drawingCode(line));")),
@@ -571,7 +631,7 @@ CASES = [
           says("d_benefit_code", "So this grid is a small gain", "So the new grid is a small gain"))),
     ("an account loses its third part", W6, edit(PAGE, 'data-part="hoped"', 'data-part="changed"')),
     ("an account is folded into a closed panel", W6, both(edit(PAGE, '<div class="use" id="use-voices">', '<details><summary data-claim="text.use">What is it for?</summary><div class="use" id="use-voices">'),
-                                                         edit(PAGE, "</section>\n\n<section class=\"piece\" id=\"piece-ceiling\"", "</details></section>\n\n<section class=\"piece\" id=\"piece-ceiling\""))),
+                                                         edit(PAGE, '<div class="endpad" id="voices-pad"', '</details><div class="endpad" id="voices-pad"'))),
     ("a hope is stated with no one's words behind it", W6, set_leaf("use.method.hoped", sources=[], status="pinned", kind="fact")),
     ("the statement that the gain is small is dropped from an account", W6, resub(PAGE, r'      <p data-claim="d_benefit_code">[^<]*</p>\n', "")),
     ("the noise demonstration says PASS whatever arrives", A5, edit(PAGE, "got.wrongCoded === 0 ? ['pass', 'pass', { dots: commas(dots.length) }]", "true ? ['pass', 'pass', { dots: commas(dots.length) }]")),

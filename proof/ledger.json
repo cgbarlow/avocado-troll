@@ -1825,7 +1825,7 @@
    "says": [
     "Three lights. One place.",
     "Turn Tilt Distance Unfold",
-    "Three lights. One place. A recipe moves every point in space, and never folds or flattens it. The picture unfolds into three curved sheets: every point the recipe sends onto one flat sheet. The three lights are different points that it sends to the very same spot. For 87 years nobody knew if such a recipe could do that. Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. Not shown: why it works. Heights are squeezed. Turn Tilt Distance Unfold Full screen Go deeper Go on Room one of six",
+    "Three lights. One place. A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen. Posted by Levent Alpöge, July 2026. Credited to Claude, an AI system. Not shown: why it works; heights are squeezed. Turn Tilt Distance Unfold Full screen Go deeper Go on Room one of six",
     "Three curved sheets of glass in a dark room, covered in crossing lines of blue, pink and gold light. Three white lights sit on them."
    ]
   },
@@ -1846,7 +1846,7 @@
     "K['jac.strand_samples'] == K['jac.axis_samples']"
    ],
    "says": [
-    "A recipe moves every point in space, and never folds or flattens it. The picture unfolds into three curved sheets: every point the recipe sends onto one flat sheet. The three lights are different points that it sends to the very same spot. For 87 years nobody knew if such a recipe could do that."
+    "A recipe moves every point in space and never folds or flattens it, yet these three lights are different points that it sends to one spot. For 87 years nobody knew if that could happen."
    ]
   },
   {
@@ -1873,7 +1873,16 @@
    "status": "pinned",
    "text": "What Three Lights leaves out and how it is distorted.",
    "says": [
-    "Not shown: why it works. Heights are squeezed."
+    "Not shown: why it works; heights are squeezed."
+   ]
+  },
+  {
+   "id": "lights.seen",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "Three Lights described in words, for a visitor who cannot see it.",
+   "says": [
+    "The picture, in words. A dark room, seen from one side. Three curved sheets hang in it, like glass. Crossing lines of blue, pink and gold light run over them. Three white lights sit on the sheets. The sheets start as one flat cut and unfold. They are every point that the recipe sends onto one flat sheet."
    ]
   },
   {
@@ -1987,7 +1996,7 @@
     "Four ragged voices. One level line.",
     "Stack them again Flip one bead Put it back",
     "Turn Tilt Distance",
-    "Four ragged voices. One level line. Each colour is one string of 166 beads, drawn as the strength of each rhythm in it. None is smooth. Stacked, all 165 towers stop at one height: 668. Flip one bead and the line breaks. These strings build a grid of size 668, found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude in August 2026. Not shown: the grid itself. The picture is rounded; the line under it uses whole numbers. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six",
+    "Four ragged voices. One level line. Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668. Such strings build a grid of that size; in 2014 none was known. Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026. Not shown: the grid; the picture is rounded. Stack them again Flip one bead Put it back Turn Tilt Distance Full screen Back Go deeper Go on Room two of six",
     "A ring of towers. Each tower is four coloured blocks of ragged heights. Every tower ends at the same level."
    ]
   },
@@ -1995,10 +2004,9 @@
    "id": "voices.what",
    "kind": "fact",
    "status": "checked",
-   "text": "The four sequences have 166 entries. The four power spectra are ragged, and at each of the 165 non-zero frequencies they add up to exactly 668. No single sign change keeps that.",
+   "text": "The four sequences have 166 entries. The four power spectra are ragged, and at each non-zero frequency they add up to exactly 668. No single sign change keeps that.",
    "values": {
     "166": "(K['had.level'] + K['had.paf_totals'][0]) // 4",
-    "165": "(K['had.level'] + K['had.paf_totals'][0]) // 4 - 1",
     "668": "K['had.level']"
    },
    "asserts": [
@@ -2012,16 +2020,42 @@
     "float(K['had.flip_example'][0]) < K['had.level'] < float(K['had.flip_example'][1])"
    ],
    "says": [
-    "Each colour is one string of 166 beads, drawn as the strength of each rhythm in it. None is smooth. Stacked, all 165 towers stop at one height: 668. Flip one bead and the line breaks."
+    "Each colour is a string of 166 beads, shown as its rhythms, and every tower stops at one height: 668."
+   ]
+  },
+  {
+   "id": "voices.why",
+   "kind": "fact",
+   "status": "checked",
+   "text": "The four sequences build a Hadamard matrix of order 668 (both checkers decide this). By 2014 no Hadamard matrix of order 668 was known: it heads the list of the twelve unknown orders below 2000.",
+   "values": {
+    "2014": "quote"
+   },
+   "asserts": [
+    "K['had.bad_pairs'] == 0",
+    "K['had.entries_ok'] is True",
+    "K['had.order'] == K['had.level']"
+   ],
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "By 2014, there were 12 multiples of 4 less than 2000 for which no Hadamard matrix of that order was known."
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "They are: 668, 716, 892"
+    }
+   ],
+   "says": [
+    "Such strings build a grid of that size; in 2014 none was known."
    ]
   },
   {
    "id": "voices.credit",
    "kind": "fact",
    "status": "checked",
-   "text": "The four sequences build the order-668 grid, announced in August 2026 by Alpöge, Voinov and Reynolds-Haertle with Claude.",
+   "text": "The order-668 grid was announced in August 2026 by Alpöge, Voinov and Reynolds-Haertle with Claude.",
    "values": {
-    "668": "K['had.order']",
     "2026": "quote"
    },
    "asserts": [
@@ -2035,7 +2069,7 @@
     }
    ],
    "says": [
-    "These strings build a grid of size 668, found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude in August 2026."
+    "Found by Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle with Claude, August 2026."
    ]
   },
   {
@@ -2044,7 +2078,16 @@
    "status": "pinned",
    "text": "What Four Voices leaves out and how it is distorted.",
    "says": [
-    "Not shown: the grid itself. The picture is rounded; the line under it uses whole numbers."
+    "Not shown: the grid; the picture is rounded."
+   ]
+  },
+  {
+   "id": "voices.seen",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "Four Voices described in words, for a visitor who cannot see it.",
+   "says": [
+    "The picture, in words. A ring of towers stands on a dark floor. Each tower is four blocks, one on top of the other, in four colours. The blocks are ragged: their heights jump from tower to tower. Yet every tower ends at the same level, so the top of the ring is flat. Flip one bead and that level line breaks."
    ]
   },
   {
@@ -2196,7 +2239,7 @@
    "says": [
     "A million numbers. One ceiling.",
     "Turn Tilt Distance",
-    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. The rings are a limit set in 1984. If one number past 5040 ever reached them, the Riemann hypothesis would be false. Levent Alpöge, with Claude, posted a proof that none ever will, in November 2026. Machines accept it. No mathematician has read it through. Not everyone accepts it. Not shown: numbers past a million. Heights above the rings are squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six",
+    "A million numbers. One ceiling. Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false. Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it. Not shown: numbers past a million; heights squeezed. Turn Tilt Distance Full screen Back Go deeper Go on Room three of six",
     "A wide fan of a million points of light under thin rings of glass. A few white points near the middle rise above the rings. No others reach them."
    ]
   },
@@ -2204,9 +2247,8 @@
    "id": "ceiling.what",
    "kind": "fact",
    "status": "checked",
-   "text": "Each number is drawn at the height of its divisor sum over Robin's 1984 limit. Up to a million, the 26 numbers that reach the limit all lie at or below 5040.",
+   "text": "Each number is drawn at the height of its divisor sum over Robin's limit. Up to a million, the 26 numbers that reach the limit all lie at or below 5040. Robin's inequality past 5040 is equivalent to the Riemann hypothesis, which a newspaper calls one of the most famous problems in higher mathematics.",
    "values": {
-    "1984": "quote",
     "5040": "quote"
    },
    "asserts": [
@@ -2218,10 +2260,14 @@
     {
      "src": "gh-robin1984",
      "quote": "Lean 4 formalization of Robin's 1984 equivalence between the Riemann hypothesis and the divisor-sum inequality above 5040."
+    },
+    {
+     "src": "tartan",
+     "quote": "The Riemann Hypothesis is one of the most famous problems in higher math"
     }
    ],
    "says": [
-    "Each light is a whole number, lifted by how richly it divides. The rings are a limit set in 1984. If one number past 5040 ever reached them, the Riemann hypothesis would be false."
+    "Each light is a whole number, lifted by how richly it divides. If one past 5040 ever reached the rings, the famous Riemann hypothesis would be false."
    ]
   },
   {
@@ -2259,7 +2305,7 @@
     }
    ],
    "says": [
-    "Levent Alpöge, with Claude, posted a proof that none ever will, in November 2026. Machines accept it. No mathematician has read it through. Not everyone accepts it."
+    "Proof posted by Levent Alpöge, with Claude, November 2026: machines accept it, nobody has read it all, some dispute it."
    ]
   },
   {
@@ -2268,7 +2314,16 @@
    "status": "pinned",
    "text": "What The Ceiling leaves out and how it is distorted.",
    "says": [
-    "Not shown: numbers past a million. Heights above the rings are squeezed."
+    "Not shown: numbers past a million; heights squeezed."
+   ]
+  },
+  {
+   "id": "ceiling.seen",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The Ceiling described in words, for a visitor who cannot see it.",
+   "says": [
+    "The picture, in words. A wide fan of points of light, one for each whole number up to a million. Thin rings of glass hang above them: the rings are the limit. A few white points near the middle rise above the rings. No others reach them, however far out the fan runs."
    ]
   },
   {
@@ -2406,7 +2461,7 @@
    "status": "pinned",
    "text": "The closing picture: the description a screen reader gives of it.",
    "says": [
-    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line. No mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six",
+    "17,374,215 lines. One light each. A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it. Full screen Back Go deeper Go on Room four of six",
     "A few lights in the dark. The view rises, and they become a road of light that runs to the horizon."
    ]
   },
@@ -2442,7 +2497,7 @@
    ],
    "says": [
     "17,374,215 lines. One light each.",
-    "A proof of Riemann's 167-year-old claim. Machines accept every line. No mathematician has read it through. Not everyone accepts it."
+    "A proof of Riemann's 167-year-old claim. Machines accept every line; no mathematician has read it through. Not everyone accepts it."
    ]
   },
   {
@@ -2460,6 +2515,15 @@
    ],
    "says": [
     "The last picture: the lights sit in a block 2,141 long, 541 wide and 15 deep. That shape is our choice. Far lights blur into one glow."
+   ]
+  },
+  {
+   "id": "unread.seen",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The Unread described in words, for a visitor who cannot see it.",
+   "says": [
+    "The picture, in words. A few lights in the dark, seen from just above. The view rises. More and more lights come into sight, row on row, until they are a road of light that runs to the horizon. Each light is one line of the proof."
    ]
   },
   {
@@ -2635,6 +2699,1111 @@
    "status": "sorry",
    "text": "It helps: people go on to ask for answers they can check (H1).",
    "discharge": "Two weeks later, at least 30% of those reached say they have since asked an AI for a checkable answer, or checked one, because of this."
+  },
+  {
+   "id": "text.people",
+   "kind": "illustration",
+   "status": "pinned",
+   "text": "The headings of the layers about people.",
+   "says": [
+    "The people: who asked, and who answered",
+    "The people: who checked, and who objects"
+   ]
+  },
+  {
+   "id": "people.employer",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude.",
+   "sources": [
+    {
+     "src": "wp-rh-proof",
+     "quote": "Alpöge is a mathematician with a background in number theory who has been employed by artificial intelligence company Anthropic since 2024."
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "assisted by Anthropic's AI model Claude"
+    }
+   ],
+   "says": [
+    "Levent Alpöge, who announced all three results, works for Anthropic, the company that makes Claude."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "lights.people.kraus",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Ludwig Kraus wrote the question down in 1884, for recipes with two inputs. He gave a proof in the same paper, and the proof was wrong. His paper lay unnoticed until a search found it in 2025.",
+   "values": {
+    "1884,": "quote",
+    "2025": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "The Jacobian conjecture was originally formulated without being named in two dimensions by Ludwig Kraus in 1884, who gave a flawed proof in the same paper."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "until a 2025 search of the zbMATH database revealed that the two-dimensional case had already been stated by Kraus"
+    }
+   ],
+   "says": [
+    "Ludwig Kraus wrote the question down in 1884, for recipes with two inputs. He gave a proof in the same paper, and the proof was wrong. His paper lay unnoticed until a search found it in 2025."
+   ],
+   "era": "before",
+   "people": [
+    "Ludwig Kraus"
+   ]
+  },
+  {
+   "id": "lights.people.keller",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Ott-Heinrich Keller (1906–1990), a German mathematician, asked it in 1939 for any number of inputs. For most of a century he was thought to be the first to ask.",
+   "values": {
+    "1906": "quote",
+    "1990": "quote",
+    "1939": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-keller",
+     "quote": "Eduard Ott-Heinrich Keller (22 June 1906 - 5 December 1990) was a German mathematician"
+    },
+    {
+     "src": "wp-keller",
+     "quote": "He formulated the celebrated problem which is now called the Jacobian conjecture in 1939."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "For nearly a century, Keller was considered to be the first person to formulate the conjecture"
+    }
+   ],
+   "says": [
+    "Ott-Heinrich Keller (1906–1990), a German mathematician, asked it in 1939 for any number of inputs. For most of a century he was thought to be the first to ask."
+   ],
+   "era": "before",
+   "people": [
+    "Ott-Heinrich Keller"
+   ]
+  },
+  {
+   "id": "lights.people.abhyankar",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Shreeram Abhyankar (1930–2012) made the question famous: it is hard, yet it can be stated with little more than calculus. His wife, quoted in a biography, said he “fell in love with mathematics as soon as he learned to count”. A colleague, quoted there too, gave his motto: never to use a result whose proof he had not read.",
+   "values": {
+    "1930": "quote",
+    "2012": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-abhyankar",
+     "quote": "Shreeram Shankar Abhyankar (22 July 1930 - 2 November 2012) was an Indian American mathematician"
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "widely publicized by Abhyankar as an example of a difficult question in algebraic geometry that can be understood using little beyond a knowledge of calculus"
+    },
+    {
+     "src": "mt-abhyankar",
+     "quote": "Ram fell in love with mathematics as soon as he learned to count"
+    },
+    {
+     "src": "mt-abhyankar",
+     "quote": "One of his motto was never to use a result whose proof he had not read."
+    }
+   ],
+   "says": [
+    "Shreeram Abhyankar (1930–2012) made the question famous: it is hard, yet it can be stated with little more than calculus. His wife, quoted in a biography, said he “fell in love with mathematics as soon as he learned to count”. A colleague, quoted there too, gave his motto: never to use a result whose proof he had not read."
+   ],
+   "era": "before",
+   "people": [
+    "Shreeram Abhyankar"
+   ]
+  },
+  {
+   "id": "lights.people.tried",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century.",
+   "values": {
+    "1998": "quote",
+    "1930": "quote"
+   },
+   "sources": [
+    {
+     "src": "conv-jacobian",
+     "quote": "the Jacobian conjecture has been the subject of many claimed proofs, including by Beniamino Segre and Wolfgang Gröbner, two famed 20th-century mathematicians"
+    },
+    {
+     "src": "essen-believe",
+     "quote": "Since that time many people have worked on this problem and several false proofs were published."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "The Jacobian conjecture is number 16 in Stephen Smale's 1998 list of Mathematical Problems for the Next Century."
+    },
+    {
+     "src": "wp-smale",
+     "quote": "Stephen Smale (born July 15, 1930) is an American mathematician"
+    }
+   ],
+   "says": [
+    "Many people claimed a proof, among them two famous mathematicians, Beniamino Segre and Wolfgang Gröbner. Several published proofs were false. In 1998 Stephen Smale (born 1930) put the question on his list of problems for the next century."
+   ],
+   "era": "before",
+   "people": [
+    "Stephen Smale",
+    "Beniamino Segre",
+    "Wolfgang Gröbner"
+   ]
+  },
+  {
+   "id": "lights.people.doubt",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Some doubted it. In 1997 Arno van den Essen ended a lecture by asking his listeners to decide: “do you BElieve or not BElieve”? Tzuong-Tsieng Moh, who worked on it from 1971 to 1978, wrote that for three or more inputs there was “hardly any evidence” that it was true.",
+   "values": {
+    "1997": "quote",
+    "1971": "quote",
+    "1978,": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "Arno van den Essen in 1997, Tzuong-Tsieng Moh in 1998, and Edward Formanek in 2011 all hypothesized that the conjecture could be true in two dimensions and false in the general case."
+    },
+    {
+     "src": "essen-believe",
+     "quote": "Now it is up to you to decide: do you BElieve or not BElieve the Jacobian Conjecture?"
+    },
+    {
+     "src": "moh-jacobian",
+     "quote": "From 1971 to 1978, we concentrated on this conjecture and established several results."
+    },
+    {
+     "src": "moh-jacobian",
+     "quote": "However, there is hardly any evidence for them to be true!"
+    }
+   ],
+   "says": [
+    "Some doubted it. In 1997 Arno van den Essen ended a lecture by asking his listeners to decide: “do you BElieve or not BElieve”? Tzuong-Tsieng Moh, who worked on it from 1971 to 1978, wrote that for three or more inputs there was “hardly any evidence” that it was true."
+   ],
+   "era": "before",
+   "people": [
+    "Arno van den Essen",
+    "Tzuong-Tsieng Moh"
+   ]
+  },
+  {
+   "id": "lights.people.answer",
+   "kind": "fact",
+   "status": "cited",
+   "text": "On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system.",
+   "values": {
+    "19": "quote",
+    "2026": "quote",
+    "1992": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "On July 19, 2026, mathematician and Anthropic employee Levent Alpöge presented an explicit counterexample to the conjecture in three-dimensional space which he credited to the AI model Claude Fable 5."
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "Born in 1992, he grew up on Long Island."
+    }
+   ],
+   "says": [
+    "On 19 July 2026 Levent Alpöge (born 1992) posted the recipe in this room. He credited it to Claude, an AI system."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "lights.people.how",
+   "kind": "fact",
+   "status": "cited",
+   "text": "How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear.",
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "It has not been revealed, however, how it was found."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "According to Abhishek Saha of the Queen Mary University of London, the counterexample is simple to verify in itself, but how Alpöge and Fable exactly arrived at it is unclear."
+    }
+   ],
+   "says": [
+    "How the recipe was found has not been made public. Wikipedia reports Abhishek Saha, of Queen Mary University of London, as saying that it is simple to check, but that how it was arrived at is unclear."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "lights.people.vasiu",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. Alpöge later said the three should get credit for their groundwork.",
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "Adrian Vasiu asserted that the AI-generated paper borrowed notation and concepts from a prior draft he had co-written with Alexander Borisov and Ofer Gabber."
+    },
+    {
+     "src": "wp-jacobian",
+     "quote": "Alpöge later stated that the trio of authors should receive credit for the foundational work they had achieved"
+    }
+   ],
+   "says": [
+    "Wikipedia also reports a complaint from Adrian Vasiu: that an AI-written paper about the recipe borrowed notation and ideas from a draft he had written with two others. Alpöge later said the three should get credit for their groundwork."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "lights.people.after",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Others moved fast. Within days there was a whole family of such recipes, and a reason for them drawn from geometry.",
+   "sources": [
+    {
+     "src": "gao",
+     "quote": "with an infinite family by Gallagher (July 20) and a geometric explanation by Speyer (July 23)"
+    }
+   ],
+   "says": [
+    "Others moved fast. Within days there was a whole family of such recipes, and a reason for them drawn from geometry."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "lights.open",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Still open: the same question for recipes with two inputs. Nobody has answered it.",
+   "sources": [
+    {
+     "src": "wp-jacobian",
+     "quote": "After the counterexample in three dimensions was discovered in 2026, only the conjecture in two dimensions remains open."
+    }
+   ],
+   "says": [
+    "Still open: the same question for recipes with two inputs. Nobody has answered it."
+   ]
+  },
+  {
+   "id": "voices.people.sylvester",
+   "kind": "fact",
+   "status": "cited",
+   "text": "James Joseph Sylvester (1814–1897) built the first such grids in 1867. He also coined the word “matrix”. He was refused a university degree because he was Jewish.",
+   "values": {
+    "1814": "quote",
+    "1897": "quote",
+    "1867": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-sylvester",
+     "quote": "James Joseph Sylvester (3 September 1814 - 15 March 1897) was an English mathematician."
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "Examples of Hadamard matrices were actually first constructed by James Joseph Sylvester in 1867."
+    },
+    {
+     "src": "wp-sylvester",
+     "quote": "He coined the word \"matrix\" in 1850"
+    },
+    {
+     "src": "wp-sylvester",
+     "quote": "Sylvester was not issued a degree, because graduates at that time were required to state their acceptance of the Thirty-nine Articles of the Church of England, and he could not do so because he was Jewish."
+    }
+   ],
+   "says": [
+    "James Joseph Sylvester (1814–1897) built the first such grids in 1867. He also coined the word “matrix”. He was refused a university degree because he was Jewish."
+   ],
+   "era": "before",
+   "people": [
+    "James Joseph Sylvester"
+   ]
+  },
+  {
+   "id": "voices.people.hadamard",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Jacques Hadamard (1865–1963) proved in 1893 how large a certain number worked out from a grid can be. The grids that reach his limit now carry his name. He built two more himself, of sizes 12 and 20.",
+   "values": {
+    "1865": "quote",
+    "1963": "quote",
+    "1893": "quote",
+    "12": "quote",
+    "20": "quote"
+   },
+   "sources": [
+    {
+     "src": "mt-hadamard",
+     "quote": "Born 8 December 1865 Versailles, France Died 17 October 1963 Paris, France"
+    },
+    {
+     "src": "mt-hadamard",
+     "quote": "his famous determinant inequality of 1893. Matrices whose determinants satisfied equality in the relation are today called Hadamard matrices"
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "Hadamard matrices of orders 12 and 20 were subsequently constructed by Hadamard (in 1893)."
+    }
+   ],
+   "says": [
+    "Jacques Hadamard (1865–1963) proved in 1893 how large a certain number worked out from a grid can be. The grids that reach his limit now carry his name. He built two more himself, of sizes 12 and 20."
+   ],
+   "era": "before",
+   "people": [
+    "Jacques Hadamard"
+   ]
+  },
+  {
+   "id": "voices.people.paley",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip.",
+   "values": {
+    "1907": "quote",
+    "1933": "quote",
+    "4": "quote"
+   },
+   "sources": [
+    {
+     "src": "mt-paley",
+     "quote": "Born 7 January 1907 Bournemouth, England Died 7 April 1933 Banff, Alberta, Canada"
+    },
+    {
+     "src": "wp-paley",
+     "quote": "In the same paper, he first formulated the Hadamard conjecture on the sizes of matrices for which Hadamard matrices exist."
+    },
+    {
+     "src": "wp-paley-construction",
+     "quote": "whenever m is divisible by 4, it is possible to construct an orthogonal matrix of order m composed of ±1, but the general theorem has every appearance of difficulty."
+    },
+    {
+     "src": "wp-paley",
+     "quote": "He was killed on 7 April 1933 in a skiing trip to the Canadian Rockies, by an avalanche on Deception Pass."
+    }
+   ],
+   "says": [
+    "Raymond Paley (1907–1933) was the first to guess that such a grid exists for every size that is a multiple of 4. The general claim, he wrote, “has every appearance of difficulty”. In 1933 he was killed by an avalanche on a skiing trip."
+   ],
+   "era": "before",
+   "people": [
+    "Raymond Paley"
+   ]
+  },
+  {
+   "id": "voices.people.computers",
+   "kind": "fact",
+   "status": "cited",
+   "text": "After that the grids were found a size at a time. In 1962 three researchers, Baumert, Golomb and Hall, found size 92 with a computer.",
+   "values": {
+    "1962": "quote",
+    "92": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "A Hadamard matrix of this order was found using a computer by Baumert, Golomb, and Hall in 1962 at JPL."
+    },
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In 1961, mathematicians from NASA's Jet Propulsion Laboratory and Caltech worked together to construct a Hadamard Matrix containing 92 rows and columns"
+    }
+   ],
+   "says": [
+    "After that the grids were found a size at a time. In 1962 three researchers, Baumert, Golomb and Hall, found size 92 with a computer."
+   ],
+   "era": "before",
+   "people": [
+    "Baumert",
+    "Golomb",
+    "Hall"
+   ]
+  },
+  {
+   "id": "voices.people.gap",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 2005 Hadi Kharaghani and Behruz Tayfeh-Rezaie published a grid of size 428. From then on, 668 was the smallest size for which nobody had one.",
+   "values": {
+    "2005": "quote",
+    "428": "quote",
+    "668": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In 2005, Hadi Kharaghani and Behruz Tayfeh-Rezaie published their construction of a Hadamard matrix of order 428."
+    },
+    {
+     "src": "wp-list",
+     "quote": "The smallest of those, 668, had been the smallest open case of the Hadamard conjecture since 2005."
+    }
+   ],
+   "says": [
+    "In 2005 Hadi Kharaghani and Behruz Tayfeh-Rezaie published a grid of size 428. From then on, 668 was the smallest size for which nobody had one."
+   ],
+   "era": "before",
+   "people": [
+    "Hadi Kharaghani",
+    "Behruz Tayfeh-Rezaie"
+   ]
+  },
+  {
+   "id": "voices.people.answer",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle announced grids for all twelve missing sizes below 2000, size 668 among them. Of Claude's part, the source says only that it “assisted”.",
+   "values": {
+    "2026": "quote",
+    "2000,": "quote",
+    "668": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "In August 2026, Levent Alpöge, Philippe Voinov, and Saul Reynolds-Haertle, assisted by Anthropic's AI model Claude, announced explicit constructions of Hadamard matrices for all twelve previously unknown orders below 2000, including order 668."
+    }
+   ],
+   "says": [
+    "In August 2026 Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle announced grids for all twelve missing sizes below 2000, size 668 among them. Of Claude's part, the source says only that it “assisted”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "voices.people.method",
+   "kind": "fact",
+   "status": "cited",
+   "text": "They gave the grids but not how the grids were found. Epoch AI, which keeps a list of such problems, marked this one “solved by AI” for now. It said it will change that if the people turn out to have supplied the main ideas.",
+   "sources": [
+    {
+     "src": "arxiv-egan-2026-full",
+     "quote": "The announcement gives the matrices but not the method of construction."
+    },
+    {
+     "src": "epoch-hadamard",
+     "quote": "We have provisionally marked the problem as being solved by AI, though will revise this if further reports from the team indicate that humans contributed significantly to the core mathematical ideas."
+    }
+   ],
+   "says": [
+    "They gave the grids but not how the grids were found. Epoch AI, which keeps a list of such problems, marked this one “solved by AI” for now. It said it will change that if the people turn out to have supplied the main ideas."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "voices.people.checked",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Other mathematicians then checked all twelve grids and studied how they are built. Checking them, they wrote, “is a matrix multiplication”.",
+   "sources": [
+    {
+     "src": "arxiv-egan-2026-full",
+     "quote": "Verifying the twelve matrices is a matrix multiplication; their structure is less apparent, and we describe it in detail."
+    }
+   ],
+   "says": [
+    "Other mathematicians then checked all twelve grids and studied how they are built. Checking them, they wrote, “is a matrix multiplication”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "voices.open",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Still open: is there such a grid for every size that is a multiple of 4? Nobody knows.",
+   "values": {
+    "4": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-hadamard-matrix",
+     "quote": "Is there a Hadamard matrix of order 4 k for every positive integer k?"
+    },
+    {
+     "src": "wp-list",
+     "quote": "The conjecture itself, which concerns all orders divisible by four, remains open."
+    }
+   ],
+   "says": [
+    "Still open: is there such a grid for every size that is a multiple of 4? Nobody knows."
+   ]
+  },
+  {
+   "id": "ceiling.people.riemann",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Bernhard Riemann (1826–1866) made the claim in 1859, in a paper on how many primes there are below a given number. He wrote that it was “very probable”, and that he had put the search for a proof aside “after some fleeting futile attempts”.",
+   "values": {
+    "1826": "quote",
+    "1866": "quote",
+    "1859,": "quote"
+   },
+   "sources": [
+    {
+     "src": "mt-riemann",
+     "quote": "Born 17 September 1826 Breselenz, Hanover (now Germany) Died 20 July 1866 Selasca, Italy"
+    },
+    {
+     "src": "wp-rh",
+     "quote": "First posed in 1859 by Bernhard Riemann"
+    },
+    {
+     "src": "mt-riemann",
+     "quote": "The main purpose of the paper was to give estimates for the number of primes less than a given number."
+    },
+    {
+     "src": "riemann-1859-wilkins",
+     "quote": "I have meanwhile temporarily put aside the search for this after some fleeting futile attempts"
+    },
+    {
+     "src": "riemann-1859-wilkins",
+     "quote": "it is very probable that all roots are real"
+    }
+   ],
+   "says": [
+    "Bernhard Riemann (1826–1866) made the claim in 1859, in a paper on how many primes there are below a given number. He wrote that it was “very probable”, and that he had put the search for a proof aside “after some fleeting futile attempts”."
+   ],
+   "era": "before",
+   "people": [
+    "Bernhard Riemann"
+   ]
+  },
+  {
+   "id": "ceiling.people.hadamard",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”.",
+   "sources": [
+    {
+     "src": "wp-rh",
+     "quote": "some thirty years elapsed before I was able to prove all of them but one"
+    }
+   ],
+   "says": [
+    "Jacques Hadamard wrote that it took him some thirty years to prove what Riemann had only stated: “all of them but one”."
+   ],
+   "era": "before",
+   "people": [
+    "Jacques Hadamard"
+   ]
+  },
+  {
+   "id": "ceiling.people.hilbert",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 1900 David Hilbert (1862–1943) put it on his famous list of open problems. He is reported to have said that if he woke after a thousand years, his first question would be: “Has the Riemann hypothesis been proved?”",
+   "values": {
+    "1900": "quote",
+    "1862": "quote",
+    "1943": "quote"
+   },
+   "sources": [
+    {
+     "src": "tartan",
+     "quote": "since at least 1900, when the German mathematician David Hilbert included it in his famous list of open problems"
+    },
+    {
+     "src": "mt-hilbert",
+     "quote": "Born 23 January 1862 Wehlau, near Königsberg, Prussia (now Kaliningrad, Russia) Died 14 February 1943 Göttingen, Germany"
+    },
+    {
+     "src": "wp-hilbert-problems",
+     "quote": "If I were to awaken after having slept for a thousand years, my first question would be: Has the Riemann hypothesis been proved?"
+    }
+   ],
+   "says": [
+    "In 1900 David Hilbert (1862–1943) put it on his famous list of open problems. He is reported to have said that if he woke after a thousand years, his first question would be: “Has the Riemann hypothesis been proved?”"
+   ],
+   "era": "before",
+   "people": [
+    "David Hilbert"
+   ]
+  },
+  {
+   "id": "ceiling.people.ramanujan",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough.",
+   "values": {
+    "1887": "quote",
+    "1920": "quote",
+    "1915": "quote"
+   },
+   "sources": [
+    {
+     "src": "mt-ramanujan",
+     "quote": "Born 22 December 1887 Erode, Tamil Nadu state, India Died 26 April 1920 Kumbakonam, Tamil Nadu state, India"
+    },
+    {
+     "src": "mt-ramanujan",
+     "quote": "I have had no university education but I have undergone the ordinary school course."
+    },
+    {
+     "src": "mt-ramanujan",
+     "quote": "but I am striking out a new path for myself"
+    },
+    {
+     "src": "wp-divisor",
+     "quote": "In 1915, Ramanujan proved that under the assumption of the Riemann hypothesis, Robin's inequality"
+    }
+   ],
+   "says": [
+    "Srinivasa Ramanujan (1887–1920) taught himself. “I have had no university education”, he wrote in a letter. “I am striking out a new path for myself.” In 1915 he proved that if Riemann was right, then the limit drawn in this room holds for every number that is large enough."
+   ],
+   "era": "before",
+   "people": [
+    "Srinivasa Ramanujan"
+   ]
+  },
+  {
+   "id": "ceiling.people.selberg",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false.",
+   "values": {
+    "1942": "quote",
+    "1962": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-rh",
+     "quote": "Selberg (1942) proved that at least a (small) positive proportion of zeros lie on the line."
+    },
+    {
+     "src": "wp-rh",
+     "quote": "Littlewood (1962), who flatly stated that he believed it to be false"
+    }
+   ],
+   "says": [
+    "Belief was never complete. In 1942 Atle Selberg proved a small part of the claim. In 1962 J. E. Littlewood said flatly that he believed it to be false."
+   ],
+   "era": "before",
+   "people": [
+    "Atle Selberg",
+    "J. E. Littlewood"
+   ]
+  },
+  {
+   "id": "ceiling.people.robin",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 1984 Guy Robin proved the link that this room draws: the limit holds for every number past 5040 exactly when Riemann's claim is true.",
+   "values": {
+    "1984": "quote",
+    "5040": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-divisor",
+     "quote": "In 1984, Guy Robin proved that the inequality is true for all n > 5040 if and only if the Riemann hypothesis is true (Robin 1984)."
+    }
+   ],
+   "says": [
+    "In 1984 Guy Robin proved the link that this room draws: the limit holds for every number past 5040 exactly when Riemann's claim is true."
+   ],
+   "era": "before",
+   "people": [
+    "Guy Robin"
+   ]
+  },
+  {
+   "id": "ceiling.people.answer",
+   "kind": "fact",
+   "status": "cited",
+   "text": "On 20 November 2026 Levent Alpöge released a proof written for machines to check. He called the problem “the sacred object in mathematics for me since my childhood”.",
+   "values": {
+    "20": "quote",
+    "2026": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-rh-proof",
+     "quote": "On 20 November 2026, Levent Alpöge released a formal proof of the Riemann hypothesis"
+    },
+    {
+     "src": "remark",
+     "quote": "This problem has been the sacred object in mathematics for me since my childhood"
+    }
+   ],
+   "says": [
+    "On 20 November 2026 Levent Alpöge released a proof written for machines to check. He called the problem “the sacred object in mathematics for me since my childhood”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "ceiling.people.parts",
+   "kind": "fact",
+   "status": "cited",
+   "text": "On who did what, his own account is that he guided the work to the right setting, “and then Claude began to leave me in awe”. A newspaper, as Wikipedia reports it, wrote that Claude did not work on its own.",
+   "sources": [
+    {
+     "src": "remark",
+     "quote": "I guided us to the right situation analogous to that toy setting, and then Claude began to leave me in awe."
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "The Wall Street Journal wrote that Claude did not work autonomously and that Alpöge guided the model."
+    }
+   ],
+   "says": [
+    "On who did what, his own account is that he guided the work to the right setting, “and then Claude began to leave me in awe”. A newspaper, as Wikipedia reports it, wrote that Claude did not work on its own."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "ceiling.people.objection",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”.",
+   "sources": [
+    {
+     "src": "nature-rh",
+     "quote": "What he released is garbled"
+    },
+    {
+     "src": "nature-rh",
+     "quote": "Andrew Granville, a number theorist at the University of Montreal in Canada, says that Alpöge should have taken the time to prepare a clearer write-up before making the announcement"
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "all criticism of such garbage is totally reasonable and accepted"
+    }
+   ],
+   "says": [
+    "Andrew Granville, a number theorist at the University of Montreal, told the journal Nature that what was released is “garbled”, and that a clearer account should have come first. Alpöge wrote that such criticism “is totally reasonable and accepted”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "ceiling.people.timing",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false.",
+   "sources": [
+    {
+     "src": "nature-rh",
+     "quote": "Granville cites the downturn in the company's stock value as the reason for the timing of the proof's release."
+    },
+    {
+     "src": "remark",
+     "quote": "There is an obvious cynical view, to do with the timing, but it is false"
+    }
+   ],
+   "says": [
+    "Granville also put the timing down to a fall in the company's share price. Alpöge had written that this “obvious cynical view” is false."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "ceiling.people.checked",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The two bodies that look after the checking language said they have “full confidence” that the proof is correct. The Clay Mathematics Institute said that the journey to “rigorous human understanding will undoubtedly be arduous”.",
+   "sources": [
+    {
+     "src": "lean-blog",
+     "quote": "We have full confidence that Alpöge's proof of the Riemann Hypothesis is correct"
+    },
+    {
+     "src": "clay-update",
+     "quote": "The journey from this announcement to the required state of rigorous human understanding will undoubtedly be arduous."
+    }
+   ],
+   "says": [
+    "The two bodies that look after the checking language said they have “full confidence” that the proof is correct. The Clay Mathematics Institute said that the journey to “rigorous human understanding will undoubtedly be arduous”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "ceiling.open",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Still open: why. Daniel Litt, a mathematician quoted in The Conversation, put it in two lines. The proof “is exceedingly likely to be correct”, and “No human understands it yet.”",
+   "sources": [
+    {
+     "src": "conv-rh",
+     "quote": "(1) The Lean-formalized proof of the Riemann hypothesis is exceedingly likely to be correct. (2) No human understands it yet."
+    }
+   ],
+   "says": [
+    "Still open: why. Daniel Litt, a mathematician quoted in The Conversation, put it in two lines. The proof “is exceedingly likely to be correct”, and “No human understands it yet.”"
+   ]
+  },
+  {
+   "id": "unread.people.guthrie",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 1852 Francis Guthrie (1831–1899) was colouring a map of the counties of England. He noticed that four colours were enough. Is that so for every map?",
+   "values": {
+    "1852": "quote",
+    "1831": "quote",
+    "1899": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-four-color",
+     "quote": "the conjecture was first proposed on October 23, 1852, when Francis Guthrie, while trying to color the map of counties of England, noticed that only four different colors were needed"
+    },
+    {
+     "src": "wp-guthrie",
+     "quote": "Francis Guthrie (born 22 January 1831 in London; d. 19 October 1899 in Claremont, Cape Town)"
+    }
+   ],
+   "says": [
+    "In 1852 Francis Guthrie (1831–1899) was colouring a map of the counties of England. He noticed that four colours were enough. Is that so for every map?"
+   ],
+   "era": "before",
+   "people": [
+    "Francis Guthrie"
+   ]
+  },
+  {
+   "id": "unread.people.appel",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 1976 Kenneth Appel (1932–2013) and Wolfgang Haken (1928–2022) proved that it is, with 1200 hours of computer time. It was the first major result with a proof that other mathematicians could not check directly.",
+   "values": {
+    "1976": "quote",
+    "1932": "quote",
+    "2013": "quote",
+    "1928": "quote",
+    "2022": "quote",
+    "1200": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-appel",
+     "quote": "Kenneth Ira Appel (October 8, 1932 - April 19, 2013) was an American mathematician who in 1976, with colleague Wolfgang Haken at the University of Illinois at Urbana-Champaign, solved the four-color theorem"
+    },
+    {
+     "src": "wp-haken",
+     "quote": "June 21, 1928 - October 2, 2022) was a German American mathematician"
+    },
+    {
+     "src": "mt-four-colour",
+     "quote": "Appel and Haken used 1200 hours of computer time to work through the details of the final proof."
+    },
+    {
+     "src": "mt-four-colour",
+     "quote": "The Four Colour Theorem was the first major theorem to be proved using a computer, having a proof that could not be verified directly by other mathematicians."
+    }
+   ],
+   "says": [
+    "In 1976 Kenneth Appel (1932–2013) and Wolfgang Haken (1928–2022) proved that it is, with 1200 hours of computer time. It was the first major result with a proof that other mathematicians could not check directly."
+   ],
+   "era": "before",
+   "people": [
+    "Kenneth Appel",
+    "Wolfgang Haken"
+   ]
+  },
+  {
+   "id": "unread.people.laurel",
+   "kind": "fact",
+   "status": "cited",
+   "text": "People still checked what they could. Appel's daughter Laurel, his son said, found some 800 mistakes, most of which she could fix herself.",
+   "values": {
+    "800": "quote"
+   },
+   "sources": [
+    {
+     "src": "mt-appel",
+     "quote": "Appel's son, Andrew, said his sister, Laurel, found some 800 mistakes, most of which she could fix herself."
+    }
+   ],
+   "says": [
+    "People still checked what they could. Appel's daughter Laurel, his son said, found some 800 mistakes, most of which she could fix herself."
+   ],
+   "era": "before",
+   "people": [
+    "Laurel Appel"
+   ]
+  },
+  {
+   "id": "unread.people.tymoczko",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”.",
+   "values": {
+    "1943": "quote",
+    "1996": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-tymoczko",
+     "quote": "A. Thomas Tymoczko (September 1, 1943 - August 8, 1996) was a philosopher specializing in logic and the philosophy of mathematics."
+    },
+    {
+     "src": "wp-nonsurveyable",
+     "quote": "to changing the sense of the underlying concept of \"proof\""
+    },
+    {
+     "src": "mt-appel",
+     "quote": "But where a very long, dull computation is called for, surely mechanical aids shorten the time and enhance the accuracy"
+    }
+   ],
+   "says": [
+    "The philosopher Thomas Tymoczko (1943–1996) objected. To accept it, he wrote, is to change the sense of “proof”. A reviewer, Frank Bernhart, answered that for “a very long, dull computation” machines “shorten the time and enhance the accuracy”."
+   ],
+   "era": "before",
+   "people": [
+    "Thomas Tymoczko",
+    "Frank Bernhart"
+   ]
+  },
+  {
+   "id": "unread.people.formal",
+   "kind": "fact",
+   "status": "cited",
+   "text": "In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014.",
+   "values": {
+    "2005": "quote",
+    "1958": "quote",
+    "1611": "quote",
+    "2014": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-four-color",
+     "quote": "In 2005, the theorem was verified by Georges Gonthier using a general-purpose theorem-proving software."
+    },
+    {
+     "src": "wp-hales",
+     "quote": "Thomas Callister Hales (born June 4, 1958) is an American mathematician"
+    },
+    {
+     "src": "wp-kepler",
+     "quote": "The conjecture was first stated by Johannes Kepler (1611) in his paper 'On the six-cornered snowflake'."
+    },
+    {
+     "src": "wp-kepler",
+     "quote": "In 2014, the Flyspeck project team, headed by Hales, announced the completion of a formal proof of the Kepler conjecture"
+    }
+   ],
+   "says": [
+    "In 2005 Georges Gonthier had a general proof-checking program verify the whole of it. Thomas Hales (born 1958) led the same work for his own proof about stacking spheres, a question that Johannes Kepler asked in 1611. That was finished in 2014."
+   ],
+   "era": "before",
+   "people": [
+    "Georges Gonthier",
+    "Thomas Hales",
+    "Johannes Kepler"
+   ]
+  },
+  {
+   "id": "unread.people.moura",
+   "kind": "fact",
+   "status": "cited",
+   "text": "The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil.",
+   "values": {
+    "2013,": "quote"
+   },
+   "sources": [
+    {
+     "src": "wp-lean",
+     "quote": "Lean was developed starting in 2013 primarily by Brazilian computer scientist Leonardo de Moura"
+    }
+   ],
+   "says": [
+    "The checking language used for the proof in this room was begun in 2013, chiefly by Leonardo de Moura, a computer scientist from Brazil."
+   ],
+   "era": "before",
+   "people": [
+    "Leonardo de Moura"
+   ]
+  },
+  {
+   "id": "unread.people.buzzard",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed.",
+   "sources": [
+    {
+     "src": "xena-checked",
+     "quote": "can be made to make sense. But one has to do some work"
+    },
+    {
+     "src": "wp-buzzard",
+     "quote": "Kevin Mark Buzzard (born 21 September 1968) is a British mathematician and currently a professor of pure mathematics at Imperial College London."
+    },
+    {
+     "src": "wp-rh-proof",
+     "quote": "Kevin Buzzard had already enumerated four criteria for verifying a Lean proof, which were followed"
+    }
+   ],
+   "says": [
+    "Days before the proof came out, Kevin Buzzard, a professor at Imperial College London, wrote that trusting such a check “can be made to make sense. But one has to do some work”. He had listed four tests, and they were followed."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "unread.people.radziwill",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”.",
+   "sources": [
+    {
+     "src": "quanta-rh",
+     "quote": "is really the question 'why?' and this doesn't answer it at all."
+    },
+    {
+     "src": "wp-radziwill",
+     "quote": "He is currently a professor of mathematics at New York University."
+    },
+    {
+     "src": "remark",
+     "quote": "I intend to do my best to understand and impart understanding of this argument"
+    }
+   ],
+   "says": [
+    "Maksym Radziwill, a professor at New York University, wrote to Quanta Magazine that the aim of mathematics “is really the question 'why?' and this doesn't answer it at all”. Alpöge has written that he intends “to do my best to understand and impart understanding of this argument”."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "unread.people.sarnak",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Wikipedia reports Peter Sarnak, of the Institute for Advanced Study, as calling the proof a victory for people and AI working together. It reports him as stressing human understanding too, and as worried that AI companies could come to own theorems.",
+   "sources": [
+    {
+     "src": "wp-rh-proof",
+     "quote": "Peter Sarnak characterized the proof as a victory of human-AI collaboration, while emphasizing the importance of human understanding and contributions of the underlying mathematics and expressing concern regarding monopolization and commercialization of mathematical theorems by artificial intelligence companies."
+    },
+    {
+     "src": "wp-sarnak",
+     "quote": "Sarnak has been a member of the permanent faculty of the School of Mathematics at the Institute for Advanced Study since 2007."
+    }
+   ],
+   "says": [
+    "Wikipedia reports Peter Sarnak, of the Institute for Advanced Study, as calling the proof a victory for people and AI working together. It reports him as stressing human understanding too, and as worried that AI companies could come to own theorems."
+   ],
+   "era": "2026"
+  },
+  {
+   "id": "unread.people.hariharan",
+   "kind": "fact",
+   "status": "cited",
+   "text": "Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”.",
+   "sources": [
+    {
+     "src": "tartan",
+     "quote": "I think that there's beginning to be a distinction between trust and understanding"
+    }
+   ],
+   "says": [
+    "Sidharth Hariharan, a doctoral student who works with the checking language, told a student newspaper: “I think that there's beginning to be a distinction between trust and understanding”."
+   ],
+   "era": "2026"
   }
  ]
 }
