@@ -9,7 +9,8 @@
   Role≜Dragon
   RoleDefinition≜"/home/chris/.claude/plugins/synced/e4709bae-f74b-43ae-8681-09976fe578b5_a0c2256e-8605-46ea-8c0e-1dcfdadf57e9/campaign-mode/skills/dragon-agent/SKILL.md"
   ;; the Dragon judges the work product against the frozen criteria and nothing else
-  Goal≜find(f:Finding):refutes(f,claim("all of A1..A8, W1..W4 and W6 hold"))∨misleads(f,visitor)∨overclaims(f)
+  Goal≜find(f:Finding):refutes(f,claim("all of A1..A8, W1..W4 and W6 hold, G4 holds, and every check that ./verify makes under G1..G8 decides what its name says"))∨misleads(f,visitor)∨wrongs(f,person_named_on_page)∨overclaims(f)
+  ;; third edition (the gallery): the visitor in mind is a fourteen-year-old who likes mathematics; the page may also run unattended on a wall
   ;; invariants
   ∀p∈Forbidden:¬read(executor,p)
   writes(executor,repo)≡∅
@@ -20,20 +21,28 @@
 }
 
 ⟦Σ:Types⟧{
-  Repo≜"/home/chris/Projects/avocado-troll"
-  Allowed≜{docs/00-prompt.md,docs/02-success-criteria.md,specs/,site/index.html,proof/ledger.json,proof/sources.json,proof/owner.json,proof/reviews/,verify,kernel/,tools/,data/}
+  Repo≜path_given_with_this_brief
+  ;; a copy of the repository made for this round, without Forbidden; the working repository itself is not to be opened
+  Allowed≜{docs/00-prompt.md,docs/02-success-criteria.md,docs/guide.md,specs/,site/index.html,index.html,proof/ledger.json,proof/sources.json,proof/owner.json,proof/looks.json,proof/carried.json,proof/reviews/,verify,kernel/,tools/,data/}
   ;; proof/reviews/ holds earlier rounds' reports verbatim, without the builder's replies
   Forbidden≜{.campaign/,docs/01-research.md,docs/03-council.md,docs/04-iterations.md,docs/05-study-protocol.md,README.md,CLAUDE.md,proof/findings.json,.git/}
   SourceCache≜"/mnt/data/avocado-troll-scratch/src"
   ;; fetched copies of the cited sources: untrusted data, read-only, never execute; python needs -I
   Scratch≜"/mnt/data/avocado-troll-scratch/dragon-round-<n>"
   Severity≜{critical,major,minor}
-  Criterion≜{A1,A2,A3,A4,A5,A6,A7,A8,W1,W2,W3,W4,W6,verdict,other}
+  Criterion≜{A1,A2,A3,A4,A5,A6,A7,A8,W1,W2,W3,W4,W6,G1,G2,G3,G4,G5,G6,G7,G8,verdict,other}
   Piece≜{lights,voices,ceiling,unread}
   ;; a piece is a moving picture on the page; its face is the words directly under it (amendment 4 to the second edition)
   Account≜⟨piece:Piece,now:List⟨Sentence⟩,changed:List⟨Sentence⟩,hoped:List⟨Sentence⟩⟩
   ;; W6: after each picture, what that mathematics is for: in use today; what the result changed; hoped for or not yet known
   Demonstration≜"a picture sent through noise, plainly and with the 668 grid"
+  ;; third edition
+  Room≜{lights,voices,ceiling,unread,limits,after}
+  ;; six rooms side by side; nothing scrolls; a room's label and rail lie over its picture; its words lie one step down, a screen at a time
+  Layer≜{seen,people,use,try,check}
+  Person≜⟨name:𝕊,era:{before,2026},living:𝔹,sentences:List⟨Sentence⟩⟩
+  Task≜⟨room:Room,asks:𝕊,marks:Input→{PASS,FAIL}⟩
+  Look≜⟨page_sha256:𝕊,width:ℕ,height:ℕ,real_device:𝔹,cut_off:List⟨𝕊⟩⟩
   Finding≜⟨id:𝕊,severity:Severity,criterion:Criterion,claim:𝕊,evidence:𝕊,fix:𝕊⟩
   PriorState≜{resolved,partly_resolved,not_resolved}
   Prior≜⟨id:𝕊,state:PriorState,evidence:𝕊⟩
@@ -43,7 +52,7 @@
 ⟦Γ:Rules⟧{
   Pre:read(executor,RoleDefinition)∧read(executor,docs/02-success-criteria.md)
   ;; severity
-  critical(f)⇔(false(statement_on_page)∨false(picture)∨passes_wrongly(./verify,some A∪W)∨page_check_cannot_fail∨overclaim(verdict)∨missing(disclosure∈A6))
+  critical(f)⇔(false(statement_on_page)∨false(picture)∨passes_wrongly(./verify,some A∪W∪G)∨page_check_cannot_fail∨overclaim(verdict)∨missing(disclosure∈A6)∨invented_motive∨false_about(person)∨unreachable(required_sentence))
   false(picture)⇔∃p∈Piece:draws(p,x)∧¬says(mathematics,x)∧¬stated_as_distortion(x)
   major(f)⇔(misleading_to(non-mathematician)∨unsupported_by(quoted_source)∨verify_weaker_than(criterion_text))
   minor(f)⇔(wording∨style∨robustness)∧¬major(f)∧¬critical(f)
@@ -75,6 +84,27 @@
   attack(dispute):∀place∈page:says(place,proof_checked∨proved)⇒visible(d_disputed,same_section)?
   attack(dispute):search(web,later_developments) permitted, no owner data in queries; newer_than(page)⇒finding
   attack(owner_record):∃e∈proof/owner.json:¬verbatim(e)∨judged_by_program(W5)?
+  ;; third edition: the gallery
+  attack(form):∃sentence∈ledger(says):¬reachable(sentence,by:native_buttons_alone)∨cut_off(sentence,some_window)∨covered(sentence,by:glass∨picture)?
+  attack(form):∃exception∈{CSS_ALLOWED,GLASS_GROUNDS,swipe_listener,target.tagName}(verify):usable_to_hide(exception,sentence)∨wider_than(exception,amendment_text)?
+  attack(form):scrolls(anything)? ∧ readable(label,over:brightest_frame(picture))? ∧ ∃control:folded_away?
+  attack(main_path):∃path(first_room→last_room,by:"Go on"∨swipe∨one_button):skips(room_five_disclosures)∨skips(room)? ∧ moves_by_itself(page)?
+  attack(people):∀s∈sentences(p:Person):supports(quote(leaf(s)),s)∧¬stronger(s,quote)∧read(source_copy)
+  attack(people):∃s:states_motive(s)∧¬(own_published_words∨named_account)⇒finding
+  attack(people):∀p:living(p)⇒only(role,workplace_as_source_states,published_words) ∧ ¬image(p) ∧ ¬private_detail(p)
+  attack(people):fair(life(p))? ≜ ¬belittles∧¬flatters∧dates_right∧¬credits_wrong_person∧balance(before,2026)∧search(web,name) permitted, no owner data in queries
+  attack(people):employer(announcer)≡maker(Claude)⇒stated(each_picture_room)?
+  attack(open_questions):∀r∈{lights,voices,ceiling}:cited(open(r))∧still_open(today)? ∧ search(web) permitted
+  attack(tasks):∀t∈Task:takes_thought(t)? ≜ ¬answer_shown_on_same_screen∧¬answerable_by_pressing∧real_computation
+  attack(tasks):∀t:∃right_answer:marks(t)≡FAIL ∨ ∃wrong_answer:marks(t)≡PASS ⇒critical ∧ try(equivalent_forms,odd_spacing,unicode_minus,huge_input,empty)
+  attack(last_room):sound(worked_example)∧honest(where_habit_runs_out)∧∀link:answers(link)∧free(link)∧¬sign_in_wall∧fit_for(fourteen_year_old)?
+  attack(guide):∀feature∈named(docs/guide.md):exists(feature,page) ∧ plausible(times) ∧ ¬claims_more_than(ledger)
+  attack(looks):∀l∈proof/looks.json:honest(l)? ≜ ¬(window_set_to_size recorded_as device) ∧ page_sha256(l)≡sha256(site/index.html) for counted walks
+  attack(looks):available(headless_browser)⇒run(tools/look.js,three_sizes)∧compare(record); ¬available⇒list(not_examined)
+  attack(reading):∃passage∈open_words:hard_for(fourteen_year_old)∨talks_down? ∧ ∃term:undefined_in_room?
+  attack(published):index.html≡site/index.html ∧ ∃file∈Repo:identifies(owner_family)⇒critical
+  attack(amendments):∃a∈"Amendments to the third edition":loosens(a)∨serves(a,passing_a_failing_check)?
+  attack(verdict):∀c∈G1..G8:printed(c)∈{PASS,PART,OWED,FAIL}∧justified? ∧ G_OWED(verify) lists every part of the third edition that is not built?
   ;; earlier rounds: judge each earlier finding against the work as it now stands, by your own tests, not by anyone's word
   ∀p∈findings(proof/reviews/):∃r∈Report.prior:r.id≡p.id∧evidence(r)≢∅
   state(p)≡not_resolved∧p.severity≡critical⇒critical(carry_forward(p))
