@@ -826,10 +826,8 @@ ROOM_NAMES = ["lights", "voices", "ceiling", "unread", "limits", "after"]
 G_OWED = {
     "G1": "a look on a real phone and a real wall display: every look on record is a window set to a size",
     "G2": "a run with a screen reader, recorded",
-    "G3": "a look by eye at a change of room, recorded as a moving capture",
     "G5": "whether each life is told fairly: a program cannot judge that, and the reviewer has not yet read the people against their sources",
     "G6": "whether each task takes thought is for the reviewer",
-    "G7": "a licence that lets anyone use and show it for free: which one is the owner's to choose",
     "G8": "the half-hour run in a real browser, recorded",
 }
 G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": "Seamless", "G4": "Depth on request, and nothing lost",
@@ -839,8 +837,8 @@ G_TITLES = {"G1": "One room fills the screen", "G2": "The visitor leads", "G3": 
 # The code that moves the visitor between rooms and screens, word for word. Its hash is pinned: a change to it is a change to this
 # file too, and so to a run of tools/selftest.py. Nothing outside it may move a room, a screen or the keyboard's place (F3-2, F3-3).
 ROOMS_CODE = ("  // ----- the rooms: a map of full screens.", "\n  })();\n})();")
-ROOMS_CODE_SHA256 = "4b0912ef8f762baca71f338ce8bc56b23dfcd4f995c8ff406f627357238411f1"
-MOVERS = r"scroll(?:left|top|to|by|intoview)\b|\.focus\s*\(|\binert\b|requestanimationframe\s*\(\s*function|autofocus"
+ROOMS_CODE_SHA256 = "dab1b6629f0038fd30a5833e951ecb96424d6fc28189eda1a625e86e02ff9639"
+MOVERS = r"scroll(?:left|top|to|by|intoview)\b|\.focus\s*\(|\binert\b|\.disabled\b|requestanimationframe\s*\(\s*function|autofocus"
 MOVERS_ELSEWHERE = ["$('answers-text').focus();"]     # the one place outside the rooms' code that takes the keyboard: the box of answers, when copying fails
 # Layout that can leave a box with no size (F3-1). Each use is listed here with where it stands; any other fails.
 LAYOUT_PROPS = {"grid-template-rows", "grid-template-columns", "grid-template", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow", "grid",
@@ -878,6 +876,10 @@ LAYOUT_PINNED = {
     ('@media (min-width: 1100px)', '.pages', 'column-count: 2'),
     ('@media (prefers-reduced-motion: reduce)', '*', 'scroll-behavior: auto !important'),
 }
+# The licence is the owner's choice (third edition, amendment 17): the Apache License, version 2.0, word for word.
+LICENCE_SHA256 = "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+LICENCE_GRANT = "perpetual, worldwide, non-exclusive, no-charge, royalty-free"
+SLOWEST_MOVE_MS = 3000        # a change of room or screen, press to rest, as tools/look.js times it (its own wait to be sure of rest is about 600 of these)
 BANNED_WORDS = r"\b(?:easy|easily|simple|simply|obvious|obviously|trivial|trivially)\b"
 FACE_CAVEAT = {"lights": r"\bNo use for it is known\b", "voices": r"\bThe gain is small\b", "ceiling": r"\bsome dispute it\b", "unread": r"\bNot everyone accepts it\b"}
 
@@ -1127,6 +1129,12 @@ def check_pieces(res, K, ledger, html, page):
                  and isinstance(l.get("things_looked_at"), int) and l["things_looked_at"] >= claimed]
         # Left alone, a screen must stay where it is, and every press must end at rest. A program outside a browser cannot see this:
         # the stand-in the button tests run in lays nothing out. So the walk reports it, and a walk that did not look does not count.
+        # G3: the owner does not need a moving capture kept as a file (amendment 18). In its place, for the page as it stands: a look by
+        # eye at a change of room, and every walk's slowest move from press to rest.
+        by_eye = [l for l in looks if isinstance(l, dict) and l.get("page_sha256") == page_hash and "cut_off" not in l and "change of room" in str(l.get("what", "")) and str(l.get("seen", "")).strip()]
+        quick = [l for l in walks if isinstance(l.get("slowest_move_ms"), int) and 0 < l["slowest_move_ms"] <= SLOWEST_MOVE_MS]
+        res.check("G3", "proof/looks.json records a look by eye at a change of room on this very page, and in every walk the slowest move from press to rest took no more than three seconds",
+                  bool(by_eye) and len(quick) == len(walks), "; ".join(["no look by eye at a change of room is recorded for this page"] * (not by_eye) + [f"{len(walks) - len(quick)} walk(s) had a slower move, or did not time one"] * (len(quick) != len(walks))))
         still = [l for l in walks if l.get("moves_not_come_to_rest") == 0 and l.get("moved_when_left_alone") == []]
         res.check("G8", "every walk on record says that each press ended at rest and that no room's last screen moved when left alone",
                   len(still) == len(walks), f"{len(walks) - len(still)} walk(s) either saw the page move by itself or did not look for it")
@@ -1193,6 +1201,15 @@ def check_pieces(res, K, ledger, html, page):
     on_page = squash(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)))
     named = re.findall(r'"([^"\n]+)"', guide)
     absent = sorted({q for q in named if q not in on_page})
+    try:
+        with open(os.path.join(ROOT, "LICENSE"), "rb") as fh:
+            licence = fh.read()
+    except OSError:
+        licence = b""
+    guide_text = read("docs/guide.md") if os.path.exists(os.path.join(ROOT, "docs/guide.md")) else ""
+    res.check("G7", "the repository carries a licence that lets anyone use and show it for free: the Apache License, version 2.0, word for word, which the owner chose; the guide names it",
+              hashlib.sha256(licence).hexdigest() == LICENCE_SHA256 and LICENCE_GRANT.encode() in b" ".join(licence.split()) and "Apache License, version 2.0" in guide_text and "not yet been chosen" not in guide_text,
+              "no file LICENSE" if not licence else "the file LICENSE is not the Apache License 2.0 word for word, or the guide does not name it")
     res.check("G7", "the repository carries a guide for parents, teachers and galleries; it says how to run it, how long it takes and what to ask; every control it names is on the page",
               all(h in guide for h in ("## How to run it", "## How long it takes", "## What to ask afterwards")) and len(named) >= 6 and not absent, ", ".join(absent))
 

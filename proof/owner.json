@@ -70,6 +70,11 @@
    "date": "2026-12-12",
    "seen": "the published gallery, open in a browser tab in which a test of ours was pressing the focused button every twenty seconds; the page itself has no timer",
    "words": "don't automatically move between screens on timer"
+  },
+  {
+   "date": "2026-12-12",
+   "seen": "a status message that asked three things: which licence the repository should have; whether a short GIF of one change of room should be put in the owner's Downloads folder, as the kept capture the criteria ask for; and how the half-hour run should be done. The message also named two small blemishes that had been seen and left: \"Next page\" still shown on the very last screen, where it does nothing, and the empty top edge of a box at the foot of one screen.",
+   "words": "Licence is Apache. Fix the small blemish. I don't need the gif."
   }
  ],
  "not_yet_seen": "The gallery as built into the page was published on 2026-12-12, and later that day gained shorter labels, swiping, and a layer about the people in each room. No reaction to any of it is recorded yet."

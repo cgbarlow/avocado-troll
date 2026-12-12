@@ -45,4 +45,4 @@ The fifth room says this in full. In short: none of these results is a big pract
 
 ## Using it
 
-A licence for reuse has not yet been chosen by the owner of this project. Until it is, please ask before showing it in public.
+This project is free to use. Its licence is the Apache License, version 2.0, in the file `LICENSE`. You may use it, show it in public, copy it and change it, at no cost and without asking. If you pass on a copy, keep the licence with it, and if you changed it, say so. The short passages the page quotes from other people remain theirs.

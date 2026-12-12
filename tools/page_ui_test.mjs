@@ -228,6 +228,8 @@ function boot(opts = {}) {
       if ((p === 'width' || p === 'height') && tag === 'canvas') { t[p] = Number(v); return true; }
       // setting a part of the page aside from the Tab key hides nothing from the eye; a test below requires that what is in view is never set aside
       if (p === 'inert' && typeof v === 'boolean') { t.inert = v; return true; }
+      // a button may be switched off; a test below requires that only "Next page" on the very last screen ever is
+      if (p === 'disabled' && typeof v === 'boolean' && tag === 'button') { t.disabled = v; return true; }
       // the only boxes the page may move: the row of rooms and a room's screens of words sideways, a room up and down
       const classes = ((t.attrs && t.attrs.class) || '').split(' ');
       if ((p === 'scrollLeft' && (tag === 'main' || classes.includes('pages'))) || (p === 'scrollTop' && tag === 'section' && classes.includes('room'))) {
@@ -319,7 +321,7 @@ function boot(opts = {}) {
     pump(n) { for (let i = 0; i < (n || 1); i++) for (const fn of frames.splice(0)) fn(); },                  // let the pictures draw n more frames
     input(id, v) { const el = raw(id); if (v !== undefined) el.value = String(v); (el.handlers.input || []).forEach(fn => { this.ran.add(fn); fn({}); }); },
     fire(id, type, ev) { (raw(id).handlers[type] || []).forEach(fn => fn(Object.assign({ pointerId: 1, clientX: 0, clientY: 0, deltaY: 0, ctrlKey: false, preventDefault() {} }, ev || {}))); },
-    press(id, ev) { const el = typeof id === 'string' ? raw(id) : id; (el.handlers.click || []).forEach(fn => { this.ran.add(fn); fn(Object.assign({ detail: 1, clientX: 0, clientY: 0, preventDefault() {} }, ev || {})); }); },
+    press(id, ev) { const el = typeof id === 'string' ? raw(id) : id; if (el.disabled === true) return; (el.handlers.click || []).forEach(fn => { this.ran.add(fn); fn(Object.assign({ detail: 1, clientX: 0, clientY: 0, preventDefault() {} }, ev || {})); }); },
     type(id, v) { raw(id).value = String(v); },
     lines(id) { return parseLines(raw(id)._html) || [{ tone: '?', text: raw(id)._html }]; },
     answers() { this.press('answers-copy'); return JSON.parse(raw('answers-text').value); },
@@ -1033,6 +1035,24 @@ test('“Next”, pressed and nothing else, walks the same path at the width of 
   return true;
 }, 'G2');
 
+test('"Next page" is switched off on the very last screen, where there is no next page; no other button is ever switched off', () => {
+  const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 3 } });
+  const off = () => G.raws.filter(e => e.tag === 'button' && e.disabled === true).map(e => e.id).join(' ');
+  const path = ['lights-deeper', 'lights-next', 'lights-next', 'lights-ahead', 'voices-go', 'ceiling-deeper', 'ceiling-top', 'ceiling-go', 'unread-go', 'limits-next', 'limits-next', 'limits-next', 'after-next'];
+  if (off()) return 'as the page opened: ' + off();
+  for (const id of path) { G.press(id); G.pump(20); if (off()) return 'after ' + id + ': ' + off(); }
+  G.press('after-next'); G.pump(20);
+  if (off() !== 'after-next') return 'on the last screen, switched off: ' + (off() || 'nothing');
+  const there = JSON.stringify(where(G));
+  G.press('after-next'); G.pump(20);
+  if (JSON.stringify(where(G)) !== there) return 'a press of the switched-off button moved the page';
+  G.press('after-prev'); G.pump(20);
+  if (off()) return 'one screen back, still switched off: ' + off();
+  G.press('after-next'); G.pump(20); G.press('after-again'); G.pump(20);
+  if (off()) return 'after "Start again", still switched off: ' + off();
+  return true;
+}, 'G2');
+
 test('the Tab key is kept to where the visitor is: other rooms are set aside, and so is the half of this room that is out of view; what is in view never is', () => {
   const G = boot({ screens: { lights: 3, voices: 4, ceiling: 6, unread: 2, limits: 3, after: 2 } });
   const state = () => {
@@ -1149,12 +1169,29 @@ test('on the page as published, every button that moves between rooms and screen
     steps.push([n + '-full', i, 0], [n + '-deeper', i, 1], [n + '-next', i, 0], [n + '-deeper', i, 1], [n + '-prev', i, 0], [n + '-deeper', i, 1], [n + '-top', i, 0]);
     if (i < 3) steps.push([n + '-go', i + 1, 0], [pic[i + 1] + '-before', i, 0], [n + '-deeper', i, 1], [n + '-ahead', i + 1, 0]);
   });
-  steps.push(['unread-go', 4, 0], ['limits-next', 5, 0], ['after-prev', 4, 0], ['limits-prev', 3, 0], ['unread-deeper', 3, 1], ['unread-ahead', 4, 0], ['limits-next', 5, 0], ['after-next', 5, 0], ['after-again', 0, 0]);
-  for (const [id, room, down] of steps) {
-    A.press(id); A.pump(2);
-    const w = where(A);
-    if (w.room !== room || w.down[Math.min(room, 3)] !== (room < 4 ? down : 0)) return id + ' led to room ' + (w.room + 1) + (w.down[Math.min(w.room, 3)] ? ', on its words' : '') + '; expected room ' + (room + 1) + (down ? ', on its words' : '');
-  }
+  steps.push(['unread-go', 4, 0], ['limits-next', 5, 0], ['after-prev', 4, 0], ['limits-prev', 3, 0], ['unread-deeper', 3, 1], ['unread-ahead', 4, 0], ['limits-next', 5, 0]);
+  const walk = list => {
+    for (const [id, room, down] of list) {
+      A.press(id); A.pump(2);
+      const w = where(A);
+      if (w.room !== room || w.down[Math.min(room, 3)] !== (room < 4 ? down : 0)) return id + ' led to room ' + (w.room + 1) + (w.down[Math.min(w.room, 3)] ? ', on its words' : '') + '; expected room ' + (room + 1) + (down ? ', on its words' : '');
+    }
+    return true;
+  };
+  let led = walk(steps);
+  if (led !== true) return led;
+  // As laid out here the last room's words are one screen, so its "Next page" is switched off. Give them a second screen
+  // for a moment, so that the button has a page to turn to and its handler runs; then take the screen away again.
+  const words = A.raw('after-pages');
+  if (A.raw('after-next').disabled !== true) return 'with one screen of words in the last room, "Next page" there was not switched off';
+  words.scrollWidth = 1600; A.pump(20);
+  if (A.raw('after-next').disabled !== false) return 'with a second screen of words in the last room, "Next page" there stayed switched off';
+  led = walk([['after-next', 5, 0]]);
+  if (led !== true) return led;
+  if (words.scrollLeft !== 800 || A.raw('after-next').disabled !== true) return '"Next page" in the last room did not turn to the second screen and switch itself off there';
+  led = walk([['after-again', 0, 0]]);
+  words.scrollWidth = 800; A.pump(20);
+  if (led !== true) return led;
   const r = both(...ROOMS.map(r => counter(A, r[0], 1, 1)));
   return r !== true ? r : A.full.asked === 2 && A.full.left === 2 || 'Full screen was asked for ' + A.full.asked + ' times and left ' + A.full.left;
 }, 'G2');

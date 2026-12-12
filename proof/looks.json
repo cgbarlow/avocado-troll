@@ -3,93 +3,21 @@
  "looks": [
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame of 320 by 568, the size of a small phone held upright",
+   "seen_as": "a frame the size of a wall display",
    "device": "Chrome on a Linux desktop",
    "real_device": false,
-   "width": 320,
-   "height": 568,
+   "width": 1920,
+   "height": 1080,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 116,
+   "screens_walked": 21,
    "things_looked_at": 739,
    "cut_off": [],
    "page_scrolls": false,
-   "slowest_move_ms": 1965,
+   "slowest_move_ms": 1881,
    "moves_not_come_to_rest": 0,
    "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
-  },
-  {
-   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame of 360 by 640, the size of a phone held upright",
-   "device": "Chrome on a Linux desktop",
-   "real_device": false,
-   "width": 360,
-   "height": 640,
-   "pixel_ratio": 2,
-   "date": "2026-12-12",
-   "screens_walked": 87,
-   "things_looked_at": 739,
-   "cut_off": [],
-   "page_scrolls": false,
-   "slowest_move_ms": 1875,
-   "moves_not_come_to_rest": 0,
-   "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
-  },
-  {
-   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame the size of a phone held upright",
-   "device": "Chrome on a Linux desktop",
-   "real_device": false,
-   "width": 390,
-   "height": 780,
-   "pixel_ratio": 2,
-   "date": "2026-12-12",
-   "screens_walked": 64,
-   "things_looked_at": 739,
-   "cut_off": [],
-   "page_scrolls": false,
-   "slowest_move_ms": 1873,
-   "moves_not_come_to_rest": 0,
-   "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
-  },
-  {
-   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame of 780 by 390, the size of a phone held sideways",
-   "device": "Chrome on a Linux desktop",
-   "real_device": false,
-   "width": 780,
-   "height": 390,
-   "pixel_ratio": 2,
-   "date": "2026-12-12",
-   "screens_walked": 94,
-   "things_looked_at": 739,
-   "cut_off": [],
-   "page_scrolls": false,
-   "slowest_move_ms": 1963,
-   "moves_not_come_to_rest": 0,
-   "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
-  },
-  {
-   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame of 768 by 1024, the size of a tablet held upright",
-   "device": "Chrome on a Linux desktop",
-   "real_device": false,
-   "width": 768,
-   "height": 1024,
-   "pixel_ratio": 2,
-   "date": "2026-12-12",
-   "screens_walked": 34,
-   "things_looked_at": 739,
-   "cut_off": [],
-   "page_scrolls": false,
-   "slowest_move_ms": 1876,
-   "moves_not_come_to_rest": 0,
-   "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
@@ -104,28 +32,100 @@
    "things_looked_at": 739,
    "cut_off": [],
    "page_scrolls": false,
-   "slowest_move_ms": 1965,
+   "slowest_move_ms": 1878,
    "moves_not_come_to_rest": 0,
    "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
   },
   {
    "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
-   "seen_as": "a frame the size of a wall display",
+   "seen_as": "a frame of 768 by 1024, the size of a tablet held upright",
    "device": "Chrome on a Linux desktop",
    "real_device": false,
-   "width": 1920,
-   "height": 1080,
+   "width": 768,
+   "height": 1024,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "screens_walked": 21,
+   "screens_walked": 34,
    "things_looked_at": 739,
    "cut_off": [],
    "page_scrolls": false,
-   "slowest_move_ms": 1964,
+   "slowest_move_ms": 1888,
    "moves_not_come_to_rest": 0,
    "moved_when_left_alone": [],
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
+   "seen_as": "a frame of 360 by 640, the size of a phone held upright",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 360,
+   "height": 640,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 87,
+   "things_looked_at": 739,
+   "cut_off": [],
+   "page_scrolls": false,
+   "slowest_move_ms": 1884,
+   "moves_not_come_to_rest": 0,
+   "moved_when_left_alone": [],
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
+   "seen_as": "a frame of 320 by 568, the size of a small phone held upright",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 320,
+   "height": 568,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 116,
+   "things_looked_at": 739,
+   "cut_off": [],
+   "page_scrolls": false,
+   "slowest_move_ms": 1886,
+   "moves_not_come_to_rest": 0,
+   "moved_when_left_alone": [],
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
+   "seen_as": "a frame the size of a phone held upright",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 390,
+   "height": 780,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 64,
+   "things_looked_at": 739,
+   "cut_off": [],
+   "page_scrolls": false,
+   "slowest_move_ms": 1969,
+   "moves_not_come_to_rest": 0,
+   "moved_when_left_alone": [],
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
+  },
+  {
+   "what": "tools/look.js walked every screen of every room and looked for any word, control or picture that was never wholly inside the screen and its own box; a paragraph is judged line by line",
+   "seen_as": "a frame of 780 by 390, the size of a phone held sideways",
+   "device": "Chrome on a Linux desktop",
+   "real_device": false,
+   "width": 780,
+   "height": 390,
+   "pixel_ratio": 2,
+   "date": "2026-12-12",
+   "screens_walked": 94,
+   "things_looked_at": 739,
+   "cut_off": [],
+   "page_scrolls": false,
+   "slowest_move_ms": 1965,
+   "moves_not_come_to_rest": 0,
+   "moved_when_left_alone": [],
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab"
   },
   {
    "what": "by eye: the first screen of the last room, and the screen of room one's words that holds its task, after a right answer was typed and marked",
@@ -174,10 +174,9 @@
    "height": 707,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "what": "by hand: the real Tab key, pressed 30 to 40 times in each of three places, with a listener of the test's own noting where the keyboard went: room one's picture; a screen of room one's words with no control on it; the screen of room one's words that holds its task",
-   "seen": "At the picture the keyboard went round the seven controls of that picture and no others. On the screen of words with no control it went round the four buttons at the foot. On the screen with the task it went round the two boxes, \"Mark my answer\" and the four buttons at the foot. In no case did the page move: the row of rooms, the room and the screens of words were where they had been. On each of the four screens of room one's words, every control out of view was set aside and none in view was.",
-   "not_done": "Rooms two to six were not tried by hand. No screen reader was run.",
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab",
+   "what": "by eye, and measured by a frame counter of the test's own: one change of room, from room one to room two, after pressing \"Next\"",
+   "seen": "One continuous slide of the row of rooms, 1,416 pixels in about 0.9 seconds over 50 frames, with no blank screen and no reload. At its end room two's picture was drawn in full, its label and rail over it, and the keyboard on its \"Next\"."
   },
   {
    "seen_as": "a laptop-sized frame",
@@ -187,18 +186,16 @@
    "height": 707,
    "pixel_ratio": 2,
    "date": "2026-12-12",
-   "what": "by eye: the page opened by a link that ends in #study",
-   "seen": "The page opened in room six on its last screen, which held the four first questions and nothing else. No picture was in view. The keyboard was on \"Which describes you best?\". The buttons at the foot were \"Back\", \"Next page\" and \"Start again\".",
-   "note": "On this last screen \"Next page\" is still shown, and does nothing there. On the screen of room one's words that holds its task, the empty top edge of the box that holds the check sits at the foot of the right-hand column, with its contents on the next screen: nothing is cut off, but it looks unfinished.",
-   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570"
+   "page_sha256": "827474117a54b91de05bf52f4c5edfec71feec5e542990a319a1004a67e36fab",
+   "what": "by eye: the two small blemishes the owner asked to be fixed, on the page as it now is",
+   "seen": "On the screen of room one's words that holds its task, the box of the check by hand now starts whole at the top of the next screen; no empty edge is left at the foot of the column before. On the last screen of the last room \"Next page\" is shown greyed out and cannot be pressed; on the two screens before it, it can. The keyboard rests on \"Start again\" there."
   }
  ],
  "owed": [
   "a real phone (only the owner can supply one)",
   "a real wall display",
   "a half-hour run with the memory in use at the start and the end (G8)",
-  "a frame of 3840 by 2160 at pixel ratio 2 was tried on this desktop: it drew too slowly for the look to be trusted, and nothing is recorded for it",
-  "a moving capture of a change of room, kept as a file (G3): the look by eye is recorded, the file is not"
+  "a frame of 3840 by 2160 at pixel ratio 2 was tried on this desktop: it drew too slowly for the look to be trusted, and nothing is recorded for it"
  ],
  "earlier": [
   {
@@ -227,6 +224,18 @@
   {
    "page_sha256": "c7aa83405c913699b92e5042f3469636d4b78ad54c2cf0f25d168e120786141e",
    "note": "step K (commit d193ce5): three sizes, 29, 64, 20 screens, 737 things looked at, nothing cut off"
+  },
+  {
+   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570",
+   "note": "an earlier page: 7 sizes, 116, 87, 64, 94, 34, 29, 21 screens, 739 things looked at, nothing cut off"
+  },
+  {
+   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570",
+   "note": "step L, by hand: by hand: the real Tab key, pressed 30 to 40 times in each of three places, with a listener of the test's own noting where the keyboard went: room one's picture;; At the picture the keyboard went round the seven controls of that picture and no others. On the screen of words with no control it went round the four buttons at the foot. On the screen with the task it went round the two boxes, \"Mark my an"
+  },
+  {
+   "page_sha256": "3e3f6a1ebc1e8494ea0f9fb0bf639eb0fe73618a4c51ec582ec8d39e358ee570",
+   "note": "step L, by hand: by eye: the page opened by a link that ends in #study; The page opened in room six on its last screen, which held the four first questions and nothing else. No picture was in view. The keyboard was on \"Which describes you best?\". The buttons at the foot were \"Back\", \"Next page\" and \"Start again"
   }
  ]
 }
